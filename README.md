@@ -1,8 +1,8 @@
 # kintone-env-Steward
 
-`kintone-env-Steward` 是一个面向 kintone 环境治理的 Codex 插件项目。
-它帮助管理员、交付团队和支持团队看清环境现状，发现配置偏差与长期风险，并把
-整改工作变成可审阅、可验证、可追踪的计划。
+`kintone-env-Steward` 是一个帮助用户理解、建设和演进 kintone 环境的 Codex 插件项目。
+它围绕配置对象、依赖关系和操作机制建立共同能力，支持环境治理、新建系统和存量
+改造。当前已实现的运行能力仍限于部分配置的只读采集与报告；建设和演进执行属于规划。
 
 当前版本是开发版（`0.0.17`）。它提供基于 React、Vite 和 shadcn 组件结构的自适应
 本地配置工作台，不需要手工编辑配置文件。简单任务只显示必要字段；多环境、证书、
@@ -23,14 +23,19 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 
 本项目把这些问题视为“环境治理”，而不是一次性的 App 检查。
 
-## 产品主链路
+## 产品能力与共同链路
+
+- 理解环境：说明对象、关系、运行机制和未知项，支持盘点、治理与差异分析。
+- 建设系统：把需求变成目标蓝图，在隔离环境逐步验证创建、部署和验收。
+- 演进系统：在已有数据、流程和集成约束下，规划并验证变更。
+
+三个层级表示能力成熟度。操作授权和具体任务风险分别判断，详见
+[产品概念图](docs/concept-model.md)。以下为目标链路，尚未全部实现。
 
 ```text
-环境发现
-  → 配置与 schema 快照
-  → 治理规则评估
-  → 风险与偏差说明
-  → 整改计划 / 差异预览
+环境发现 → 现状快照与依赖
+需求 / 治理发现 → 目标蓝图
+现状 + 目标 → 变更计划 / 差异预览
   → 明确审批后执行
   → 复核与治理记录
 ```
@@ -48,7 +53,8 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 - 自定义 JavaScript/CSS、插件、Webhook 与外部集成；
 - App 所有者、用途、生命周期、重复与废弃风险；
 - 环境间 schema/config 差异；
-- 治理基线、例外、整改计划和验证证据。
+- 治理基线、例外、整改计划和验证证据；
+- 系统建设蓝图，以及实施所必需的受控数据导入、迁移与正确性校验。
 
 暂不作为核心：
 
@@ -76,9 +82,10 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 ## 文档入口
 
 - [产品背景](docs/product-background.md)
-- [产品范围与治理模型](docs/product-scope.md)
+- [产品概念图与共同模型](docs/concept-model.md)
+- [产品范围与能力边界](docs/product-scope.md)
 - [技术架构](docs/architecture.md)
-- [MVP 路线图](docs/roadmap.md)
+- [能力路线图](docs/roadmap.md)
 - [参考项目结论](docs/reference-projects.md)
 - [官方 MCP 接入](docs/mcp-integration.md)
 - [多环境治理工作流](docs/multi-environment-workflow.md)
@@ -108,6 +115,6 @@ node plugins/kintone-env-steward/skills/kintone-env-steward/scripts/analyze-envi
   --environment customer-source
 ```
 
-身份治理已进入快照契约，但 `0.0.17` 仍明确标记为未采集。下一步建议完善用户、
-组织、组、权限、视图、JavaScript/CSS、Webhook 和插件配置采集，再增加 App 间
-schema diff、历史快照对比和报告中的证据下钻。
+身份治理已进入快照契约，但 `0.0.17` 仍明确标记为未采集。下一步先为样板系统
+补齐所需覆盖、版本化契约、差异比较与离线验证，再打通隔离环境新建及第二版升级。
+更广的只读治理覆盖并行推进。具体验收门槛见 [路线图](docs/roadmap.md)。
