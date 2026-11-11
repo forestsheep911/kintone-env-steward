@@ -87,6 +87,7 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 - [技术架构](docs/architecture.md)
 - [能力路线图](docs/roadmap.md)
 - [能力目录契约与离线验证](docs/capability-catalog.md)
+- [蓝图与变更计划的离线契约](docs/blueprint-change-plan.md)
 - [运行时凭据与读取限速](docs/runtime-credentials.md)
 - [开发环境接入与基线](docs/development-baseline.md)
 - [参考项目结论](docs/reference-projects.md)
@@ -125,3 +126,8 @@ node plugins/kintone-env-steward/skills/kintone-env-steward/scripts/analyze-envi
 M1 首个单元已提供能力目录 v0.1 Schema、合成样例与开发期离线验证。运行
 `npm ci --ignore-scripts` 后使用 `npm test` 检查；详见
 [能力目录契约](docs/capability-catalog.md)。合成写能力状态不代表真实支持，插件运行时仍只读。
+
+M1 也已提供蓝图与变更计划 v0.1 Schema、合成样例和开发期离线验证器。
+蓝图描述要建设的系统，计划绑定新建位置、步骤和恢复边界。验证器检查文件一致性、
+引用与依赖顺序，不访问 kintone 或修改现有 App。详见
+[蓝图与变更计划的离线契约](docs/blueprint-change-plan.md)。

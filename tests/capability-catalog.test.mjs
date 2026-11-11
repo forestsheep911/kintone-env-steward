@@ -95,6 +95,8 @@ for (const [name, source, diagnostic] of [
   ['nested duplicate key', '{"outer":[{"a":1,"a":2}]}', /Duplicate object key at offset/],
   ['multiple JSON values', '{} {}', /Invalid JSON at offset/],
   ['secret property', JSON.stringify({ ...discovery, 'never-print-this-token': true }), /additionalProperties constraint/],
+  ['custom capability name', JSON.stringify({ ...discovery, capabilities: { ...discovery.capabilities, never_print_this_token: { unsupported: {} } } }), /\/capabilities\/\[key\]: additionalProperties constraint/],
+  ['custom operation name', JSON.stringify({ ...discovery, capabilities: { abc: { never_print_this_token: { evidence: [{ origin: 'real' }] } } } }), /\/capabilities\/\[key\]\/\[key\]\/evidence\/0\/origin/],
 ]) {
   test(`real CLI rejects ${name}, preserves input and omits raw values`, () => {
     const directory = mkdtempSync(join(tmpdir(), 'capability-catalog-'));
@@ -104,7 +106,7 @@ for (const [name, source, diagnostic] of [
       const result = cli(path);
       assert.equal(result.status, 1, result.stderr);
       assert.match(result.stderr, diagnostic);
-      assert.doesNotMatch(result.stderr + result.stdout, /never-print-this-token/);
+      assert.doesNotMatch(result.stderr + result.stdout, /never[-_]print[-_]this[-_]token/);
       assert.equal(readFileSync(path, 'utf8'), source);
     } finally {
       rmSync(directory, { recursive: true, force: true });

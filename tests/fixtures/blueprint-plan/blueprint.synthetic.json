@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "blueprint_id": "contact_capture",
+  "description": "Synthetic example of contact capture.",
+  "apps": {
+    "contacts": {
+      "name": "Synthetic contacts",
+      "purpose": "Capture a contact name and an estimated amount.",
+      "fields": {
+        "contact_name": {
+          "type": "text",
+          "code": "ContactName",
+          "label": "Contact name",
+          "required": true
+        },
+        "amount": {
+          "type": "number",
+          "code": "Amount",
+          "label": "Estimated amount",
+          "required": false
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "contact_name",
+            "amount"
+          ]
+        }
+      ],
+      "acceptance": {
+        "capture_contact": {
+          "criterion": "A user can save a contact with a name and numeric amount.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    }
+  }
+}

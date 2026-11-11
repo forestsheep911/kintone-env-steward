@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "blueprint_id",
+    "description",
+    "apps"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "blueprint_id": {
+      "$ref": "#/$defs/logicalId"
+    },
+    "description": {
+      "$ref": "#/$defs/text"
+    },
+    "apps": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/logicalId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/app"
+      }
+    }
+  },
+  "$id": "https://kintone-env-steward.invalid/schemas/blueprint/0.1",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "logicalId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "code",
+        "label",
+        "required"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "number"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "fields",
+        "layout",
+        "acceptance"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "purpose": {
+          "$ref": "#/$defs/text"
+        },
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "layout": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fields"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/logicalId"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion",
+              "method"
+            ],
+            "properties": {
+              "criterion": {
+                "$ref": "#/$defs/text"
+              },
+              "method": {
+                "const": "manual-synthetic-scenario"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

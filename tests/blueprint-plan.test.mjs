@@ -1,0 +1,358 @@
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { blueprintSha256, validateBlueprint, validateChangePlan } from '../tools/blueprint-plan-validation.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const fixturePath = (name) => join(root, `tests/fixtures/blueprint-plan/${name}.synthetic.json`);
+const bytes = readFileSync(fixturePath('blueprint'));
+const blueprint = JSON.parse(bytes);
+const plan = JSON.parse(readFileSync(fixturePath('plan')));
+const copy = (value) => structuredClone(value);
+const check = (p, b = blueprint, source = bytes) => validateChangePlan(p, b, source);
+const app = (b) => b.apps.contacts;
+const cli = (name, ...args) => spawnSync(process.execPath, [join(root, `tools/validate-${name}.mjs`), ...args], { encoding: 'utf8', cwd: tmpdir() });
+const bound = (p, b) => {
+  const source = Buffer.from(JSON.stringify(b));
+  p.blueprint = { blueprint_id: b.blueprint_id, sha256: blueprintSha256(source) };
+  return source;
+};
+
+for (const [name, document] of [['blueprint', blueprint], ['change-plan', plan]]) {
+  test(`bundled ${name} schema accepts synthetic fixture under strict Ajv`, () => {
+    const schema = JSON.parse(readFileSync(join(root, `plugins/kintone-env-steward/skills/kintone-env-steward/references/${name}.schema.json`)));
+    const validate = new Ajv2020({ strict: true, allErrors: true }).compile(schema);
+    assert.equal(validate(document), true, JSON.stringify(validate.errors));
+  });
+}
+
+test('single-App synthetic draft validates with exact supplied bytes', () => {
+  assert.deepEqual(validateBlueprint(blueprint), []);
+  assert.deepEqual(check(plan), []);
+});
+
+const invalidBlueprints = [
+  ['version', (b) => b.schema_version = '99', /const/],
+  ['unknown root property', (b) => b.approved = true, /additionalProperties/],
+  ['blank description', (b) => b.description = ' \n\t', /pattern/],
+  ['no Apps', (b) => b.apps = {}, /minProperties/],
+  ['numeric App identity', (b) => b.apps['123'] = app(b), /propertyNames/],
+  ['physical App ID', (b) => app(b).app_id = '123', /additionalProperties/],
+  ['missing purpose', (b) => delete app(b).purpose, /required/],
+  ['no fields', (b) => app(b).fields = {}, /minProperties/],
+  ['unsupported field type', (b) => app(b).fields.amount.type = 'lookup', /enum/],
+  ['field payload', (b) => app(b).fields.amount.payload = {}, /additionalProperties/],
+  ['unsafe field code', (b) => app(b).fields.amount.code = '123', /pattern/],
+  ['duplicate field codes', (b) => app(b).fields.amount.code = 'ContactName', /duplicate field code/],
+  ['dangling field', (b) => app(b).layout[0].fields.push('foreign'), /unknown local field/],
+  ['repeat field in row', (b) => app(b).layout[0].fields.push('amount'), /uniqueItems/],
+  ['repeat field across rows', (b) => app(b).layout.push({ fields: ['amount'] }), /repeated field/],
+  ['missing layout field', (b) => app(b).layout[0].fields.pop(), /every declared field/],
+  ['no acceptance', (b) => app(b).acceptance = {}, /minProperties/],
+  ['missing acceptance', (b) => delete app(b).acceptance, /required/],
+  ['acceptance result', (b) => app(b).acceptance.capture_contact.passed = true, /additionalProperties/],
+  ['unsupported acceptance method', (b) => app(b).acceptance.capture_contact.method = 'executed', /const/],
+];
+for (const [name, change, diagnostic] of invalidBlueprints) {
+  test(`blueprint rejects ${name}`, () => {
+    const b = copy(blueprint);
+    change(b);
+    assert.match(validateBlueprint(b).join('\n'), diagnostic);
+  });
+}
+
+const invalidPlans = [
+  ['version', (p) => p.schema_version = '99', /const/],
+  ['approval claim', (p) => p.approved = true, /additionalProperties/],
+  ['approved status', (p) => p.status = 'approved', /const/],
+  ['executable status', (p) => p.status = 'executable', /const/],
+  ['foreign blueprint ID', (p) => p.blueprint.blueprint_id = 'other', /identity mismatch/],
+  ['digest mismatch', (p) => p.blueprint.sha256 = 'f'.repeat(64), /digest mismatch/],
+  ['digest syntax', (p) => p.blueprint.sha256 = 'F'.repeat(64), /pattern/],
+  ['existing App preservation change', (p) => p.target.existing_apps_policy = 'replace', /const/],
+  ['Space location', (p) => p.target.creation_location = { kind: 'space', space_id: '1' }, /const/],
+  ['guest location', (p) => p.target.creation_location = { kind: 'guest-space', space_id: '1' }, /const/],
+  ['target physical App ID', (p) => p.target.app_id = '123', /additionalProperties/],
+  ['baseline coverage claim', (p) => p.baseline.coverage = 'complete', /const/],
+  ['baseline absent with evidence', (p) => p.baseline.status = 'absent', /additionalProperties/],
+  ['baseline verified absence', (p) => p.baseline = { status: 'verified-absent' }, /const/],
+  ['baseline origin mismatch', (p) => p.baseline.environment_origin = 'https://other.example.invalid', /target origin mismatch/],
+  ['baseline provenance mismatch', (p) => p.baseline.provenance = 'real', /provenance mismatch/],
+  ['impossible calendar date', (p) => p.baseline.captured_at = '2026-02-30T00:00:00Z', /calendar timestamp/],
+  ['invalid timestamp', (p) => p.baseline.captured_at = 'today', /pattern/],
+  ['missing recovery', (p) => delete p.recovery, /required/],
+  ['empty recovery', (p) => p.recovery.boundaries = [], /minItems/],
+  ['automatic rollback', (p) => p.recovery.automatic_rollback = true, /const/],
+  ['delete recovery', (p) => p.recovery.strategy = 'delete', /const/],
+  ['missing future gate', (p) => p.future_execution_gates.pop(), /minItems/],
+  ['repeated future gate', (p) => p.future_execution_gates[0] = p.future_execution_gates[1], /uniqueItems/],
+  ['completed gate claim', (p) => p.future_execution_gates[0] = { gate: 'verified-operation-support', satisfied: true }, /enum/],
+  ['unknown action', (p) => p.steps[1].action = 'update_app', /const/],
+  ['duplicate step ID', (p) => p.steps[1].id = p.steps[0].id, /duplicate step/],
+  ['unknown blueprint App', (p) => p.steps[0].blueprint_app = 'foreign', /unknown blueprint App/],
+  ['same name used as logical App', (p) => p.steps[0].blueprint_app = 'synthetic_contacts', /unknown blueprint App/],
+  ['numeric creation reference', (p) => p.steps[0].blueprint_app = '123', /pattern/],
+  ['foreign create binding', (p) => p.steps[1].target.created_by = 'foreign_create', /preceding create_app/],
+  ['noncreate binding', (p) => p.steps[2].target.created_by = p.steps[1].id, /preceding create_app/],
+  ['missing creation dependency', (p) => p.steps[1].depends_on = [], /target creation/],
+  ['skipped fields dependency', (p) => p.steps[2].depends_on = ['create_contacts'], /same App prior phase/],
+  ['skipped layout dependency', (p) => p.steps[3].depends_on = ['fields_contacts'], /same App prior phase/],
+  ['dangling dependency', (p) => p.steps[1].depends_on = ['missing'], /earlier step/],
+  ['self dependency', (p) => p.steps[1].depends_on.push('fields_contacts'), /earlier step/],
+  ['cycle', (p) => p.steps[0].depends_on = ['deploy_contacts'], /earlier step/],
+  ['forward target', (p) => [p.steps[0], p.steps[1]] = [p.steps[1], p.steps[0]], /preceding create_app/],
+  ['physical step target', (p) => p.steps[1].target = { app_id: '123' }, /additionalProperties/],
+  ['target ID injection', (p) => p.steps[1].target.app_id = 123, /additionalProperties/],
+  ['creation result injection', (p) => p.steps[0].result = { app_id: '123' }, /additionalProperties/],
+  ['copied desired configuration', (p) => p.steps[1].fields = app(blueprint).fields, /additionalProperties/],
+  ['missing acceptance', (p) => p.verification.acceptance = [], /minItems/],
+  ['foreign acceptance App', (p) => p.verification.acceptance[0].blueprint_app = 'foreign', /acceptance reference/],
+  ['foreign acceptance criterion', (p) => p.verification.acceptance[0].criterion = 'foreign', /acceptance reference/],
+  ['repeated acceptance', (p) => p.verification.acceptance.push(p.verification.acceptance[0]), /uniqueItems/],
+  ['submission treated as completion', (p) => p.verification.deployment = 'request-succeeded', /const/],
+  ['configuration result claim', (p) => p.verification.configuration = 'passed', /const/],
+];
+for (const [name, change, diagnostic] of invalidPlans) {
+  test(`plan rejects ${name}`, () => {
+    const p = copy(plan);
+    change(p);
+    assert.match(check(p).join('\n'), diagnostic);
+  });
+}
+
+for (const action of ['create_app', 'add_fields', 'apply_layout', 'deploy_app']) {
+  test(`plan requires exactly one ${action} per App`, () => {
+    const missing = copy(plan);
+    missing.steps = missing.steps.filter((step) => step.action !== action);
+    assert.match(check(missing).join('\n'), new RegExp(`exactly one ${action}`));
+    const duplicate = copy(plan);
+    const extra = copy(duplicate.steps.find((step) => step.action === action));
+    extra.id = 'duplicate_phase';
+    duplicate.steps.push(extra);
+    assert.match(check(duplicate).join('\n'), new RegExp(`exactly one ${action}`));
+  });
+}
+
+for (const origin of ['http://synthetic.example.invalid', 'https://synthetic.example.invalid/', 'https://synthetic.example.invalid/path', 'https://synthetic.example.invalid?x=1', 'https://synthetic.example.invalid#x', 'https://user:pass@synthetic.example.invalid', 'https://SYNTHETIC.example.invalid', 'https://synthetic.example.invalid:443', ' https://synthetic.example.invalid', 'file:///tmp/input']) {
+  test(`plan rejects noncanonical or unsafe origin ${origin}`, () => {
+    const p = copy(plan);
+    p.target.environment_origin = origin;
+    assert.match(check(p).join('\n'), /canonical HTTPS origin/);
+  });
+}
+
+function multipleApps() {
+  const b = copy(blueprint);
+  b.apps.activities = copy(app(b));
+  const p = copy(plan);
+  const otherSteps = copy(p.steps).map((step) => {
+    step.id = step.id.replace('contacts', 'activities');
+    step.depends_on = step.depends_on.map((id) => id.replace('contacts', 'activities'));
+    if (step.action === 'create_app') step.blueprint_app = 'activities';
+    else step.target.created_by = 'create_activities';
+    return step;
+  });
+  p.steps = p.steps.flatMap((step, i) => [step, otherSteps[i]]);
+  p.verification.acceptance.push({ blueprint_app: 'activities', criterion: 'capture_contact' });
+  return { b, p, source: bound(p, b) };
+}
+
+test('independent Apps may have identical names and interleaved phases', () => {
+  const { b, p, source } = multipleApps();
+  assert.deepEqual(check(p, b, source), []);
+});
+
+test('foreign App phases cannot satisfy the same-owner predecessor', () => {
+  for (const [index, dependency] of [[4, 'fields_activities'], [6, 'layout_activities']]) {
+    const { b, p, source } = multipleApps();
+    p.steps[index].depends_on = ['create_contacts', dependency];
+    assert.match(check(p, b, source).join('\n'), /same App prior phase/);
+  }
+});
+
+test('foreign target binding cannot move a phase to another owner', () => {
+  const { b, p, source } = multipleApps();
+  p.steps[4].target.created_by = 'create_activities';
+  assert.match(check(p, b, source).join('\n'), /exactly one apply_layout/);
+});
+
+test('all blueprint Apps and acceptance criteria must be planned', () => {
+  const { b, p } = multipleApps();
+  p.steps = copy(plan.steps);
+  p.verification.acceptance = copy(plan.verification.acceptance);
+  b.apps.contacts.acceptance.second = copy(app(b).acceptance.capture_contact);
+  const source = bound(p, b);
+  const errors = check(p, b, source).join('\n');
+  assert.match(errors, /exactly one create_app/);
+  assert.match(errors, /every blueprint acceptance/);
+});
+
+test('inherited object names resolve only when explicitly declared', () => {
+  const missingApp = copy(plan);
+  missingApp.steps[0].blueprint_app = 'constructor';
+  assert.match(check(missingApp).join('\n'), /unknown blueprint App/);
+  const missingField = copy(blueprint);
+  app(missingField).layout[0].fields.push('constructor');
+  assert.match(validateBlueprint(missingField).join('\n'), /unknown local field/);
+  const b = copy(blueprint);
+  b.apps.constructor = app(b);
+  delete b.apps.contacts;
+  b.apps.constructor.fields.constructor = b.apps.constructor.fields.amount;
+  delete b.apps.constructor.fields.amount;
+  b.apps.constructor.layout[0].fields[1] = 'constructor';
+  const p = copy(plan);
+  p.steps[0].blueprint_app = 'constructor';
+  p.verification.acceptance[0].blueprint_app = 'constructor';
+  assert.deepEqual(check(p, b, bound(p, b)), []);
+});
+
+test('drafts allow absent baseline, unknown dependencies and declared real provenance', () => {
+  const p = copy(plan);
+  p.baseline = { status: 'absent' };
+  p.provenance = 'real';
+  assert.deepEqual(check(p), []);
+  const referenced = copy(plan);
+  referenced.provenance = referenced.baseline.provenance = 'real';
+  assert.deepEqual(check(referenced), []);
+});
+
+test('byte binding detects whitespace change and identity is checked independently', () => {
+  assert.match(check(plan, blueprint, Buffer.concat([bytes, Buffer.from('\n')])).join('\n'), /digest mismatch/);
+  const b = copy(blueprint);
+  b.blueprint_id = 'different';
+  const p = copy(plan);
+  const source = Buffer.from(JSON.stringify(b));
+  p.blueprint.sha256 = blueprintSha256(source);
+  assert.match(check(p, b, source).join('\n'), /identity mismatch/);
+});
+
+test('semantic validation never resolves inert source references or calls fetch', () => {
+  const oldFetch = globalThis.fetch;
+  globalThis.fetch = () => { throw new Error('Network access is forbidden in this test.'); };
+  try {
+    for (const source_ref of ['https://nonexistent.example.invalid/private', '/definitely/nonexistent/baseline.json']) {
+      const p = copy(plan);
+      p.baseline.source_ref = source_ref;
+      assert.deepEqual(check(p), []);
+    }
+  } finally {
+    globalThis.fetch = oldFetch;
+  }
+});
+
+const withFiles = (run) => {
+  const directory = mkdtempSync(join(tmpdir(), 'blueprint-plan-'));
+  try {
+    const b = join(directory, 'blueprint.json');
+    const p = join(directory, 'plan.json');
+    writeFileSync(b, bytes);
+    writeFileSync(p, JSON.stringify(plan));
+    run({ b, p });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+};
+
+test('real CLIs accept fixtures from another directory without changing inputs', () => withFiles(({ b, p }) => {
+  const before = [readFileSync(b), readFileSync(p)];
+  const bp = cli('blueprint', b);
+  assert.equal(bp.status, 0, bp.stderr);
+  assert.match(bp.stdout, /Valid blueprint; execution readiness not assessed/);
+  const result = cli('plan', p, '--blueprint', b);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), 'Valid draft change plan; execution readiness not assessed.');
+  assert.deepEqual([readFileSync(b), readFileSync(p)], before);
+}));
+
+test('real CLIs reject invalid usage and unreadable explicit inputs with exit 2', () => {
+  for (const name of ['blueprint', 'plan']) {
+    assert.equal(cli(name, '--help').status, 0);
+    for (const args of [[], ['--unknown'], ['--help', 'extra'], ['a', '--wrong', 'b'], ['a', '--blueprint', 'b', '--blueprint', 'c']]) {
+      const result = cli(name, ...args);
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, /Usage:/);
+    }
+  }
+  for (const result of [cli('blueprint', '/definitely/missing'), cli('blueprint', root), cli('plan', fixturePath('plan'), '--blueprint', '/definitely/missing'), cli('plan', '/definitely/missing', '--blueprint', fixturePath('blueprint'))]) {
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Unable to read/);
+  }
+});
+
+for (const [name, source, diagnostic] of [
+  ['malformed', '{"token":"never-print-this-token"', /Invalid JSON/],
+  ['empty', '', /Invalid JSON/],
+  ['comments', '// never-print-this-token\n{}', /Invalid JSON/],
+  ['trailing comma', '{"token":"never-print-this-token",}', /Invalid JSON/],
+  ['decoded duplicate keys', '{"a":1,"\\u0061":2}', /Duplicate object key/],
+  ['nested duplicate keys', '{"a":[{"b":1,"b":2}]}', /Duplicate object key/],
+  ['multiple roots', '{} {}', /Invalid JSON/],
+  ['invalid UTF-8', Buffer.from([0xff]), /Invalid JSON encoding/],
+]) {
+  for (const input of ['blueprint', 'plan']) {
+    test(`real CLI rejects ${name} in ${input}, preserves input and omits values`, () => withFiles(({ b, p }) => {
+      const path = input === 'blueprint' ? b : p;
+      writeFileSync(path, source);
+      const before = readFileSync(path);
+      const result = input === 'blueprint' ? cli('blueprint', b) : cli('plan', p, '--blueprint', b);
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, diagnostic);
+      assert.doesNotMatch(result.stdout + result.stderr, /never-print-this-token/);
+      assert.deepEqual(readFileSync(path), before);
+      if (input === 'blueprint') {
+        const planResult = cli('plan', p, '--blueprint', b);
+        assert.equal(planResult.status, 1);
+        assert.match(planResult.stderr, diagnostic);
+      }
+    }));
+  }
+}
+
+test('real CLIs redact logical identifiers, input values and property names in diagnostics', () => withFiles(({ b, p }) => {
+  const doc = copy(blueprint);
+  doc.apps.never_print_this_token = app(doc);
+  delete doc.apps.contacts;
+  doc.apps.never_print_this_token.fields.amount.type = 'never-print-this-token';
+  writeFileSync(b, JSON.stringify(doc));
+  const blueprintResult = cli('blueprint', b);
+  assert.equal(blueprintResult.status, 1);
+  assert.match(blueprintResult.stderr, /enum constraint/);
+  assert.doesNotMatch(blueprintResult.stderr, /never.print.this.token/);
+  const numericKey = copy(blueprint);
+  numericKey.apps['123'] = { ...app(numericKey), name: '' };
+  writeFileSync(b, JSON.stringify(numericKey));
+  const numericResult = cli('blueprint', b);
+  assert.equal(numericResult.status, 1);
+  assert.match(numericResult.stderr, /\/apps\/\[key\]\/name/);
+  assert.doesNotMatch(numericResult.stderr, /\/apps\/123/);
+  const draft = copy(plan);
+  draft.steps[1].target.created_by = 'never_print_this_token';
+  draft['never-print-this-token'] = true;
+  writeFileSync(p, JSON.stringify(draft));
+  writeFileSync(b, bytes);
+  const schemaResult = cli('plan', p, '--blueprint', b);
+  assert.equal(schemaResult.status, 1);
+  assert.doesNotMatch(schemaResult.stderr, /never.print.this.token/);
+  delete draft['never-print-this-token'];
+  writeFileSync(p, JSON.stringify(draft));
+  const semanticResult = cli('plan', p, '--blueprint', b);
+  assert.equal(semanticResult.status, 1);
+  assert.match(semanticResult.stderr, /preceding create_app/);
+  assert.doesNotMatch(semanticResult.stderr, /never.print.this.token/);
+}));
+
+test('real plan CLI verifies byte binding and leaves inert baseline references unopened', () => withFiles(({ b, p }) => {
+  const draft = copy(plan);
+  draft.baseline.source_ref = '/definitely/missing/baseline.json';
+  writeFileSync(p, JSON.stringify(draft));
+  assert.equal(cli('plan', p, '--blueprint', b).status, 0);
+  writeFileSync(b, Buffer.concat([bytes, Buffer.from('\n')]));
+  const result = cli('plan', p, '--blueprint', b);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /byte digest mismatch/);
+}));

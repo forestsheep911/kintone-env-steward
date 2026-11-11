@@ -1,0 +1,104 @@
+{
+  "schema_version": "0.1",
+  "plan_id": "synthetic_contact_creation",
+  "status": "draft",
+  "provenance": "synthetic",
+  "blueprint": {
+    "blueprint_id": "contact_capture",
+    "sha256": "6c8b272fa1a3986a6e2f25ee8253f66130e3638fb11145eb30d21a5d29d845ea"
+  },
+  "target": {
+    "environment_origin": "https://synthetic.example.invalid",
+    "creation_location": {
+      "kind": "environment"
+    },
+    "existing_apps_policy": "preserve-all"
+  },
+  "baseline": {
+    "status": "referenced",
+    "source_ref": "synthetic://baseline/contact-capture",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "provenance": "synthetic",
+    "environment_origin": "https://synthetic.example.invalid",
+    "captured_at": "2026-11-11T00:00:00Z",
+    "coverage": "partial"
+  },
+  "dependencies": {
+    "knowledge": "unknown",
+    "requirements": [
+      "Confirm isolated creation location and current permissions."
+    ]
+  },
+  "preconditions": [
+    "The creation scope must preserve all existing Apps."
+  ],
+  "impact": {
+    "scope": "new-apps-only",
+    "risk": "New Apps may be partially configured after a failure."
+  },
+  "recovery": {
+    "strategy": "stop-and-preserve",
+    "boundaries": [
+      "Stop on failure and record every returned App ID.",
+      "Preserve partial resources for separately authorized cleanup."
+    ],
+    "automatic_rollback": false
+  },
+  "future_execution_gates": [
+    "verified-operation-support",
+    "fresh-target-and-baseline",
+    "resolved-dependencies",
+    "permissions-and-creation-scope",
+    "fresh-preview",
+    "explicit-authorization",
+    "verified-recovery"
+  ],
+  "steps": [
+    {
+      "id": "create_contacts",
+      "action": "create_app",
+      "blueprint_app": "contacts",
+      "depends_on": []
+    },
+    {
+      "id": "fields_contacts",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_contacts"
+      },
+      "depends_on": [
+        "create_contacts"
+      ]
+    },
+    {
+      "id": "layout_contacts",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_contacts"
+      },
+      "depends_on": [
+        "fields_contacts"
+      ]
+    },
+    {
+      "id": "deploy_contacts",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_contacts"
+      },
+      "depends_on": [
+        "layout_contacts"
+      ]
+    }
+  ],
+  "verification": {
+    "configuration": "read-back-and-compare-to-bound-blueprint",
+    "deployment": "wait-for-completion-then-read-back",
+    "acceptance": [
+      {
+        "blueprint_app": "contacts",
+        "criterion": "capture_contact"
+      }
+    ]
+  }
+}
