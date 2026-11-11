@@ -1,0 +1,136 @@
+{
+  "schema_version": "0.1",
+  "catalog_id": "synthetic-future-mutation",
+  "catalog_kind": "synthetic-example",
+  "description": "Invented future write maturity; current v0.0.17 remains read-only.",
+  "capabilities": {
+    "field": {
+      "create": {
+        "maturity": "plannable",
+        "description": "Invented bounded example; no live support claim.",
+        "scope": "One disposable synthetic App with no records or external integrations.",
+        "adapter": {
+          "kind": "planning",
+          "status": "implemented",
+          "reference": "synthetic://adapters/planning"
+        },
+        "permission_requirements": [
+          "Synthetic fixture role permits this bounded operation."
+        ],
+        "preconditions": [
+          "Disposable App has the declared fixture revision."
+        ],
+        "dependencies": {
+          "knowledge": "documented",
+          "requirements": [
+            "No external dependency in this invented scenario."
+          ]
+        },
+        "effects": {
+          "description": "Synthetic draft configuration only.",
+          "activation": "A separate authorized deployment is required."
+        },
+        "verification_criteria": [
+          "Fixture readback matches the declared fields."
+        ],
+        "evidence": [
+          {
+            "kind": "implementation",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/implementation"
+          },
+          {
+            "kind": "planning-test",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/planning-test"
+          }
+        ],
+        "recovery": {
+          "support": "documented",
+          "strategy": "Restore the captured synthetic draft configuration.",
+          "boundaries": [
+            "No record, identity, integration or business continuity recovery is claimed."
+          ]
+        }
+      },
+      "update": {
+        "maturity": "verified-executable",
+        "description": "Invented bounded example; no live support claim.",
+        "scope": "One disposable synthetic App with no records or external integrations.",
+        "adapter": {
+          "kind": "execution",
+          "status": "implemented",
+          "reference": "synthetic://adapters/execution"
+        },
+        "permission_requirements": [
+          "Synthetic fixture role permits this bounded operation."
+        ],
+        "preconditions": [
+          "Disposable App has the declared fixture revision."
+        ],
+        "dependencies": {
+          "knowledge": "documented",
+          "requirements": [
+            "No external dependency in this invented scenario."
+          ]
+        },
+        "effects": {
+          "description": "Synthetic draft configuration only.",
+          "activation": "A separate authorized deployment is required."
+        },
+        "verification_criteria": [
+          "Fixture readback matches the declared fields."
+        ],
+        "evidence": [
+          {
+            "kind": "implementation",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/implementation"
+          },
+          {
+            "kind": "planning-test",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/planning-test"
+          },
+          {
+            "kind": "isolated-execution",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/isolated-execution"
+          },
+          {
+            "kind": "readback",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/readback"
+          },
+          {
+            "kind": "business-acceptance",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/business-acceptance"
+          },
+          {
+            "kind": "recovery-test",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/recovery-test"
+          }
+        ],
+        "recovery": {
+          "support": "tested",
+          "strategy": "Restore the captured synthetic draft configuration.",
+          "boundaries": [
+            "No record, identity, integration or business continuity recovery is claimed."
+          ]
+        }
+      },
+      "delete": {
+        "maturity": "not-covered",
+        "description": "Synthetic uncovered operation.",
+        "limitation": "No adapter or executable evidence is declared."
+      },
+      "deploy": {
+        "maturity": "not-covered",
+        "description": "Synthetic uncovered operation.",
+        "limitation": "No adapter or executable evidence is declared."
+      }
+    }
+  }
+}

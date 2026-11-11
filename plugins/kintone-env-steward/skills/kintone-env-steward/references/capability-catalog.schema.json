@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/schemas/capability-catalog/0.1",
+  "title": "Capability catalog v0.1",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "catalog_id": {"$ref": "#/$defs/text"},
+    "catalog_kind": {"enum": ["synthetic-example", "implementation"]},
+    "description": {"$ref": "#/$defs/text"},
+    "capabilities": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/operations"}
+    }
+  },
+  "required": ["schema_version", "catalog_id", "catalog_kind", "description", "capabilities"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"catalog_kind": {"const": "synthetic-example"}}},
+      "then": {
+        "properties": {
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "evidence": {
+                    "type": "array",
+                    "items": {"type": "object", "properties": {"origin": {"const": "synthetic"}}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"catalog_kind": {"const": "implementation"}}},
+      "then": {
+        "properties": {
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "evidence": {"type": "array", "items": {"type": "object", "properties": {"origin": {"const": "real"}}}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "implementation",
+            "planning-test",
+            "isolated-execution",
+            "readback",
+            "business-acceptance",
+            "recovery-test"
+          ]
+        },
+        "origin": {"enum": ["synthetic", "real"]},
+        "reference": {"$ref": "#/$defs/text"}
+      },
+      "required": ["kind", "origin", "reference"],
+      "additionalProperties": false
+    },
+    "supported": {
+      "type": "object",
+      "properties": {
+        "maturity": {"enum": ["read-only", "plannable", "verified-executable"]},
+        "description": {"$ref": "#/$defs/text"},
+        "scope": {"$ref": "#/$defs/text"},
+        "adapter": {
+          "type": "object",
+          "properties": {
+            "kind": {"enum": ["observation", "planning", "execution"]},
+            "status": {"const": "implemented"},
+            "reference": {"$ref": "#/$defs/text"}
+          },
+          "required": ["kind", "status", "reference"],
+          "additionalProperties": false
+        },
+        "permission_requirements": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true},
+        "preconditions": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true},
+        "dependencies": {
+          "type": "object",
+          "properties": {
+            "knowledge": {"enum": ["unknown", "documented"]},
+            "requirements": {"type": "array", "items": {"$ref": "#/$defs/text"}, "uniqueItems": true}
+          },
+          "required": ["knowledge", "requirements"],
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "properties": {"description": {"$ref": "#/$defs/text"}, "activation": {"$ref": "#/$defs/text"}},
+          "required": ["description", "activation"],
+          "additionalProperties": false
+        },
+        "verification_criteria": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}, "minItems": 1, "uniqueItems": true}
+      },
+      "required": [
+        "maturity",
+        "description",
+        "scope",
+        "adapter",
+        "permission_requirements",
+        "preconditions",
+        "dependencies",
+        "effects",
+        "verification_criteria",
+        "evidence"
+      ]
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "support": {"enum": ["documented", "tested"]},
+        "strategy": {"$ref": "#/$defs/text"},
+        "boundaries": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true}
+      },
+      "required": ["support", "strategy", "boundaries"],
+      "additionalProperties": false
+    },
+    "notCovered": {
+      "type": "object",
+      "properties": {
+        "maturity": {"const": "not-covered"},
+        "description": {"$ref": "#/$defs/text"},
+        "limitation": {"$ref": "#/$defs/text"}
+      },
+      "required": ["maturity", "description", "limitation"],
+      "additionalProperties": false
+    },
+    "readOnly": {
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/supported"}],
+      "properties": {
+        "maturity": {"const": "read-only"},
+        "adapter": {"type": "object", "properties": {"kind": {"const": "observation"}}},
+        "evidence": {
+          "type": "array",
+          "allOf": [
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "implementation"}}, "required": ["kind"]}
+            }
+          ]
+        },
+        "effects": {"type": "object", "properties": {"activation": {"const": "none"}}}
+      },
+      "unevaluatedProperties": false
+    },
+    "plannable": {
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/supported"}],
+      "properties": {
+        "maturity": {"const": "plannable"},
+        "adapter": {"type": "object", "properties": {"kind": {"const": "planning"}}},
+        "evidence": {
+          "type": "array",
+          "allOf": [
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "implementation"}}, "required": ["kind"]}
+            },
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "planning-test"}}, "required": ["kind"]}
+            }
+          ]
+        },
+        "recovery": {
+          "allOf": [
+            {"$ref": "#/$defs/recovery"},
+            {"type": "object", "properties": {"support": {"const": "documented"}}}
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": ["recovery"]
+    },
+    "verifiedExecutable": {
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/supported"}],
+      "properties": {
+        "maturity": {"const": "verified-executable"},
+        "adapter": {"type": "object", "properties": {"kind": {"const": "execution"}}},
+        "evidence": {
+          "type": "array",
+          "allOf": [
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "implementation"}}, "required": ["kind"]}
+            },
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "planning-test"}}, "required": ["kind"]}
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {"kind": {"const": "isolated-execution"}},
+                "required": ["kind"]
+              }
+            },
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "readback"}}, "required": ["kind"]}
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {"kind": {"const": "business-acceptance"}},
+                "required": ["kind"]
+              }
+            },
+            {
+              "contains": {"type": "object", "properties": {"kind": {"const": "recovery-test"}}, "required": ["kind"]}
+            }
+          ]
+        },
+        "recovery": {
+          "allOf": [{"$ref": "#/$defs/recovery"}, {"type": "object", "properties": {"support": {"const": "tested"}}}]
+        },
+        "dependencies": {"type": "object", "properties": {"knowledge": {"const": "documented"}}}
+      },
+      "unevaluatedProperties": false,
+      "required": ["recovery"]
+    },
+    "operations": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "read": {"oneOf": [{"$ref": "#/$defs/notCovered"}, {"$ref": "#/$defs/readOnly"}]},
+        "create": {
+          "oneOf": [
+            {"$ref": "#/$defs/notCovered"},
+            {"$ref": "#/$defs/plannable"},
+            {"$ref": "#/$defs/verifiedExecutable"}
+          ]
+        },
+        "update": {
+          "oneOf": [
+            {"$ref": "#/$defs/notCovered"},
+            {"$ref": "#/$defs/plannable"},
+            {"$ref": "#/$defs/verifiedExecutable"}
+          ]
+        },
+        "delete": {
+          "oneOf": [
+            {"$ref": "#/$defs/notCovered"},
+            {"$ref": "#/$defs/plannable"},
+            {"$ref": "#/$defs/verifiedExecutable"}
+          ]
+        },
+        "deploy": {
+          "oneOf": [
+            {"$ref": "#/$defs/notCovered"},
+            {"$ref": "#/$defs/plannable"},
+            {"$ref": "#/$defs/verifiedExecutable"}
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

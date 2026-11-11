@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
 import { parseYaml } from "./yaml-lite.mjs";
+import { resolveMcpEnvironment, createSerialToolQueue } from "./readonly-runtime.mjs";
 
 const MCP_PACKAGE = "@kintone/mcp-server@1.9.0";
 const ALLOWED_TOOLS = new Set([
@@ -32,7 +33,7 @@ function option(name) {
 const workspace = path.resolve(option("--workspace") ?? process.cwd());
 const environmentId = option("--environment");
 const requestedOutput = option("--output");
-const concurrency = Number(option("--concurrency") ?? "4");
+const concurrency = Number(option("--concurrency") ?? "1");
 if (!environmentId || !Number.isInteger(concurrency) || concurrency < 1 || concurrency > 10) {
   console.error(
     "Usage: collect-readonly-snapshot.mjs --environment <id> [--workspace <dir>] [--output <dir>] [--concurrency 1-10]",
@@ -68,31 +69,27 @@ function extractStructured(result) {
   }
 }
 
-function credentialEnvironment(method, saved, environment) {
-  const env = {
-    KINTONE_BASE_URL: environment.baseUrl,
+function safeMcpError(payload, fallbackCode = "tool-failed") {
+  const data = payload?.structuredContent ?? payload;
+  const status = data?.status ?? data?.statusCode ?? data?.httpStatus ?? data?.error?.status ?? data?.error?.statusCode ?? data?.data?.status;
+  const text = typeof payload?.message === "string" ? payload.message :
+    payload?.content?.filter(({ type }) => type === "text").map(({ text }) => text).join("\n") ?? "";
+  const limited = Number(status) === 429 || /(?:\[429\]|\b(?:HTTP|status(?:Code)?)\s*[:=]?\s*429\b|^\s*429:(?:\s|$))/im.test(text);
+  const code = limited ? "rate-limited" : fallbackCode;
+  const messages = {
+    "rate-limited": "kintone rate limit reached; collection stopped without retry",
+    timeout: "MCP request timed out; collection stopped to prevent overlapping requests",
+    "tool-failed": "MCP read tool failed; evidence is unknown",
+    "transport-failed": "Official MCP transport failed; collection stopped",
   };
-  if (method === "api-token") {
-    if (!saved.apiToken) throw new Error("API Token is not configured locally");
-    env.KINTONE_API_TOKEN = saved.apiToken;
-    return env;
-  }
-  if (!saved.username || !saved.password) {
-    throw new Error("Username or password is not configured locally");
-  }
-  env.KINTONE_USERNAME = saved.username;
-  env.KINTONE_PASSWORD = saved.password;
-  if (method === "client-certificate-password") {
-    if (!saved.pfxFilePath || !saved.pfxPassword) {
-      throw new Error("Client certificate path or password is not configured locally");
-    }
-    env.KINTONE_PFX_FILE_PATH = saved.pfxFilePath;
-    env.KINTONE_PFX_FILE_PASSWORD = saved.pfxPassword;
-  }
-  return env;
+  return Object.assign(new Error(messages[code]), { code });
 }
 
-function startMcp(extraEnvironment) {
+function isTerminal(error) {
+  return ["rate-limited", "timeout", "transport-failed"].includes(error.code);
+}
+
+function startMcp(childEnvironment) {
   const command = process.platform === "win32" ? "cmd.exe" : "npx";
   const childArgs =
     process.platform === "win32"
@@ -101,18 +98,15 @@ function startMcp(extraEnvironment) {
   const child = spawn(command, childArgs, {
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true,
-    env: { ...process.env, ...extraEnvironment },
+    env: childEnvironment,
   });
 
   let buffer = "";
-  let stderr = "";
   let nextId = 1;
+  let transportError;
   const pending = new Map();
 
-  child.stderr.setEncoding("utf8");
-  child.stderr.on("data", (value) => {
-    stderr += value;
-  });
+  child.stderr.resume();
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (value) => {
     buffer += value;
@@ -131,48 +125,47 @@ function startMcp(extraEnvironment) {
       if (!waiter) continue;
       clearTimeout(waiter.timer);
       pending.delete(message.id);
-      if (message.error) waiter.reject(new Error(JSON.stringify(message.error)));
+      if (message.error) waiter.reject(safeMcpError(message.error));
       else waiter.resolve(message.result);
     }
   });
-  child.on("exit", (code) => {
+  function failTransport() {
+    transportError ??= safeMcpError(null, "transport-failed");
     for (const { reject, timer } of pending.values()) {
       clearTimeout(timer);
-      reject(new Error(`Official MCP exited unexpectedly with code ${code}`));
+      reject(transportError);
     }
     pending.clear();
-  });
+  }
+  child.on("exit", failTransport);
+  child.on("error", failTransport);
+  child.stdin.on("error", failTransport);
 
   function send(message) {
     child.stdin.write(`${JSON.stringify(message)}\n`);
   }
   function request(method, params = {}, timeoutMs = 60_000) {
+    if (transportError) return Promise.reject(transportError);
     const id = nextId++;
     send({ jsonrpc: "2.0", id, method, params });
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error(`Official MCP timed out during ${method}`));
+        reject(safeMcpError(null, "timeout"));
       }, timeoutMs);
       pending.set(id, { resolve, reject, timer });
     });
   }
+  const schedule = createSerialToolQueue();
   async function callTool(name, toolArguments) {
     if (!ALLOWED_TOOLS.has(name)) {
-      throw new Error(`Tool is outside the Steward read allowlist: ${name}`);
+      throw new Error("Tool is outside the Steward read allowlist");
     }
-    const result = await request(
-      "tools/call",
-      { name, arguments: toolArguments },
-      90_000,
-    );
-    if (result?.isError) {
-      const message =
-        result.content?.find(({ type }) => type === "text")?.text ??
-        `Official MCP tool failed: ${name}`;
-      throw new Error(message);
-    }
-    return extractStructured(result);
+    return schedule(async () => {
+      const result = await request("tools/call", { name, arguments: toolArguments }, 90_000);
+      if (result?.isError) throw safeMcpError(result);
+      return extractStructured(result);
+    });
   }
   async function initialize() {
     await request("initialize", {
@@ -192,56 +185,42 @@ function startMcp(extraEnvironment) {
     child.stdin.end();
     child.kill();
   }
-  function diagnostic() {
-    return stderr.trim();
-  }
-  return { initialize, callTool, close, diagnostic };
+  return { initialize, callTool, close };
 }
 
-async function collectApps(callTool, appScope) {
+async function collectApps(callTool, appScope, state) {
   if (!appScope.includes("*")) {
-    const apps = [];
     for (const ids of chunk(appScope, 100)) {
       const page = await callTool("kintone-get-apps", { ids, limit: 100 });
-      apps.push(...(page.apps ?? []));
+      state.apps.push(...(page.apps ?? []));
     }
-    const returned = new Set(apps.map(({ appId }) => String(appId)));
-    const missing = appScope.filter((id) => !returned.has(id));
-    return {
-      apps,
-      unknowns: missing.map((appId) => ({
-        appId,
-        source: "app-inventory",
-        error: "Configured App ID was not returned by kintone-get-apps",
-      })),
-    };
+    const returned = new Set(state.apps.map(({ appId }) => String(appId)));
+    for (const appId of appScope.filter((id) => !returned.has(id))) {
+      state.unknowns.push({ appId, source: "app-inventory", error: "Configured App ID was not returned by kintone-get-apps" });
+    }
+  } else {
+    for (let offset = 0; ; offset += 100) {
+      const page = await callTool("kintone-get-apps", { offset, limit: 100 });
+      const received = page.apps ?? [];
+      state.apps.push(...received);
+      console.log(`Inventory: ${state.apps.length} App(s)`);
+      if (received.length < 100) break;
+    }
   }
-
-  const apps = [];
-  for (let offset = 0; ; offset += 100) {
-    const page = await callTool("kintone-get-apps", { offset, limit: 100 });
-    const received = page.apps ?? [];
-    apps.push(...received);
-    console.log(`Inventory: ${apps.length} App(s)`);
-    if (received.length < 100) break;
-  }
-  return { apps, unknowns: [] };
+  state.inventoryComplete = true;
 }
 
-async function collectDeployment(callTool, appIds, unknowns) {
-  const results = [];
+async function collectDeployment(callTool, appIds, state) {
   for (const apps of chunk(appIds, 300)) {
     try {
       const response = await callTool("kintone-get-app-deploy-status", { apps });
-      results.push(...(response.apps ?? []));
+      state.deployment.apps.push(...(response.apps ?? []));
     } catch (error) {
-      unknowns.push({
-        source: "deployment",
-        error: error.message,
-      });
+      if (isTerminal(error)) throw error;
+      state.unknowns.push({ source: "deployment", error: error.message });
     }
   }
-  return { apps: results };
+  state.deploymentComplete = true;
 }
 
 async function main() {
@@ -252,21 +231,19 @@ async function main() {
     "credentials.local.json",
   );
   const config = parseYaml(await readFile(configPath, "utf8"));
-  const environment = config.environments?.find(({ id }) => id === environmentId);
-  if (!environment) throw new Error(`Unknown environment: ${environmentId}`);
+  let resolved = resolveMcpEnvironment(config.environments, environmentId, process.env);
+  const environment = config.environments.find(({ id }) => id === environmentId);
   if (!["read-only", "read-write"].includes(environment.accessMode)) {
-    throw new Error(`Unsupported access boundary: ${environment.accessMode}`);
+    throw new Error("Unsupported access boundary");
   }
-  const credentialStore = JSON.parse(await readFile(credentialsPath, "utf8"));
-  if (credentialStore.version !== "1.0") {
-    throw new Error("Unsupported local credential store version");
+  if (resolved.kind === "legacy-required") {
+    let credentialStore;
+    try { credentialStore = JSON.parse(await readFile(credentialsPath, "utf8")); }
+    catch { throw new Error("No injected credentials; local credential store is unavailable or invalid"); }
+    if (credentialStore.version !== "1.0") throw new Error("Unsupported local credential store version");
+    resolved = resolveMcpEnvironment(config.environments, environmentId, process.env,
+      credentialStore.credentials?.[environmentId] ?? {});
   }
-  const saved = credentialStore.credentials?.[environmentId] ?? {};
-  const authEnvironment = credentialEnvironment(
-    environment.credentialRef?.method,
-    saved,
-    environment,
-  );
 
   const runId = new Date().toISOString().replace(/[:.]/g, "-");
   const artifactRoot = ensureInsideWorkspace(
@@ -280,7 +257,7 @@ async function main() {
     "snapshot output",
   );
 
-  const mcp = startMcp(authEnvironment);
+  const mcp = startMcp(resolved.env);
   try {
     console.log(`Environment: ${environment.id} (${environment.label})`);
     console.log(`Boundary: ${environment.accessMode}; records: not collected`);
@@ -297,41 +274,50 @@ async function main() {
       );
     }
 
-    const inventory = await collectApps(mcp.callTool, environment.appScope);
-    const apps = inventory.apps;
-    const unknowns = inventory.unknowns;
-    const configurations = {};
-    let completed = 0;
-
-    for (const batch of chunk(apps, concurrency)) {
-      await Promise.all(
-        batch.map(async ({ appId }) => {
-          const entries = await Promise.all(
-            Object.entries(CONFIG_TOOLS).map(async ([key, [name, makeArguments]]) => {
-              try {
-                return [key, await mcp.callTool(name, makeArguments(String(appId)))];
-              } catch (error) {
-                unknowns.push({
-                  appId: String(appId),
-                  source: key,
-                  error: error.message,
-                });
-                return [key, null];
-              }
-            }),
-          );
-          configurations[String(appId)] = Object.fromEntries(entries);
-          completed += 1;
-          console.log(`Schema: ${completed}/${apps.length} App(s)`);
-        }),
-      );
+    const state = {
+      apps: [], configurations: {}, deployment: { apps: [] }, unknowns: [],
+      inventoryComplete: false, deploymentComplete: false, completed: 0,
+    };
+    let interrupted;
+    try {
+      await collectApps(mcp.callTool, environment.appScope, state);
+      for (const batch of chunk(state.apps, concurrency)) {
+        let terminal;
+        await Promise.all(batch.map(async ({ appId }) => {
+          const config = {};
+          state.configurations[String(appId)] = config;
+          for (const [key, [name, makeArguments]] of Object.entries(CONFIG_TOOLS)) {
+            if (terminal) break;
+            try { config[key] = await mcp.callTool(name, makeArguments(String(appId))); }
+            catch (error) {
+              config[key] = null;
+              state.unknowns.push({ appId: String(appId), source: key, error: error.message });
+              if (isTerminal(error)) { terminal = error; break; }
+            }
+          }
+          if (Object.keys(config).length === Object.keys(CONFIG_TOOLS).length) state.completed += 1;
+        }));
+        if (terminal) throw terminal;
+        console.log(`Schema: ${state.completed}/${state.apps.length} App(s)`);
+      }
+      await collectDeployment(mcp.callTool, state.apps.map(({ appId }) => String(appId)), state);
+    } catch (error) {
+      if (!isTerminal(error)) throw error;
+      interrupted = error;
+      state.unknowns.push({ source: "collection", code: error.code, error: error.message });
     }
-
-    const deployment = await collectDeployment(
-      mcp.callTool,
-      apps.map(({ appId }) => String(appId)),
-      unknowns,
-    );
+    if (!state.inventoryComplete) state.unknowns.push({ source: "app-inventory", error: "Inventory interrupted; additional visible Apps and pagination coverage are unknown" });
+    for (const { appId } of state.apps) {
+      const config = state.configurations[String(appId)] ??= {};
+      for (const key of Object.keys(CONFIG_TOOLS)) {
+        if (!Object.hasOwn(config, key)) {
+          config[key] = null;
+          state.unknowns.push({ appId: String(appId), source: key, error: "Not collected after interruption; evidence is unknown" });
+        }
+      }
+    }
+    if (!state.deploymentComplete) state.unknowns.push({ source: "deployment", error: "Deployment coverage interrupted; omitted evidence is unknown" });
+    const { apps, configurations, deployment, unknowns, completed } = state;
     const status = unknowns.length ? "partial" : "complete";
     const snapshot = {
       schema_version: "0.2",
@@ -351,6 +337,7 @@ async function main() {
           tools: [...requiredTools],
           limitations: [
             "No record payloads collected.",
+            "Inventory covers only Apps visible to the authenticated principal; tenant-wide completeness is not established.",
             "Permissions, views, JavaScript/CSS, Webhooks, and plugin configuration are not covered.",
             "Users, organizations, and groups are reserved in the snapshot but not collected in version 0.0.17.",
           ],
@@ -385,6 +372,9 @@ async function main() {
           appCount: apps.length,
           completedAppCount: completed,
           unknownCount: unknowns.length,
+          inventoryComplete: state.inventoryComplete,
+          deploymentComplete: state.deploymentComplete,
+          interruption: interrupted?.code ?? null,
           snapshotPath,
         },
         null,
@@ -394,6 +384,7 @@ async function main() {
     );
     console.log(`Snapshot: ${snapshotPath}`);
     console.log(`Result: ${status}; App(s): ${apps.length}; unknown(s): ${unknowns.length}`);
+    if (interrupted) process.exitCode = 1;
   } finally {
     mcp.close();
   }

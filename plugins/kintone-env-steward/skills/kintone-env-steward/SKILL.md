@@ -22,7 +22,7 @@ assembling a snapshot ad hoc:
 `node scripts/analyze-environment.mjs --workspace <active-workspace>
 --environment <exact-id>`
 
-It validates the selected environment and local credentials, uses only the
+It resolves the selected environment's credential references, uses only the
 allowlisted official MCP read tools, expands `*`, collects each App with partial
 failure isolation, writes a versioned snapshot, and builds the report site.
 Then start
@@ -30,6 +30,20 @@ Then start
 configuration console on 4317 and the report on 4318. Tell the user the exact
 report URL. Read [report-site.md](references/report-site.md) when creating or
 serving a report.
+
+Prefer runtime credential injection from the user's configured secret manager.
+Inject the variable names in the selected environment's `credentialRef`; never
+write retrieved values into the contract or run artifacts. Any present selected
+reference requires the complete authentication method, with no mixing of
+injected and saved values. Only when none is present may the collector use the
+existing local credential store. An inherited `KINTONE_BASE_URL` must match the
+selected HTTPS origin. Do not widen the selected environment's access mode.
+
+All collector tool calls share one serial queue with at least one second between
+starts. Rate limiting, timeout, or transport failure stops further requests and
+preserves partial evidence with explicit unknowns. An interrupted collector exits
+nonzero; inspect its saved snapshot before resuming. A successful inventory covers
+only Apps visible to the authenticated principal, not necessarily every tenant App.
 
 Treat users, organizations, and groups as first-class governance subjects. Read
 [identity-governance.md](references/identity-governance.md) before collecting

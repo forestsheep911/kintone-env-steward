@@ -86,6 +86,9 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 - [产品范围与能力边界](docs/product-scope.md)
 - [技术架构](docs/architecture.md)
 - [能力路线图](docs/roadmap.md)
+- [能力目录契约与离线验证](docs/capability-catalog.md)
+- [运行时凭据与读取限速](docs/runtime-credentials.md)
+- [开发环境接入与基线](docs/development-baseline.md)
 - [参考项目结论](docs/reference-projects.md)
 - [官方 MCP 接入](docs/mcp-integration.md)
 - [多环境治理工作流](docs/multi-environment-workflow.md)
@@ -118,3 +121,7 @@ node plugins/kintone-env-steward/skills/kintone-env-steward/scripts/analyze-envi
 身份治理已进入快照契约，但 `0.0.17` 仍明确标记为未采集。下一步先为样板系统
 补齐所需覆盖、版本化契约、差异比较与离线验证，再打通隔离环境新建及第二版升级。
 更广的只读治理覆盖并行推进。具体验收门槛见 [路线图](docs/roadmap.md)。
+
+M1 首个单元已提供能力目录 v0.1 Schema、合成样例与开发期离线验证。运行
+`npm ci --ignore-scripts` 后使用 `npm test` 检查；详见
+[能力目录契约](docs/capability-catalog.md)。合成写能力状态不代表真实支持，插件运行时仍只读。

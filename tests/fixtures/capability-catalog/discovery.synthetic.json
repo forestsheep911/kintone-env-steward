@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "catalog_id": "synthetic-discovery",
+  "catalog_kind": "synthetic-example",
+  "description": "Synthetic contract demonstration only; does not inventory the current plugin.",
+  "capabilities": {
+    "app": {
+      "read": {
+        "maturity": "read-only",
+        "description": "Invented bounded example; no live support claim.",
+        "scope": "One disposable synthetic App with no records or external integrations.",
+        "adapter": {
+          "kind": "observation",
+          "status": "implemented",
+          "reference": "synthetic://adapters/observation"
+        },
+        "permission_requirements": [
+          "Synthetic fixture role permits this bounded operation."
+        ],
+        "preconditions": [
+          "Disposable App has the declared fixture revision."
+        ],
+        "dependencies": {
+          "knowledge": "unknown",
+          "requirements": [
+            "External consumers are outside this observation scope."
+          ]
+        },
+        "effects": {
+          "description": "Synthetic observation only.",
+          "activation": "none"
+        },
+        "verification_criteria": [
+          "Fixture readback matches the declared fields."
+        ],
+        "evidence": [
+          {
+            "kind": "implementation",
+            "origin": "synthetic",
+            "reference": "synthetic://checks/implementation"
+          }
+        ]
+      },
+      "create": {
+        "maturity": "not-covered",
+        "description": "Synthetic uncovered operation.",
+        "limitation": "No adapter or executable evidence is declared."
+      }
+    },
+    "identity": {
+      "read": {
+        "maturity": "not-covered",
+        "description": "Synthetic uncovered operation.",
+        "limitation": "No adapter or executable evidence is declared."
+      }
+    }
+  }
+}
