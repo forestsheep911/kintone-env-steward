@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1",
+  "catalog_id": "kintone_intake",
+  "systems": [
+    {
+      "id": "kintone_intake",
+      "name": "需求接单",
+      "purpose": "在接单团队的私有 Space 中统一记录需求、客户环境交接和交付验收。",
+      "apps": [
+        {
+          "id": "requests",
+          "name": "需求与交付",
+          "description": "每单一条记录。登记需求和凭证交接状态，跟进客户验收。登录凭证通过约定渠道交接。",
+          "fields": [
+            { "code": "request_title", "label": "需求标题", "type": "SINGLE_LINE_TEXT", "required": true },
+            { "code": "customer_name", "label": "客户名称", "type": "SINGLE_LINE_TEXT", "required": true },
+            { "code": "customer_contact", "label": "联系人或沟通渠道", "type": "SINGLE_LINE_TEXT" },
+            { "code": "request_owner", "label": "制作负责人", "type": "USER_SELECT", "required": true },
+            { "code": "acceptance_owner", "label": "验收跟进人", "type": "USER_SELECT", "required": true },
+            { "code": "business_request", "label": "业务需求", "type": "MULTI_LINE_TEXT", "required": true },
+            { "code": "acceptance_criteria", "label": "约定验收方式", "type": "SINGLE_LINE_TEXT" },
+            {
+              "code": "access_handoff",
+              "label": "凭证交接状态",
+              "type": "DROP_DOWN",
+              "required": true,
+              "options": ["待交接", "待核验", "已核验"]
+            },
+            {
+              "code": "acceptance_status",
+              "label": "客户验收答复",
+              "type": "DROP_DOWN",
+              "options": ["待确认", "需补充", "通过"]
+            },
+            { "code": "acceptance_feedback", "label": "本轮验收简记", "type": "SINGLE_LINE_TEXT" },
+            { "code": "delivery_notes", "label": "交付说明与待办", "type": "MULTI_LINE_TEXT" }
+          ],
+          "acceptance": [
+            "接单人员用业务需求建立一条记录，再在原单登记凭证交接状态和客户验收结果。",
+            "配置完成后核对交付入口，并用一条虚构需求验证正常验收与退回补充两条路径。"
+          ]
+        }
+      ],
+      "acceptance": [
+        "接单人员可在同一记录中查到两次交接，无接单权限的普通账号无法访问该 App 的记录。"
+      ]
+    }
+  ]
+}

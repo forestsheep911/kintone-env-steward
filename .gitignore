@@ -27,3 +27,5 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+.kintone-env-steward/subsystem-deployments/
+.kintone-env-steward/subsystem-seeds/
