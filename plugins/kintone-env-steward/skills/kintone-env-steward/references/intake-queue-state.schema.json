@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local 2water intake queue state",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tickets"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "tickets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^2water\\.cybozu\\.com/617/[1-9][0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/ticket" }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "revision", "created_at", "source_status", "missing", "steps"],
+      "properties": {
+        "state": { "enum": ["seen", "pending", "active", "done"] },
+        "revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "source_status": { "enum": ["待交接", "制作中", "待验收", "已交付"] },
+        "missing": { "type": "array", "items": { "type": "string" } },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "space"],
+          "properties": {
+            "origin": { "const": "https://ndxlpzp2vhiq.cybozu.com" },
+            "space": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" },
+            "new_space_name": { "type": "string", "minLength": 1 }
+          }
+        },
+        "preview": { "$ref": "#/$defs/evidence" },
+        "steps": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "started_at", "preview"],
+            "properties": {
+              "state": { "enum": ["intent", "readback-required", "applied", "absent"] },
+              "started_at": { "type": "string", "format": "date-time" },
+              "preview": { "$ref": "#/$defs/evidence" },
+              "result": { "type": "integer" },
+              "evidence": { "$ref": "#/$defs/evidence" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

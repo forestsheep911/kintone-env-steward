@@ -1,0 +1,63 @@
+{
+  "enable": true,
+  "states": {
+    "待交接": {
+      "name": "待交接",
+      "index": "0",
+      "instructions": "确认需求和验收方式。填写客户环境地址，通过约定渠道接收并核验凭证，确认制作负责人和验收跟进人。",
+      "assignee": {
+        "type": "ONE",
+        "entities": [{ "entity": { "type": "CREATOR" } }]
+      }
+    },
+    "制作中": {
+      "name": "制作中",
+      "index": "1",
+      "instructions": "按约定范围制作，填写交付入口和使用说明。重新送验时将客户答复设为待确认，清空本轮验收简记。",
+      "assignee": {
+        "type": "ONE",
+        "entities": [{ "entity": { "type": "FIELD_ENTITY", "code": "request_owner" } }]
+      }
+    },
+    "待验收": {
+      "name": "待验收",
+      "index": "2",
+      "instructions": "按约定场景带客户验收。登记本轮答复。通过时记下确认时间和方式，退回时写清要补做什么。",
+      "assignee": {
+        "type": "ONE",
+        "entities": [{ "entity": { "type": "FIELD_ENTITY", "code": "acceptance_owner" } }]
+      }
+    },
+    "已交付": {
+      "name": "已交付",
+      "index": "3",
+      "assignee": { "type": "ONE", "entities": [] }
+    }
+  },
+  "actions": [
+    {
+      "name": "开始制作",
+      "from": "待交接",
+      "to": "制作中",
+      "filterCond": "target_url != \"\" and access_handoff in (\"已核验\") and acceptance_criteria != \"\""
+    },
+    {
+      "name": "提交验收",
+      "from": "制作中",
+      "to": "待验收",
+      "filterCond": "delivery_url != \"\" and acceptance_status in (\"待确认\") and acceptance_feedback = \"\""
+    },
+    {
+      "name": "退回补做",
+      "from": "待验收",
+      "to": "制作中",
+      "filterCond": "acceptance_status in (\"需补充\") and acceptance_feedback != \"\""
+    },
+    {
+      "name": "确认交付",
+      "from": "待验收",
+      "to": "已交付",
+      "filterCond": "acceptance_status in (\"通过\") and acceptance_feedback != \"\""
+    }
+  ]
+}
