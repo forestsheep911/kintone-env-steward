@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Icon } from './design.jsx';
 import { useLocale } from './locale.jsx';
-import { appId, byRecentUpdate, displayedStatus, latestDelivery, nextStep } from './intake.js';
+import { appId, byRecentUpdate, currentDelivery, displayedStatus, latestDelivery, nextStep } from './intake.js';
 
 const statusColors = {
   已挂起: ['#fff1df', '#77480b'],
@@ -74,9 +74,25 @@ function Section({ title, icon, children }) {
 
 function Delivery({ request, latest, onSelect }) {
   const { t, valueLabel } = useLocale();
+  const entry = currentDelivery(request);
+  const progress = entry && entry.kind !== 'review' ? entry : null;
+  const entryLabels = { workspace: 'openWorkspace', trial: 'openTrial', review: 'openReviewDelivery' };
   return (
     <Section title={t('deliveryAndAcceptance')} icon="link">
       <Stack spacing={2}>
+        {entry &&
+          <Button href={entry.url} target="_blank" rel="noopener noreferrer" endIcon={<Icon name="external" />}
+            variant={entry.kind === 'workspace' ? 'outlined' : 'contained'} sx={{ alignSelf: 'flex-start' }}>
+            {t(entryLabels[entry.kind])}
+          </Button>}
+        {progress?.notes && <TextBlock title={t('currentProgress')} content={progress.notes} />}
+        {progress?.history &&
+          <Box component="details" sx={{ color: 'text.secondary' }}>
+            <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>{t('previousProgress')}</Typography>
+            <Typography variant="body2" sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: 1.75 }}>
+              {progress.history}
+            </Typography>
+          </Box>}
         {latest ? (
           <Box sx={{ bgcolor: '#eef8f3', border: '1px solid #c8e8d8', p: 1.5, borderRadius: 2 }}>
             <Typography variant="subtitle2" sx={{ color: '#20583e', fontWeight: 750 }}>{t('latestAcceptedDelivery')}</Typography>
@@ -91,7 +107,7 @@ function Delivery({ request, latest, onSelect }) {
               {t('openDelivery')}
             </Button>
           </Box>
-        ) : (
+        ) : !entry && (
           <Typography variant="body2" color="text.secondary">{t('noAcceptedDelivery')}</Typography>
         )}
         {request.status === '已交付' && request.deliveryUrl && latest?.id !== request.id &&
@@ -99,7 +115,7 @@ function Delivery({ request, latest, onSelect }) {
             {t('openRequestDelivery')}
           </Button>}
         {request.isSimulation && <Typography variant="body2" color="text.secondary">{t('simulatedDelivery')}</Typography>}
-        <TextBlock title={t('deliveryNotes')} content={request.deliveryNotes} />
+        {!progress && <TextBlock title={t('deliveryNotes')} content={request.deliveryNotes} />}
         <TextBlock title={request.acceptance ? `${t('acceptanceLog')} · ${valueLabel(request.acceptance)}` : t('acceptanceLog')} content={request.acceptanceFeedback} />
       </Stack>
     </Section>
@@ -170,7 +186,15 @@ export function Detail({ request, root, family, onSelect, onFeedback, canAdd, mo
         </Stack>
         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 2 }}>
           {canAdd && <Button variant="contained" onClick={onFeedback} startIcon={<Icon name="feedback" />}>{t('submitFeedback')}</Button>}
-          <Button variant="outlined" href={mobile ? `/k/m/${appId}/show?record=${request.id}` : `/k/${appId}/show#record=${request.id}`} endIcon={<Icon name="external" />}>{t('openRecord')}</Button>
+          <Button
+            variant="outlined"
+            href={mobile ? `/k/m/${appId}/show?record=${request.id}` : `/k/${appId}/show#record=${request.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            endIcon={<Icon name="external" />}
+          >
+            {t('openRecord')}
+          </Button>
         </Stack>
       </Paper>
       <Paper component="section" variant="outlined" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1.3fr' }, overflow: 'hidden', minWidth: 0 }}>

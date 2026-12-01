@@ -76,6 +76,30 @@ export function displayedStatus(request) {
   return request.waitReason && ['制作中', '待验收'].includes(request.status) ? parkedStatus : request.status;
 }
 
+export function currentDelivery(request) {
+  if (request.status === '待验收' && request.deliveryUrl) {
+    return { kind: 'review', url: request.deliveryUrl };
+  }
+  if (request.status !== '制作中' || !request.targetUrl || request.isSimulation) return null;
+
+  const marker = /^(制作空间（配置中）|试用入口（制作中）)[ \t]+(\S+)[ \t]*\r?$/gm;
+  const latest = [...request.deliveryNotes.matchAll(marker)].at(-1);
+  const href = latest && safeLink(latest[2]);
+  if (!href) return null;
+
+  const url = new URL(href);
+  if (url.protocol !== 'https:' || url.origin !== new URL(request.targetUrl).origin ||
+      !/^\/k\/?$/.test(url.pathname) || url.search ||
+      !/^#\/?space\/[1-9][0-9]*(?:\/thread\/[1-9][0-9]*)?\/?$/.test(url.hash)) return null;
+
+  return {
+    kind: latest[1] === '制作空间（配置中）' ? 'workspace' : 'trial',
+    url: href,
+    notes: request.deliveryNotes.slice(latest.index + latest[0].length).trim(),
+    history: request.deliveryNotes.slice(0, latest.index).trim(),
+  };
+}
+
 function recordsUrl(kintone) {
   const url = new URL(kintone.api.url('/k/v1/records.json', true), window.location.origin);
   if (url.origin !== window.location.origin) throw new Error('Invalid API origin');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { displayedStatus, feedbackTarget, nativeListUrl, nextStep, normalize, submitFeedback } from '../customizations/intake-workbench/src/intake.js';
+import { currentDelivery, displayedStatus, feedbackTarget, nativeListUrl, nextStep, normalize, submitFeedback } from '../customizations/intake-workbench/src/intake.js';
 
 const source = Object.fromEntries(Object.entries({
   $id: '5',
@@ -92,4 +92,28 @@ test('a parked badge describes a waiting order and leaves the native workflow st
   assert.deepEqual(nextStep(parked).hints, ['等待普通测试身份']);
   assert.equal(displayedStatus({ ...parked, waitReason: '' }), '制作中');
   assert.equal(displayedStatus({ ...parked, status: '已交付' }), '已交付');
+});
+
+test('current delivery uses the latest progress entry and preserves earlier notes', () => {
+  const url = 'https://delivery.example.com/k/#/space/36';
+  const trial = '已验证登记流程。\n正在核对验收账号。';
+  const history = '已领单，目前不可试用。\r\n\r\n' +
+    `制作空间（配置中） ${url}\r\n已创建 App 草稿。`;
+  const making = normalize({
+    ...source, 状态: { value: '制作中' }, delivery_url: { value: '' },
+    delivery_notes: { value: `${history}\r\n\r\n试用入口（制作中） ${url}\r\n${trial}` },
+  });
+  assert.deepEqual(currentDelivery(making), { kind: 'trial', url, notes: trial, history });
+  assert.equal(currentDelivery({ ...making, deliveryNotes: history }).kind, 'workspace');
+  assert.equal(currentDelivery({ ...making, deliveryNotes: '目前不可试用。' }), null);
+  assert.equal(currentDelivery({
+    ...making, deliveryNotes: `${making.deliveryNotes}\n\n试用入口（制作中） https://other.example.com/k/#/space/36`,
+  }), null);
+});
+
+test('submitted delivery exposes the formal review link before approval', () => {
+  const reviewing = normalize({ ...source, 状态: { value: '待验收' } });
+  assert.deepEqual(currentDelivery(reviewing), { kind: 'review', url: 'https://delivery.example.com/k/120/' });
+  assert.equal(currentDelivery({ ...reviewing, deliveryUrl: '' }), null);
+  assert.equal(currentDelivery({ ...reviewing, status: '已交付' }), null);
 });
