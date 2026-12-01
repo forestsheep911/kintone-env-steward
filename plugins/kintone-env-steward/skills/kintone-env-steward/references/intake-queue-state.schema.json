@@ -5,11 +5,23 @@
   "additionalProperties": false,
   "required": ["schema_version", "tickets"],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "enum": ["1.0", "2.0"] },
     "tickets": {
       "type": "object",
       "propertyNames": { "pattern": "^2water\\.cybozu\\.com/617/[1-9][0-9]*$" },
       "additionalProperties": { "$ref": "#/$defs/ticket" }
+    }
+  },
+  "if": { "properties": { "schema_version": { "const": "1.0" } } },
+  "then": {
+    "properties": {
+      "tickets": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": { "state": { "enum": ["seen", "pending", "active", "done"] }, "parking": false }
+        }
+      }
     }
   },
   "$defs": {
@@ -27,7 +39,7 @@
       "additionalProperties": false,
       "required": ["state", "revision", "created_at", "source_status", "missing", "steps"],
       "properties": {
-        "state": { "enum": ["seen", "pending", "active", "done"] },
+        "state": { "enum": ["seen", "pending", "active", "parked", "done"] },
         "revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
         "created_at": { "type": "string", "format": "date-time" },
         "source_status": { "enum": ["待交接", "制作中", "待验收", "已交付"] },
@@ -43,6 +55,18 @@
           }
         },
         "preview": { "$ref": "#/$defs/evidence" },
+        "parking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "parked_at", "target_url"],
+          "properties": {
+            "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "parked_at": { "type": "string", "format": "date-time" },
+            "target_url": { "type": "string", "format": "uri" },
+            "resumed_at": { "type": "string", "format": "date-time" },
+            "readiness": { "$ref": "#/$defs/evidence" }
+          }
+        },
         "steps": {
           "type": "object",
           "additionalProperties": {
@@ -58,7 +82,20 @@
             }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "parked" } } },
+          "then": {
+            "required": ["parking", "target", "preview"],
+            "properties": {
+              "parking": true,
+              "preview": true,
+              "target": { "type": "object", "properties": { "space": { "type": "string" } } }
+            }
+          }
+        }
+      ]
     }
   }
 }

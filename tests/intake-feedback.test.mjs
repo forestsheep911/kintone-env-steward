@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { displayedStatus, feedbackTarget, nativeListUrl, nextStep, normalize, submitFeedback } from '../customizations/intake-workbench/src/intake.js';
+
+const source = Object.fromEntries(Object.entries({
+  $id: '5',
+  状态: '已交付',
+  root_order_id: '',
+  customer_name: '虚构客户',
+  request_owner: [{ code: 'maker' }],
+  acceptance_owner: [{ code: 'reviewer' }],
+  business_request: '前台登记失物。',
+  target_url: 'https://delivery.example.com/',
+  delivery_url: 'https://delivery.example.com/k/120/',
+}).map(([field, value]) => [field, { value }]));
+
+test('feedback preserves the original link, records acceptance criteria and inherits the delivered App', async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { location: { origin: 'https://2water.example.com' } };
+  let submitted;
+  const api = async (url, method, body) => {
+    assert.equal(url, 'https://2water.example.com/k/v1/records.json');
+    assert.equal(method, 'POST');
+    submitted = body.records[0];
+    return { ids: ['6'] };
+  };
+  api.url = (path) => path;
+  try {
+    assert.equal(await submitFeedback({ api }, normalize(source), {
+      kind: '新增需求', title: ' 轮班认领 ', description: ' 让晚班处理同一条记录。 ',
+      criteria: ' 晚班可以完成认领。 ',
+    }), '6');
+  } finally {
+    globalThis.window = originalWindow;
+  }
+  assert.equal(submitted.root_order_id.value, '5');
+  assert.equal(submitted.target_url.value, 'https://delivery.example.com/k/120/');
+  assert.equal(submitted.acceptance_criteria.value, '晚班可以完成认领。');
+  assert.equal(submitted.access_handoff.value, '待交接');
+});
+
+test('feedback falls back to the declared target before delivery or with a simulated link', () => {
+  assert.equal(feedbackTarget(normalize({ ...source, 状态: { value: '制作中' } })), 'https://delivery.example.com/');
+  assert.equal(feedbackTarget(normalize({ ...source, delivery_url: { value: 'https://test.invalid/k/120/' } })), 'https://delivery.example.com/');
+});
+
+test('the handoff message distinguishes missing material from waiting to be claimed', () => {
+  const waiting = normalize({
+    ...source, 状态: { value: '待交接' }, access_handoff: { value: '已核验' },
+    acceptance_criteria: { value: '晚班可以完成认领。' },
+  });
+  assert.equal(nextStep(waiting).title, '交接资料齐备，等待领单');
+  assert.equal(nextStep(waiting).role, '制作负责人');
+  assert.deepEqual(nextStep(waiting).hints, []);
+  const incomplete = nextStep({ ...waiting, handoff: '待交接', criteria: '' });
+  assert.equal(incomplete.title, '确认范围，完成交接');
+  assert.deepEqual(incomplete.hints, ['完成凭证交接与核验', '明确本单验收标准']);
+});
+
+test('native list routing selects a real list view and preserves the platform', async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { location: { origin: 'https://2water.example.com' } };
+  const kintone = {
+    app: { getViews: async () => [
+      { id: '8', type: 'CUSTOM' },
+      { id: '9', type: 'LIST' },
+      { id: '20', type: 'LIST', builtinType: 'ALL' },
+    ] },
+    buildPageUrl: async (page, options) => {
+      assert.equal(options.appId, '617');
+      return `/k/${page === 'APP_INDEX_MOBILE' ? 'm/' : ''}617/?view=${options.viewId}`;
+    },
+  };
+  try {
+    assert.equal(await nativeListUrl(kintone, false), 'https://2water.example.com/k/617/?view=20');
+    assert.equal(await nativeListUrl(kintone, true), 'https://2water.example.com/k/m/617/?view=20');
+    kintone.app.getViews = async () => [{ id: '9', type: 'LIST' }];
+    assert.equal(await nativeListUrl(kintone, false), 'https://2water.example.com/k/617/?view=9');
+    kintone.app.getViews = async () => [{ id: '8', type: 'CUSTOM' }];
+    assert.equal(await nativeListUrl(kintone, false), '');
+  } finally {
+    globalThis.window = originalWindow;
+  }
+});
+
+test('a parked badge describes a waiting order and leaves the native workflow status intact', () => {
+  const parked = normalize({
+    ...source, 状态: { value: '制作中' }, queue_wait_reason: { value: ' 等待普通测试身份 ' },
+  });
+  assert.equal(displayedStatus(parked), '已挂起');
+  assert.equal(parked.status, '制作中');
+  assert.deepEqual(nextStep(parked).hints, ['等待普通测试身份']);
+  assert.equal(displayedStatus({ ...parked, waitReason: '' }), '制作中');
+  assert.equal(displayedStatus({ ...parked, status: '已交付' }), '已交付');
+});

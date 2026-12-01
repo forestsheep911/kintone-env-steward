@@ -3,8 +3,12 @@ import { build } from 'esbuild';
 
 await build({
   absWorkingDir: fileURLToPath(new URL('.', import.meta.url)),
-  entryPoints: ['src/main.jsx'],
-  outfile: 'dist/intake-workbench.js',
+  entryPoints: {
+    'intake-workbench': 'src/main.jsx',
+    'intake-workbench-index': 'src/workbench-entry.jsx',
+    'intake-delivery-options': 'src/delivery-options-entry.jsx',
+  },
+  outdir: 'dist',
   bundle: true,
   format: 'iife',
   target: ['chrome109', 'safari16', 'firefox115'],

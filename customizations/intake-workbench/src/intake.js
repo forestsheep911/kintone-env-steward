@@ -1,12 +1,13 @@
 export const appId = 617;
 export const statuses = ['待交接', '制作中', '待验收', '已交付'];
+export const parkedStatus = '已挂起';
 export const feedbackKinds = ['缺陷', '新增需求'];
 
 const fields = [
   '$id', '状态', '执行者', '更新时间', '创建时间', 'request_title',
   'customer_name', 'request_owner', 'acceptance_owner', 'business_request',
   'acceptance_criteria', 'access_handoff', 'acceptance_status', 'acceptance_feedback',
-  'target_url', 'delivery_url', 'delivery_notes', 'root_order_id', 'order_kind',
+  'target_url', 'delivery_url', 'delivery_notes', 'root_order_id', 'order_kind', 'queue_wait_reason',
 ];
 
 function text(record, code) {
@@ -50,9 +51,10 @@ export function normalize(record) {
     rootId: rootId || id,
     rootVisible,
     kind: kind || (rootId ? '反馈' : '原始需求'),
-    title: text(record, 'request_title') || '未显示标题',
+    title: text(record, 'request_title'),
     customer: text(record, 'customer_name'),
     status: text(record, '状态'),
+    waitReason: text(record, 'queue_wait_reason'),
     assignees: people(record, '执行者'),
     requestOwners: people(record, 'request_owner'),
     acceptanceOwners: people(record, 'acceptance_owner'),
@@ -68,6 +70,10 @@ export function normalize(record) {
     isSimulation,
     deliveryNotes: text(record, 'delivery_notes'),
   };
+}
+
+export function displayedStatus(request) {
+  return request.waitReason && ['制作中', '待验收'].includes(request.status) ? parkedStatus : request.status;
 }
 
 function recordsUrl(kintone) {
@@ -105,13 +111,34 @@ export async function mayAddRecords(kintone, mobile) {
   }
 }
 
+export async function nativeListUrl(kintone, mobile) {
+  try {
+    const lists = (await kintone.app.getViews()).filter(({ type }) => type === 'LIST');
+    const view = lists.find(({ builtinType }) => builtinType === 'ALL') ?? lists[0];
+    if (!view) return '';
+    const page = await kintone.buildPageUrl(mobile ? 'APP_INDEX_MOBILE' : 'APP_INDEX', {
+      appId: String(appId),
+      viewId: view.id,
+    });
+    const url = new URL(page, window.location.origin);
+    return url.origin === window.location.origin && !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function feedbackReady(root) {
   return Boolean(root?.rootVisible && root.customer && root.requestOwners.length && root.acceptanceOwners.length);
+}
+
+export function feedbackTarget(root) {
+  return root.status === '已交付' && root.deliveryUrl ? root.deliveryUrl : root.targetUrl;
 }
 
 export async function submitFeedback(kintone, root, draft) {
   const title = draft.title.trim();
   const description = draft.description.trim();
+  const criteria = draft.criteria?.trim();
   if (!feedbackReady(root) || !feedbackKinds.includes(draft.kind) || !title || !description) {
     throw new Error('Incomplete feedback');
   }
@@ -126,7 +153,9 @@ export async function submitFeedback(kintone, root, draft) {
     business_request: { value: description },
     access_handoff: { value: '待交接' },
   };
-  if (root.targetUrl) record.target_url = { value: root.targetUrl };
+  const target = feedbackTarget(root);
+  if (target) record.target_url = { value: target };
+  if (criteria) record.acceptance_criteria = { value: criteria };
   const { ids } = await kintone.api(recordsUrl(kintone), 'POST', { app: appId, records: [record] });
   return typeof ids?.[0] === 'string' && /^[1-9][0-9]*$/.test(ids[0]) ? ids[0] : null;
 }
@@ -147,18 +176,26 @@ export function latestDelivery(family) {
 }
 
 export function nextStep(request) {
+  if (displayedStatus(request) === parkedStatus) {
+    return { title: '等待补充后恢复', people: [], role: '', hints: [request.waitReason] };
+  }
   switch (request.status) {
-    case '待交接':
+    case '待交接': {
+      const hints = [
+        !request.description && '补充业务需求',
+        !request.targetUrl && '补充客户环境地址',
+        request.handoff !== '已核验' && '完成凭证交接与核验',
+        !request.criteria && '明确本单验收标准',
+        !request.requestOwners.length && '指定制作负责人',
+        !request.acceptanceOwners.length && '指定验收跟进人',
+      ].filter(Boolean);
       return {
-        title: '确认范围，完成交接',
-        people: request.assignees,
-        role: '建单执行者',
-        hints: [
-          !request.targetUrl && '补充客户环境地址',
-          request.handoff !== '已核验' && '完成凭证交接与核验',
-          !request.criteria && '明确本单验收标准',
-        ].filter(Boolean),
+        title: hints.length ? '确认范围，完成交接' : '交接资料齐备，等待领单',
+        people: hints.length ? request.assignees : request.requestOwners,
+        role: hints.length ? '建单执行者' : '制作负责人',
+        hints,
       };
+    }
     case '制作中':
       return { title: '补齐交付信息并提交验收', people: request.requestOwners, role: '制作负责人', hints: [] };
     case '待验收':

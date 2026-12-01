@@ -1,0 +1,770 @@
+"""Project-local queue for 2water App 617. The default command only reads Kintone."""
+
+import argparse
+import base64
+from datetime import datetime, timezone
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+
+STATE_DIRECTORY = Path("outputs/kintone-env-steward/2water-queue")
+SOURCE = "https://2water.cybozu.com"
+DEVELOPMENT = "https://ndxlpzp2vhiq.cybozu.com"
+VAULT = "kv-boccaro-shared-e9219"
+SECRETS = {SOURCE: "kintone-2water-login", DEVELOPMENT: "kintone-steward-dev-login"}
+PREFIX = "2water.cybozu.com/617/"
+WAITING, MAKING, REVIEW, DONE = "待交接", "制作中", "待验收", "已交付"
+WAIT_REASON = "queue_wait_reason"
+FIELDS = (
+    "$id", "$revision", "状态", "创建时间", "创建人", "执行者", "request_title",
+    "business_request", "acceptance_criteria", "target_url", "access_handoff",
+    "request_owner", "acceptance_owner", "delivery_url", "delivery_notes",
+    "acceptance_status", "acceptance_feedback", "root_order_id", "order_kind",
+)
+ACTIONS = {
+    "start": ("开始制作", WAITING, MAKING, "request_owner"),
+    "send": ("提交验收", MAKING, REVIEW, "acceptance_owner"),
+    "confirm": ("确认交付", REVIEW, DONE, None),
+}
+DEPLOYERS = {
+    "deploy-subsystems-development.mjs": ({"preview", "verify", "recovery-preview"}, {"execute", "recovery-execute"}),
+    "deploy-subsystem-examples.mjs": ({"seed-preview", "seed-verify"}, {"seed-execute"}),
+}
+
+
+class QueueError(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise QueueError(message)
+
+
+def resolve_workspace(path):
+    workspace = Path(path).expanduser().resolve()
+    require(workspace.is_dir() and (workspace / "tools/2water-queue.py").is_file() and
+            (workspace / "docs/2water-queue.md").is_file(),
+            "Workspace must be an existing 2water queue checkout")
+    return workspace
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def positive_id(value):
+    require(isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value), "Invalid ID or revision")
+    return value
+
+
+def https_url(value):
+    url = urlsplit(value)
+    require(url.scheme == "https" and url.netloc == url.hostname, "Expected plain HTTPS URL")
+    return url
+
+
+def save_json(path, value):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
+        temp = Path(file.name)
+        try:
+            json.dump(value, file, ensure_ascii=False, indent=2)
+            file.flush()
+            os.fsync(file.fileno())
+            os.replace(temp, path)
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+class Kintone:
+    def __init__(self):
+        self.credentials = {}
+        self.next_request = 0
+        self.opener = build_opener(NoRedirect)
+
+    def login(self, origin):
+        require(origin in SECRETS, "Credential reference missing for this target")
+        if origin not in self.credentials:
+            ref = SECRETS[origin]
+            try:
+                az = shutil.which("az") or "/opt/homebrew/bin/az"
+                env = dict(os.environ, AZURE_CONFIG_DIR=str(Path.home() / ".azure-boccaro"))
+                result = subprocess.run(
+                    [az, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", ref,
+                     "--query", "value", "--output", "json", "--only-show-errors"],
+                    env=env, capture_output=True, check=True, timeout=45,
+                )
+                value = json.loads(json.loads(result.stdout))
+                user, password = value["username"], value["password"]
+                require(value["baseUrl"] == origin and isinstance(user, str) and
+                        isinstance(password, str) and user and password and ":" not in user,
+                        "Credential target or format mismatch")
+                header = base64.b64encode(f"{user}:{password}".encode()).decode()
+                self.credentials[origin] = (user, password, header)
+            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, QueueError):
+                raise QueueError(f"Cannot load target-bound Key Vault reference {ref}") from None
+        return self.credentials[origin]
+
+    def redact(self, message):
+        for login in self.credentials.values():
+            for value in sorted(login[1:], key=len, reverse=True):
+                message = message.replace(value, "[redacted]")
+        return message
+
+    def request(self, origin, endpoint, params=None, body=None):
+        path = f"{origin}/k/v1/{endpoint}.json"
+        if params:
+            path += "?" + urlencode(params)
+        headers = {"X-Cybozu-Authorization": self.login(origin)[2], "Accept": "application/json"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        request = Request(
+            path, method="GET" if body is None else "PUT",
+            headers=headers,
+            data=None if body is None else json.dumps(body).encode(),
+        )
+        time.sleep(max(0, self.next_request - time.monotonic()))
+        self.next_request = time.monotonic() + 1
+        try:
+            with self.opener.open(request, timeout=25) as response:
+                require(not response.headers.get("X-Cybozu-Warning"), "Kintone reported incomplete results")
+                return json.load(response)
+        except HTTPError as error:
+            raise QueueError(f"Kintone {request.method} {endpoint} returned HTTP {error.code}") from None
+        except (URLError, TimeoutError, ValueError):
+            raise QueueError(f"Kintone {request.method} {endpoint} did not return usable evidence") from None
+
+    def source(self):
+        app = self.request(SOURCE, "app", {"id": 617})
+        require(str(app["appId"]) == "617" and str(app["spaceId"]) == "16", "Intake app or Space changed")
+
+    def records(self):
+        self.source()
+        last = "0"
+        collected = []
+        while True:
+            query = f'状态 in ("{WAITING}", "{MAKING}", "{REVIEW}") and $id > {last} order by $id asc limit 100'
+            params = [("app", 617), ("query", query)]
+            params.extend((f"fields[{index}]", field) for index, field in enumerate(FIELDS))
+            page = self.request(SOURCE, "records", params)["records"]
+            for row in page:
+                record = normalize(row)
+                require(int(record["$id"]) > int(last), "Unexpected source pagination order")
+                collected.append(record)
+                last = record["$id"]
+            if len(page) < 100:
+                return collected
+
+    def record(self, record_id):
+        result = self.request(SOURCE, "record", {"app": 617, "id": positive_id(record_id)})
+        record = normalize(result["record"])
+        require(record["$id"] == record_id, "Unexpected source record identity")
+        return record
+
+    def space(self, space):
+        result = self.request(DEVELOPMENT, "space", {"id": positive_id(space)})
+        require(str(result["id"]) == space, "Unexpected delivery Space identity")
+        return {"id": space, "name": result["name"], "private": result["isPrivate"],
+                "guest": result["isGuest"], "thread": result["defaultThread"],
+                "app_creation": result["permissions"]["createApp"]}
+
+
+def normalize(row):
+    record = {key: row.get(key, {}).get("value") for key in FIELDS}
+    if WAIT_REASON in row:
+        record[WAIT_REASON] = row[WAIT_REASON]["value"]
+    positive_id(record["$id"])
+    positive_id(record["$revision"])
+    require(record["状态"] in (WAITING, MAKING, REVIEW, DONE), "Unknown or unreadable intake status")
+    created = datetime.fromisoformat(record["创建时间"].replace("Z", "+00:00"))
+    require(created.tzinfo is not None, "Missing source creation time zone")
+    record["创建时间"] = created.astimezone(timezone.utc).isoformat()
+    return record
+
+
+def missing_handoff(record):
+    required = {
+        "request_title": "需求标题", "business_request": "业务需求", "acceptance_criteria": "约定验收方式",
+        "target_url": "目标环境地址", "request_owner": "制作负责人", "acceptance_owner": "验收跟进人",
+    }
+    missing = [label for field, label in required.items() if not record[field] or
+               (isinstance(record[field], str) and not record[field].strip())]
+    if record["access_handoff"] != "已核验":
+        missing.append("凭证交接已核验")
+    if record["target_url"]:
+        try:
+            target = https_url(record["target_url"])
+            if target.hostname != urlsplit(DEVELOPMENT).hostname:
+                missing.append("指定环境的独立凭据引用及已验证写入路径")
+        except (ValueError, QueueError):
+            missing.append("有效的 HTTPS 目标环境地址")
+    return missing
+
+
+def require_reconciled(ticket):
+    require(not any(step["state"] in {"intent", "readback-required"} for step in ticket["steps"].values()),
+            "Reconcile the outstanding operation against real state before continuing")
+
+
+class Worker:
+    def __init__(self, api, state, lock_fd=None, *, workspace):
+        self.api, self.state, self.lock_fd = api, state, lock_fd
+        self.workspace = workspace
+        self.selected = None
+        path = state / "queue.json"
+        self.data = json.loads(path.read_text()) if path.exists() else {"schema_version": "1.0", "tickets": {}}
+        require(self.data["schema_version"] in {"1.0", "2.0"}, "Unknown queue state version")
+        self.tickets = self.data["tickets"]
+        require(self.data["schema_version"] == "2.0" or not self.parked(),
+                "Parking requires queue state version 2.0")
+        require(len(self.active()) <= 1, "Multiple active local tickets require reconciliation")
+
+    def save(self):
+        require(self.lock_fd is not None, "Queue state requires the worker lock")
+        save_json(self.state / "queue.json", self.data)
+
+    def active(self):
+        return [key for key, ticket in self.tickets.items() if ticket["state"] == "active"]
+
+    def parked(self):
+        return [key for key, ticket in self.tickets.items() if ticket["state"] == "parked"]
+
+    def scan(self):
+        rows = []
+        returned_for_rework = []
+        review_comment_checks = []
+        records = sorted(self.api.records(), key=lambda record: (record["创建时间"], int(record["$id"])))
+        for record in records:
+            key = PREFIX + record["$id"]
+            old = self.tickets.get(key)
+            missing = missing_handoff(record)
+            if old and old["revision"] == record["$revision"] and old["state"] == "pending":
+                missing = list(dict.fromkeys(missing + old["missing"]))
+            state = old["state"] if old and old["state"] in {"active", "parked", "done"} else ("pending" if missing else "seen")
+            if state == "parked" and old["source_status"] == REVIEW and record["状态"] == REVIEW:
+                review_comment_checks.append(key)
+            if (state == "parked" and old["source_status"] == REVIEW
+                    and record["状态"] == MAKING and old["revision"] != record["$revision"]
+                    and record["acceptance_status"] == "需补充" and (record["acceptance_feedback"] or "").strip()):
+                returned_for_rework.append(key)
+            if self.lock_fd is not None and state != "parked":
+                self.tickets[key] = {**(old or {}), "state": state, "revision": record["$revision"],
+                                     "source_status": record["状态"], "created_at": record["创建时间"],
+                                     "missing": missing, "steps": (old or {}).get("steps", {})}
+            rows.append({"key": key, "known": old is not None, "state": state, "missing": missing,
+                         **{field: record[field] for field in FIELDS
+                            if field not in {"创建人", "执行者", "request_owner", "acceptance_owner"}}})
+        if self.lock_fd is not None:
+            self.save()
+        return {"source": f"{SOURCE}/k/617/", "active": self.active(), "parked": self.parked(),
+                "returned_for_rework": returned_for_rework, "review_comment_checks": review_comment_checks,
+                "records": rows}
+
+    def evidence(self, record_id, name):
+        directory = self.state / positive_id(record_id)
+        path = (directory / name).resolve()
+        require(path.is_relative_to(directory.resolve()) and path.is_file(), "Missing or out-of-scope evidence file")
+        content = path.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        return {"path": str(path.relative_to(self.state.resolve())), "sha256": digest}, content
+
+    def preview(self, message, record, target):
+        evidence, content = self.evidence(record["$id"], message["preview"])
+        plan = json.loads(content)
+        require(plan.get("record_key") == PREFIX + record["$id"] and
+                plan.get("source_revision") == record["$revision"] and
+                plan.get("target_origin") == DEVELOPMENT and "target_space" in plan and
+                plan["target_space"] == target["space"] and
+                (target["space"] is not None or plan.get("new_space_name") == target["new_space_name"]),
+                "Preview must match current record revision, target and Space")
+        require(all(plan.get(field) for field in ("authorization", "changes", "verification", "recovery")),
+                "Preview must include authorization, changes, verification and recovery")
+        return evidence
+
+    def fresh(self, message):
+        record = self.api.record(message["id"])
+        require(record["$revision"] == positive_id(message["revision"]), "Source changed; read again")
+        return record
+
+    def reserve(self, message):
+        record = self.fresh(message)
+        key = PREFIX + record["$id"]
+        require(self.selected in (None, key) and not self.active(), "One record per run; continue the active record")
+        require(record["状态"] in {WAITING, MAKING, REVIEW} and
+                self.tickets.get(key, {}).get("state") not in {"parked", "done"}, "Record has no eligible lifecycle state")
+        require(not missing_handoff(record), "Handoff is incomplete")
+        fragment = urlsplit(record["target_url"]).fragment
+        declared = re.match(r"^/?space/([1-9][0-9]*)(?:/|$)", fragment)
+        target_app = re.fullmatch(r"/k/([1-9][0-9]*)/?", urlsplit(record["target_url"]).path)
+        space_id = message.get("space")
+        target = {"origin": DEVELOPMENT, "space": space_id}
+        if space_id is None:
+            name = message["new_space_name"]
+            require(not (declared or target_app) and name.endswith(f" [2water 617-{record['$id']}]"),
+                    "Use the authorized new Space scope with the stable source ticket suffix")
+            target["new_space_name"] = name
+            self.api.request(DEVELOPMENT, "apps", {"limit": 1})
+            space = None
+        else:
+            space = self.api.space(space_id)
+        require(not declared or declared[1] == space_id, "Target URL refers to another Space")
+        if target_app:
+            existing = self.api.request(DEVELOPMENT, "app", {"id": target_app[1]})
+            require(str(existing["appId"]) == target_app[1] and str(existing["spaceId"]) == space_id,
+                    "The target URL App does not belong to the declared Space")
+        evidence = self.preview(message, record, target)
+        self.tickets[key] = {"state": "active", "revision": record["$revision"],
+                             "source_status": record["状态"], "created_at": record["创建时间"],
+                             "target": target,
+                             "preview": evidence, "steps": {}, "missing": []}
+        self.selected = key
+        self.save()
+        return {"key": key, "target_space": space, "ticket": self.tickets[key]}
+
+    def verify_parking_target(self, record, ticket):
+        target = ticket["target"]
+        require(target["origin"] == DEVELOPMENT and target["space"], "A verified delivery Space must be bound")
+        url = https_url(record["target_url"] or "")
+        require(url.netloc == urlsplit(DEVELOPMENT).netloc, "Source target URL is outside the bound environment")
+        declared = re.fullmatch(r"/?space/([1-9][0-9]*)/?", url.fragment) if url.path in {"/k", "/k/"} else None
+        app = re.fullmatch(r"/k/(?:m/)?([1-9][0-9]*)(?:/?|/show)", url.path)
+        require(declared or app or (url.path in {"", "/", "/k", "/k/"} and not url.fragment),
+                "Use a tenant, Space or App URL to verify the bound target")
+        require(not declared or declared[1] == target["space"], "Source target URL refers to another Space")
+        if app:
+            self.delivery_identity(f"{DEVELOPMENT}/k/{app[1]}/", ticket)
+        space = self.api.space(target["space"])
+        if name := target.get("new_space_name"):
+            require(space["name"] == name and space["private"] and not space["guest"] and
+                    space["app_creation"] == "ADMIN" and space["thread"],
+                    "Readback does not match the designated private Space")
+
+    def park(self, message):
+        require(self.lock_fd is not None, "Parking requires the worker lock")
+        ticket = self.current(message)
+        record = self.fresh(message)
+        require(record["状态"] in {MAKING, REVIEW}, "Only park a ticket in 制作中 or 待验收")
+        require_reconciled(ticket)
+        reason = message["reason"].strip()
+        require(0 < len(reason) <= 500, "Provide a concise reason for parking")
+        self.verify_parking_target(record, ticket)
+        ticket.update(state="parked", revision=record["$revision"], source_status=record["状态"],
+                      parking={"reason": reason, "parked_at": now(), "target_url": record["target_url"]})
+        self.data["schema_version"] = "2.0"
+        self.save()
+        return ticket
+
+    def resume(self, message):
+        require(self.lock_fd is not None, "Resuming requires the worker lock")
+        key = PREFIX + positive_id(message["id"])
+        require(self.selected in (None, key) and not self.active(), "One record per run; continue the active record")
+        ticket = self.tickets.get(key)
+        require(ticket and ticket["state"] == "parked", "Select a parked ticket to resume")
+        record = self.fresh(message)
+        require(record["状态"] in {MAKING, REVIEW, DONE}, "Parked ticket has no eligible source status")
+        require_reconciled(ticket)
+        require(record["target_url"] == ticket["parking"]["target_url"], "Source target URL changed while parked")
+        self.verify_parking_target(record, ticket)
+        evidence, content = self.evidence(record["$id"], message["readiness_evidence"])
+        report = json.loads(content)
+        require(isinstance(report, dict) and report.get("record_key") == key and
+                report.get("source_revision") == record["$revision"] and
+                report.get("target_origin") == ticket["target"]["origin"] and
+                report.get("target_space") == ticket["target"]["space"] and
+                report.get("parked_at") == ticket["parking"]["parked_at"] and
+                isinstance(report.get("findings"), str) and report["findings"].strip(),
+                "Provide readiness findings bound to this parking event, current revision and delivery Space")
+        if record["状态"] == DONE:
+            self.verify_confirmed_delivery(record, ticket)
+        else:
+            require(not missing_handoff(record), "Handoff changed; reconcile before resuming")
+        ticket.update(state="done" if record["状态"] == DONE else "active",
+                      revision=record["$revision"], source_status=record["状态"])
+        ticket["parking"].update(resumed_at=now(), readiness=evidence)
+        self.selected = key
+        self.save()
+        return ticket
+
+    def defer(self, message):
+        record = self.fresh(message)
+        key = PREFIX + record["$id"]
+        require(record["状态"] == WAITING and self.tickets.get(key, {}).get("state") not in {"active", "parked", "done"},
+                "Keep active, parked or completed records in their existing state")
+        reason = message["reason"].strip()
+        require(0 < len(reason) <= 500, "Provide a concise missing handoff reason")
+        self.tickets[key] = {"state": "pending", "revision": record["$revision"],
+                             "source_status": record["状态"], "created_at": record["创建时间"],
+                             "steps": {}, "missing": list(dict.fromkeys(missing_handoff(record) + [reason]))}
+        self.save()
+        return self.tickets[key]
+
+    def publish_wait_reason(self, message):
+        require(self.lock_fd is not None, "Publishing a wait reason requires the worker lock")
+        record_id = positive_id(message["id"])
+        key = PREFIX + record_id
+        ticket = self.tickets.get(key)
+        require(self.selected in (None, key) and ticket and ticket.get("parking") and
+                ticket["state"] in {"parked", "active"}, "Select this session's parked or resumed ticket")
+        record = self.fresh(message)
+        require(record["状态"] in {MAKING, REVIEW} and WAIT_REASON in record,
+                "Wait reason field is not available on this native ticket")
+        require_reconciled(ticket)
+        self.verify_parking_target(record, ticket)
+        actor = self.api.login(SOURCE)[0]
+        require(any(person["code"] == actor for person in record["执行者"] or []),
+                "The intake account is not the native current assignee")
+        reason = ticket["parking"]["reason"] if ticket["state"] == "parked" else ""
+        require(ticket["state"] == "parked" or ticket["parking"].get("resumed_at"),
+                "Only clear the field after an actual resume")
+        require(self.api.redact(reason) == reason, "Wait reason contains credential material")
+        revision = record["$revision"]
+        self.selected = key
+        if (record[WAIT_REASON] or "") == reason:
+            if ticket["revision"] != revision:
+                save_json(self.state / record_id / f"wait-reason-observed-{revision}.json", {
+                    "record_key": key, "revision": revision, "status": record["状态"], "verified_at": now(),
+                })
+                ticket["revision"] = revision
+                self.save()
+            return {"id": record_id, "revision": revision, "changed": False}
+        evidence = self.preview(message, record, ticket["target"])
+        require(evidence["sha256"] == message["preview_sha256"], "Preview content changed")
+        base = self.state / record_id / f"wait-reason-{revision}"
+        save_json(base.with_suffix(".intent.json"), {"record_key": key, "revision": revision, "preview": evidence})
+        updated = self.api.request(SOURCE, "record", body={
+            "app": 617, "id": int(record_id), "revision": int(revision), "record": {WAIT_REASON: {"value": reason}},
+        })
+        after = self.api.record(record_id)
+        require(after["$revision"] == str(updated["revision"]) and after["状态"] == record["状态"] and
+                (after[WAIT_REASON] or "") == reason, "Wait reason update needs reconciliation")
+        save_json(base.with_suffix(".readback.json"), {"record_key": key, "revision": after["$revision"],
+                  "status": after["状态"], "verified_at": now()})
+        ticket["revision"] = after["$revision"]
+        self.save()
+        return {"id": record_id, "revision": after["$revision"], "changed": True}
+
+    def current(self, message):
+        key = PREFIX + positive_id(message["id"])
+        require(self.selected in (None, key) and self.active() == [key], "Select the recorded active ticket")
+        self.selected = key
+        return self.tickets[key]
+
+    def intent(self, message, record, ticket, name):
+        require(not missing_handoff(record), "Handoff changed; reconcile before writing")
+        require(record["状态"] != DONE, "The source record is already delivered")
+        require_reconciled(ticket)
+        prior = ticket["steps"].get(name)
+        require(prior is None or prior["state"] == "absent", "Step already exists; inspect its persisted result")
+        target = ticket["target"]
+        if target["space"] is None:
+            require(name == "create-space" or name.startswith(("intake-start-", "intake-note-")),
+                    "Bind and verify the new Space before dependent writes")
+        else:
+            self.api.space(target["space"])
+        evidence = self.preview(message, record, target)
+        require(evidence["sha256"] == message["preview_sha256"], "Preview content changed")
+        if prior:
+            require(evidence["sha256"] != prior["preview"]["sha256"], "A retry needs a fresh preview")
+            ticket["steps"][f"{name}@{prior['started_at']}"] = prior
+        step = {"state": "intent", "started_at": now(), "preview": evidence}
+        ticket["steps"][name] = step
+        self.save()
+        return step
+
+    def checked(self, message):
+        ticket = self.current(message)
+        record = self.fresh(message)
+        step = ticket["steps"][message["step"]]
+        require(step["state"] in {"intent", "readback-required"}, "Step already reconciled")
+        require(message["result"] in {"applied", "absent"}, "Record actual application or proven absence")
+        evidence, _ = self.evidence(record["$id"], message["evidence"])
+        if message["step"] == "create-space" and message["result"] == "applied":
+            space = self.api.space(message["space"])
+            require(space["name"] == ticket["target"]["new_space_name"] and space["private"] and
+                    not space["guest"] and space["app_creation"] == "ADMIN" and space["thread"],
+                    "Readback does not match the designated private Space")
+            ticket["target"]["space"] = space["id"]
+        step.update(state=message["result"], evidence=evidence)
+        ticket.update(revision=record["$revision"], source_status=record["状态"])
+        self.save()
+        return step
+
+    def prepare(self, message):
+        ticket = self.current(message)
+        record = self.fresh(message)
+        name = message["step"]
+        require(record["状态"] == MAKING and
+                (name == "create-space" or re.fullmatch(r"(configure|acceptance)-[a-zA-Z0-9_-]+", name)),
+                "Use a scoped native operation during 制作中")
+        require(name != "create-space" or ticket["target"]["space"] is None,
+                "An actual Space is already bound")
+        return self.intent(message, record, ticket, name)
+
+    def run_tool(self, message, write=False):
+        ticket = self.current(message)
+        argv = message["argv"]
+        require(isinstance(argv, list) and len(argv) >= 2 and all(isinstance(value, str) for value in argv),
+                "Provide a tool name, mode and literal CLI arguments")
+        tool, mode = argv[:2]
+        require(tool in DEPLOYERS and mode in DEPLOYERS[tool][int(write)], "Unsupported deployer or mode")
+        require(len(argv) % 2 == 0, "Expected named deployer arguments")
+        options = dict(zip(argv[2::2], argv[3::2]))
+        require(len(options) * 2 == len(argv) - 2 and options["--origin"] == DEVELOPMENT and
+                options["--environment"] == "customer-source" and
+                Path(options["--workspace"]).expanduser().resolve() == self.workspace,
+                "Deployer must use the queue project and exact delivery environment")
+        binding = json.loads((self.workspace / options["--bindings"]).read_text())
+        require(binding["origin"] == DEVELOPMENT and binding["environment_id"] == "customer-source" and
+                str(binding["systems"][options["--system"]]["space_id"]) == ticket["target"]["space"],
+                "Deployer binding must match the reserved delivery Space")
+        user, password, _ = self.api.login(DEVELOPMENT)
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith(("KINTONE_", "STEWARD_DEV_"))}
+        env.update(KINTONE_BASE_URL=DEVELOPMENT, STEWARD_DEV_USERNAME=user, STEWARD_DEV_PASSWORD=password)
+        if write:
+            record = self.fresh(message)
+            require(record["状态"] == MAKING, "Source must be in 制作中 for deployment")
+            name = message["step"]
+            require(re.fullmatch(r"deploy-[a-zA-Z0-9_-]+", name), "Provide a durable deployment step name")
+            step = self.intent(message, record, ticket, name)
+        node = shutil.which("node") or "/opt/homebrew/bin/node"
+        options["--workspace"] = str(self.workspace)
+        child_options = [part for pair in options.items() for part in pair]
+        try:
+            result = subprocess.run([node, str(self.workspace / "tools" / tool), mode, *child_options],
+                                    cwd=self.workspace, env=env,
+                                    capture_output=True, text=True, pass_fds=(self.lock_fd,))
+        except OSError:
+            raise QueueError("Could not run project deployer; reconcile any recorded intent") from None
+        if write:
+            step.update(state="readback-required", result=result.returncode)
+            self.save()
+        return {"returncode": result.returncode, "stdout": self.api.redact(result.stdout),
+                "stderr": self.api.redact(result.stderr)}
+
+    def native(self, message):
+        ticket = self.current(message)
+        record = self.fresh(message)
+        action = message["action"]
+        user = self.api.login(SOURCE)[0]
+        require(any(person["code"] == user for person in record["执行者"] or []),
+                "The intake account is not the native current assignee")
+        params = {"app": 617, "id": int(record["$id"]), "revision": int(record["$revision"])}
+        expected = {}
+        if action == "writeback":
+            require(record["状态"] == MAKING, "Delivery fields can only be filled during 制作中")
+            expected = self.delivery_fields(message, record, ticket)
+            endpoint = "record"
+            params["record"] = {key: {"value": value} for key, value in expected.items()}
+        elif action == "note":
+            require(record["状态"] == MAKING and message["notes"].strip(), "Provide a current 制作中 progress note")
+            original = record["delivery_notes"] or ""
+            require(message["notes"] not in original, "Progress note already present")
+            expected = {"delivery_notes": "\n\n".join(part for part in (original, message["notes"]) if part)}
+            endpoint = "record"
+            params["record"] = {key: {"value": value} for key, value in expected.items()}
+        elif action == "record-acceptance":
+            require(record["状态"] == REVIEW and record["acceptance_status"] == "待确认",
+                    "Only record a new confirmation while the native review is pending")
+            _, content = self.evidence(record["$id"], message["confirmation_evidence"])
+            confirmation = json.loads(content)
+            require(confirmation.get("record_key") == PREFIX + record["$id"] and
+                    confirmation.get("url") == record["delivery_url"] and confirmation.get("source_reference") and
+                    confirmation.get("confirmed_by") and confirmation.get("confirmed_at") and confirmation.get("method"),
+                    "A traceable customer confirmation is required")
+            self.delivery_identity(record["delivery_url"], ticket)
+            feedback = f'{confirmation["confirmed_at"]} {confirmation["confirmed_by"]}，{confirmation["method"]}'
+            expected = {"acceptance_status": "通过", "acceptance_feedback": feedback}
+            endpoint = "record"
+            params["record"] = {key: {"value": value} for key, value in expected.items()}
+        else:
+            title, before, after, owner = ACTIONS[action]
+            require(record["状态"] == before, "Native action does not match actual source status")
+            if action == "send":
+                require(record["delivery_url"] and record["acceptance_status"] == "待确认" and
+                        not record["acceptance_feedback"], "Native 提交验收 prerequisites are missing")
+                self.delivery_identity(record["delivery_url"], ticket)
+            if action == "confirm":
+                require(record["acceptance_status"] == "通过" and record["acceptance_feedback"],
+                        "Record has no accepted customer response with confirmation evidence")
+                self.delivery_identity(record["delivery_url"], ticket)
+            if owner:
+                choices = [person["code"] for person in record[owner] or []]
+                assignee = message.get("assignee") or (choices[0] if len(choices) == 1 else None)
+                require(assignee in choices, "Choose the authorized native next assignee")
+                params["assignee"] = assignee
+            endpoint = "record/status"
+            params["action"] = title
+            expected = {"状态": after}
+        name = f"intake-{action}-{record['$revision']}"
+        step = self.intent(message, record, ticket, name)
+        result = self.api.request(SOURCE, endpoint, body=params)
+        after = self.api.record(record["$id"])
+        require(after["$revision"] == str(result["revision"]) and
+                all(after[key] == value for key, value in expected.items()), "Intake write needs reconciliation")
+        evidence_path = self.state / record["$id"] / f"{name}-readback.json"
+        save_json(evidence_path, {"record_key": PREFIX + record["$id"], "revision": after["$revision"],
+                                  "status": after["状态"], "matched_fields": list(expected), "verified_at": now()})
+        evidence, _ = self.evidence(record["$id"], evidence_path.name)
+        step.update(state="applied", evidence=evidence)
+        ticket.update(revision=after["$revision"], source_status=after["状态"])
+        if after["状态"] == DONE:
+            ticket["state"] = "done"
+        self.save()
+        return {"id": after["$id"], "revision": after["$revision"], "status": after["状态"]}
+
+    def delivery_identity(self, value, ticket):
+        target = https_url(value)
+        require(target.hostname == urlsplit(DEVELOPMENT).hostname, "Delivery URL points outside the authorized target")
+        space = re.fullmatch(r"/?space/([1-9][0-9]*)(?:/)?", target.fragment)
+        if target.path in ("/k", "/k/") and space:
+            require(space[1] == ticket["target"]["space"], "Delivery URL points to another Space")
+            self.api.space(space[1])
+            return
+        app = re.fullmatch(r"/k/([1-9][0-9]*)/?", target.path)
+        require(app, "Deliver a real application or Space URL on the authorized target")
+        result = self.api.request(DEVELOPMENT, "app", {"id": app[1]})
+        require(str(result["appId"]) == app[1] and str(result["spaceId"]) == ticket["target"]["space"],
+                "Delivery App does not belong to the authorized Space")
+
+    def delivery_fields(self, message, record, ticket):
+        _, content = self.evidence(record["$id"], message["acceptance_evidence"])
+        report = json.loads(content)
+        require(report.get("record_key") == PREFIX + record["$id"] and report.get("url") == message["url"] and
+                report.get("result") == "passed" and report.get("checks"),
+                "Attach passing acceptance results for this exact record and application URL")
+        self.delivery_identity(message["url"], ticket)
+        require(message["notes"].strip(), "Write a delivery summary based on actual acceptance")
+        return {"delivery_url": message["url"], "delivery_notes": message["notes"]}
+
+    def verify_confirmed_delivery(self, record, ticket):
+        require(record["状态"] == DONE and record["acceptance_status"] == "通过" and
+                record["acceptance_feedback"], "Delivery was not confirmed in the native process")
+        require_reconciled(ticket)
+        self.delivery_identity(record["delivery_url"], ticket)
+
+    def finish(self, message):
+        ticket = self.current(message)
+        record = self.fresh(message)
+        self.verify_confirmed_delivery(record, ticket)
+        ticket.update(state="done", source_status=DONE, revision=record["$revision"])
+        self.save()
+        return {"id": record["$id"], "status": DONE, "delivery_url": record["delivery_url"]}
+
+    def target_read(self, message):
+        ticket = self.current(message)
+        app = positive_id(message["app"])
+        self.delivery_identity(f"{DEVELOPMENT}/k/{app}/", ticket)
+        endpoint = message["endpoint"]
+        require(endpoint in {"app/form/fields", "app/status", "record"}, "Unsupported scoped read")
+        params = {"app": app}
+        if endpoint == "record":
+            params["id"] = positive_id(message["record"])
+        return self.api.request(DEVELOPMENT, endpoint, params)
+
+    def dispatch(self, message):
+        op = message["op"]
+        if op == "scan":
+            return self.scan()
+        if op == "status":
+            return {"active": self.active(), "parked": self.parked(), "tickets": self.tickets}
+        if op == "read":
+            return self.api.record(message["id"])
+        if op == "comments":
+            order = message.get("order", "asc")
+            require(order in {"asc", "desc"}, "Comment order must be asc or desc")
+            return self.api.request(SOURCE, "record/comments", {
+                "app": 617, "record": positive_id(message["id"]), "order": order,
+                "limit": 10, "offset": int(message.get("offset", 0)),
+            })
+        if op == "space":
+            return self.api.space(message["space"])
+        if op == "target-read":
+            return self.target_read(message)
+        if op in {"inspect", "run"}:
+            return self.run_tool(message, write=op == "run")
+        if op == "publish-wait-reason":
+            return self.publish_wait_reason(message)
+        require(op in {"reserve", "park", "resume", "defer", "prepare", "checked", "native", "finish"}, "Unknown worker command")
+        return getattr(self, op)(message)
+
+
+def emit(value, api):
+    print(api.redact(json.dumps(value, ensure_ascii=False)), flush=True)
+
+
+def session(api, state, *, workspace):
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (state / "worker.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            emit({"status": "busy"}, api)
+            return
+        worker = Worker(api, state, lock.fileno(), workspace=workspace)
+        emit({"status": "locked", "active": worker.active()}, api)
+        signal.signal(signal.SIGALRM, lambda *_: sys.exit(0))
+        while True:
+            signal.alarm(12 * 60)
+            line = sys.stdin.readline()
+            signal.alarm(0)
+            if not line:
+                return
+            try:
+                message = json.loads(line)
+                if message.get("op") == "exit":
+                    return
+                emit({"ok": True, "result": worker.dispatch(message)}, api)
+            except QueueError as error:
+                emit({"ok": False, "error": str(error)}, api)
+            except (KeyError, TypeError, ValueError, AttributeError, OSError):
+                emit({"ok": False, "error": "Invalid command or unavailable evidence; inspect actual state"}, api)
+
+
+def main(*, default_workspace=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("scan", "worker"), nargs="?", default="scan")
+    parser.add_argument("--workspace", type=Path, default=default_workspace, required=default_workspace is None,
+                        help="Existing 2water queue checkout holding the queue state, lock and deployers")
+    args = parser.parse_args()
+    api = Kintone()
+    try:
+        workspace = resolve_workspace(args.workspace)
+        state = workspace / STATE_DIRECTORY
+        if args.mode == "worker":
+            session(api, state, workspace=workspace)
+        else:
+            emit(Worker(api, state, workspace=workspace).scan(), api)
+    except QueueError as error:
+        emit({"error": str(error)}, api)
+        sys.exit(1)
+    except (KeyError, TypeError, ValueError, OSError):
+        emit({"error": "Queue or source response could not be read"}, api)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

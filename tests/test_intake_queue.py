@@ -7,9 +7,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "tools/2water-queue.py"
+REPOSITORY = Path(__file__).resolve().parents[1]
+WRAPPER = Path("tools/2water-queue.py")
+PACKAGED_ENTRY = Path("plugins/kintone-env-steward/skills/kintone-intake-operator/scripts/intake_queue.py")
+SCRIPT = REPOSITORY / PACKAGED_ENTRY
 SPEC = importlib.util.spec_from_file_location("intake_queue", SCRIPT)
 queue = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(queue)
@@ -49,6 +53,9 @@ class Tenant:
     def login(self, origin):
         return "operator", "fake-password", "fake-header"
 
+    def redact(self, message):
+        return message.replace("fake-password", "[redacted]")
+
     def request(self, origin, endpoint, params=None, body=None):
         if body is None:
             if (origin, endpoint) == (queue.DEVELOPMENT, "apps"):
@@ -75,7 +82,7 @@ class IntakeQueueTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.state = Path(temporary.name)
         self.tenant = Tenant(record("9"), record("4", "2026-11-26T01:00:00Z"), record("2", target_url=None))
-        self.worker = queue.Worker(self.tenant, self.state, lock_fd=0)
+        self.worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
 
     def evidence(self, id_, name, payload):
         directory = self.state / id_
@@ -97,13 +104,13 @@ class IntakeQueueTest(unittest.TestCase):
                 "preview_sha256": digest, "new_space_name": new_name}
 
     def test_readonly_discovery_sort_pending_and_second_run(self):
-        self.assertEqual([row["$id"] for row in queue.Worker(self.tenant, self.state).scan()["records"]], ["2", "9", "4"])
+        self.assertEqual([row["$id"] for row in queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()["records"]], ["2", "9", "4"])
         self.assertFalse((self.state / "queue.json").exists())
         first = self.worker.scan()["records"]
         self.assertEqual([row["state"] for row in first], ["pending", "seen", "seen"])
         self.assertFalse(any(row["known"] for row in first))
         self.worker.defer({"id": "4", "revision": "1", "reason": "授权待核实"})
-        second = queue.Worker(self.tenant, self.state, lock_fd=0).scan()["records"]
+        second = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY).scan()["records"]
         self.assertTrue(all(row["known"] for row in second))
         self.assertEqual(len(json.loads((self.state / "queue.json").read_text())["tickets"]), 3)
         self.assertIn("授权待核实", second[2]["missing"])
@@ -113,7 +120,7 @@ class IntakeQueueTest(unittest.TestCase):
         with self.assertRaisesRegex(queue.QueueError, "another Space"):
             self.worker.reserve(self.plan_args(space="37"))
         self.worker.reserve(self.plan_args())
-        resumed = queue.Worker(self.tenant, self.state, lock_fd=0)
+        resumed = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
         self.assertEqual(resumed.scan()["active"], [queue.PREFIX + "9"])
         with self.assertRaisesRegex(queue.QueueError, "One record"):
             resumed.reserve(self.plan_args("4"))
@@ -122,12 +129,31 @@ class IntakeQueueTest(unittest.TestCase):
             resumed.native({**self.plan_args(), "revision": "1", "action": "start"})
         self.assertFalse(self.tenant.writes)
 
+    def test_linked_order_metadata_reaches_scan_and_read(self):
+        self.tenant.rows["4"] = record("4", root_order_id="9", order_kind="新增需求")
+        row = next(item for item in self.worker.scan()["records"] if item["$id"] == "4")
+        self.assertEqual((row.get("root_order_id"), row.get("order_kind")), ("9", "新增需求"))
+        linked = self.worker.dispatch({"op": "read", "id": "4"})
+        self.assertEqual((linked.get("root_order_id"), linked.get("order_kind")), ("9", "新增需求"))
+
+    def test_comment_read_accepts_latest_first_and_keeps_the_existing_order(self):
+        with patch.object(self.tenant, "request", return_value={"comments": []}) as request:
+            self.worker.dispatch({"op": "comments", "id": "9"})
+            self.assertEqual(request.call_args.args[2]["order"], "asc")
+            self.worker.dispatch({"op": "comments", "id": "9", "order": "desc", "offset": 10})
+            self.assertEqual(request.call_args.args[2], {
+                "app": 617, "record": "9", "order": "desc", "limit": 10, "offset": 10,
+            })
+            with self.assertRaisesRegex(queue.QueueError, "Comment order"):
+                self.worker.dispatch({"op": "comments", "id": "9", "order": "invalid"})
+            self.assertEqual(request.call_count, 2)
+
     def test_lost_response_is_reconciled_without_repeating_start(self):
         self.worker.reserve(self.plan_args())
         self.tenant.lose_reply = True
         with self.assertRaisesRegex(queue.QueueError, "Lost reply"):
             self.worker.native({**self.plan_args(), "action": "start"})
-        resumed = queue.Worker(self.tenant, self.state, lock_fd=0)
+        resumed = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
         self.assertEqual(self.tenant.record("9")["状态"], queue.MAKING)
         with self.assertRaisesRegex(queue.QueueError, "actual source status"):
             resumed.native({**self.plan_args(), "action": "start"})
@@ -136,6 +162,209 @@ class IntakeQueueTest(unittest.TestCase):
                          "result": "applied", "evidence": "recovered.json"})
         self.assertEqual(len(self.tenant.writes), 1)
         self.assertEqual(resumed.tickets[queue.PREFIX + "9"]["steps"]["intake-start-1"]["state"], "applied")
+
+    def start_ticket(self):
+        self.worker.reserve(self.plan_args())
+        self.worker.native({**self.plan_args(), "action": "start"})
+
+    def park_ticket(self):
+        return self.worker.dispatch({"op": "park", "id": "9", "revision": "2", "reason": "等待授权测试身份"})
+
+    def readiness_args(self, **findings):
+        revision = self.tenant.record("9")["$revision"]
+        name = f"readiness-{revision}.json"
+        current = json.loads((self.state / "queue.json").read_text())["tickets"][queue.PREFIX + "9"]
+        self.evidence("9", name, {"record_key": queue.PREFIX + "9", "source_revision": revision,
+                                 "target_origin": queue.DEVELOPMENT, "target_space": "36",
+                                 "parked_at": current.get("parking", {}).get("parked_at"),
+                                 "findings": "已核对测试身份和 Space", **findings})
+        return {"op": "resume", "id": "9", "revision": revision, "readiness_evidence": name}
+
+    def test_park_preserves_progress_and_releases_slot_only_for_later_runs(self):
+        self.start_ticket()
+        key = queue.PREFIX + "9"
+        before = copy.deepcopy(self.worker.tickets[key])
+        path = self.state / "queue.json"
+        self.assertEqual(json.loads(path.read_text())["schema_version"], "1.0")
+        parked = self.park_ticket()
+        self.assertEqual(json.loads(path.read_text())["schema_version"], "2.0")
+        self.assertEqual(parked["state"], "parked")
+        self.assertEqual(parked["parking"]["reason"], "等待授权测试身份")
+        self.assertTrue(parked["parking"]["parked_at"])
+        for field in ("steps", "preview", "target", "revision", "source_status"):
+            self.assertEqual(parked[field], before[field], field)
+        self.assertEqual(self.worker.active(), [])
+        with self.assertRaisesRegex(queue.QueueError, "One record"):
+            self.worker.reserve(self.plan_args("4"))
+
+        next_worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        self.tenant.rows["9"]["$revision"] = "3"
+        scan = next_worker.scan()
+        self.assertEqual(scan["parked"], [key])
+        self.assertEqual(next_worker.dispatch({"op": "status"})["parked"], [key])
+        row = next(row for row in scan["records"] if row["key"] == key)
+        self.assertEqual((row["state"], row["$revision"]), ("parked", "3"))
+        self.assertEqual(next_worker.tickets[key], parked)
+        with self.assertRaisesRegex(queue.QueueError, "eligible lifecycle"):
+            next_worker.reserve(self.plan_args())
+        with self.assertRaisesRegex(queue.QueueError, "active ticket"):
+            next_worker.native({**self.plan_args(), "action": "note", "notes": "不能更新挂起工单"})
+        next_worker.reserve(self.plan_args("4"))
+        with self.assertRaisesRegex(queue.QueueError, "One record"):
+            next_worker.dispatch(self.readiness_args())
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_scan_flags_native_return_for_rework_without_resuming(self):
+        self.start_ticket()
+        key = queue.PREFIX + "9"
+        row = self.tenant.rows["9"]
+        row.update({"状态": queue.REVIEW, "$revision": "6"})
+        self.worker.park({"id": "9", "revision": "6", "reason": "等待提交方确认"})
+        saved = (self.state / "queue.json").read_bytes()
+        scanner = queue.Worker(self.tenant, self.state, workspace=REPOSITORY)
+        self.assertEqual(scanner.scan()["review_comment_checks"], [key])
+        row["$revision"] = "7"
+        scan = scanner.scan()
+        self.assertEqual(scan["returned_for_rework"], [])
+        self.assertEqual(scan["review_comment_checks"], [key])
+
+        row.update({"状态": queue.MAKING, "$revision": "9", "acceptance_status": "需补充"})
+        self.assertEqual(scanner.scan()["returned_for_rework"], [])
+        row["acceptance_feedback"] = "请修复筛选后重新送验"
+        scan = scanner.scan()
+        self.assertEqual(scan["returned_for_rework"], [key])
+        self.assertEqual(scan["review_comment_checks"], [])
+        self.assertEqual(scan["parked"], [key])
+        self.assertEqual(scan["active"], [])
+        self.assertEqual((self.state / "queue.json").read_bytes(), saved)
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_resume_refuses_readiness_from_a_previous_parking_event(self):
+        self.start_ticket()
+        with patch.object(queue, "now", return_value="2026-11-26T10:00:00+00:00"):
+            self.park_ticket()
+        saved = self.readiness_args()
+        resumed = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        resumed.dispatch(saved)
+        with patch.object(queue, "now", return_value="2026-11-26T11:00:00+00:00"):
+            resumed.dispatch({"op": "park", "id": "9", "revision": "2", "reason": "等待另一项授权"})
+        next_worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        with self.assertRaisesRegex(queue.QueueError, "this parking event"):
+            next_worker.dispatch(saved)
+        self.assertEqual(next_worker.dispatch(self.readiness_args())["state"], "active")
+
+    def test_wait_reason_is_idempotent_and_clears_after_resume(self):
+        self.start_ticket()
+        self.park_ticket()
+        self.tenant.rows["9"][queue.WAIT_REASON] = ""
+        self.tenant.lose_reply = True
+        with self.assertRaisesRegex(queue.QueueError, "Lost reply"):
+            self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertEqual(self.tenant.record("9")[queue.WAIT_REASON], "等待授权测试身份")
+        self.tenant.lose_reply = False
+        result = self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertFalse(result["changed"])
+        self.assertEqual(len(self.tenant.writes), 2)
+        self.assertEqual(self.worker.tickets[queue.PREFIX + "9"]["revision"], result["revision"])
+        self.assertTrue((self.state / "9" / f"wait-reason-observed-{result['revision']}.json").exists())
+        self.worker.dispatch(self.readiness_args())
+        result = self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertTrue(result["changed"])
+        self.assertEqual(self.tenant.record("9")[queue.WAIT_REASON], "")
+        self.assertEqual(self.tenant.record("9")["状态"], queue.MAKING)
+        self.assertEqual(self.worker.tickets[queue.PREFIX + "9"]["state"], "active")
+
+    def test_wait_reason_refuses_unavailable_field_and_credential_material(self):
+        self.start_ticket()
+        self.worker.park({"id": "9", "revision": "2", "reason": "等待 fake-password"})
+        with self.assertRaisesRegex(queue.QueueError, "field is not available"):
+            self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.tenant.rows["9"][queue.WAIT_REASON] = ""
+        with self.assertRaisesRegex(queue.QueueError, "credential material"):
+            self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_park_checks_the_space_for_a_record_detail_url(self):
+        self.start_ticket()
+        self.tenant.rows["9"]["target_url"] = f"{queue.DEVELOPMENT}/k/902/show#record=1"
+        with patch.object(self.tenant, "request", return_value={"appId": "902", "spaceId": "37"}):
+            with self.assertRaisesRegex(queue.QueueError, "does not belong"):
+                self.park_ticket()
+        self.assertEqual(self.worker.active(), [queue.PREFIX + "9"])
+
+    def test_park_refuses_unresolved_writes_or_readonly_worker(self):
+        self.start_ticket()
+        self.worker.prepare({**self.plan_args(), "step": "configure-form"})
+        with self.assertRaisesRegex(queue.QueueError, "Reconcile the outstanding operation"):
+            self.park_ticket()
+        self.worker.tickets[queue.PREFIX + "9"]["steps"]["configure-form"]["state"] = "readback-required"
+        with self.assertRaisesRegex(queue.QueueError, "Reconcile the outstanding operation"):
+            self.park_ticket()
+        readonly = queue.Worker(self.tenant, self.state, workspace=REPOSITORY)
+        with self.assertRaisesRegex(queue.QueueError, "worker lock"):
+            readonly.dispatch({"op": "park", "id": "9", "revision": "2", "reason": "等待材料"})
+        with self.assertRaisesRegex(queue.QueueError, "worker lock"):
+            readonly.dispatch(self.readiness_args())
+        self.assertEqual(self.worker.active(), [queue.PREFIX + "9"])
+
+    def test_park_needs_active_native_work_and_verified_space(self):
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/"
+        args = self.plan_args(space=None, new_name="设备报修 [2water 617-9]")
+        self.worker.reserve(args)
+        with self.assertRaisesRegex(queue.QueueError, "Only park a ticket"):
+            self.worker.dispatch({"op": "park", "id": "9", "revision": "1", "reason": "等待材料"})
+        self.worker.native({**args, "action": "start"})
+        with self.assertRaisesRegex(queue.QueueError, "verified delivery Space"):
+            self.park_ticket()
+        self.assertEqual(self.worker.parked(), [])
+
+    def test_resume_verifies_current_bound_evidence_and_retains_write_gates(self):
+        self.start_ticket()
+        parked = copy.deepcopy(self.park_ticket())
+        next_worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        self.tenant.rows["9"]["$revision"] = "3"
+        args = self.readiness_args()
+        with self.assertRaisesRegex(queue.QueueError, "Source changed"):
+            next_worker.dispatch({**args, "revision": "2"})
+        with self.assertRaisesRegex(queue.QueueError, "readiness findings"):
+            next_worker.dispatch(self.readiness_args(target_space="37"))
+        with self.assertRaisesRegex(queue.QueueError, "readiness findings"):
+            next_worker.dispatch(self.readiness_args(findings="  "))
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/k/#/space/37"
+        with self.assertRaisesRegex(queue.QueueError, "target URL changed"):
+            next_worker.dispatch(self.readiness_args())
+        self.tenant.rows["9"]["target_url"] = parked["parking"]["target_url"]
+        resumed = next_worker.dispatch(self.readiness_args())
+        self.assertEqual(resumed["state"], "active")
+        self.assertEqual(resumed["revision"], "3")
+        self.assertEqual(resumed["steps"], parked["steps"])
+        self.assertEqual(resumed["preview"], parked["preview"])
+        self.assertEqual(resumed["parking"]["readiness"]["path"], "9/readiness-3.json")
+        self.assertEqual(resumed["parking"]["parked_at"], parked["parking"]["parked_at"])
+        with self.assertRaisesRegex(queue.QueueError, "Preview content changed"):
+            next_worker.prepare({**self.plan_args(), "step": "configure-form", "preview_sha256": "bad"})
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_resume_reconciles_external_delivery_without_reclaiming_slot(self):
+        self.start_ticket()
+        self.park_ticket()
+        next_worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        self.tenant.rows["9"].update({"状态": queue.DONE, "$revision": "5", "acceptance_status": "通过",
+                                      "delivery_url": queue.DEVELOPMENT + "/k/901/"})
+        self.assertEqual(next_worker.scan()["parked"], [queue.PREFIX + "9"])
+        with self.assertRaisesRegex(queue.QueueError, "was not confirmed"):
+            next_worker.dispatch(self.readiness_args())
+        self.tenant.rows["9"]["acceptance_feedback"] = "已核实客户验收"
+        self.tenant.rows["9"]["delivery_url"] = queue.DEVELOPMENT + "/k/#/space/37"
+        with self.assertRaisesRegex(queue.QueueError, "another Space"):
+            next_worker.dispatch(self.readiness_args())
+        self.tenant.rows["9"]["delivery_url"] = queue.DEVELOPMENT + "/k/901/"
+        done = next_worker.dispatch(self.readiness_args())
+        self.assertEqual(done["state"], "done")
+        self.assertEqual((next_worker.active(), next_worker.parked()), ([], []))
+        with self.assertRaisesRegex(queue.QueueError, "One record"):
+            next_worker.reserve(self.plan_args("4"))
+        self.assertEqual(len(self.tenant.writes), 1)
 
     def test_native_delivery_requires_real_url_and_customer_answer(self):
         self.worker.reserve(self.plan_args())
@@ -164,7 +393,7 @@ class IntakeQueueTest(unittest.TestCase):
         self.worker.native({**first, "action": "start"})
         plan = self.plan_args(space=None, new_name=name)
         self.worker.prepare({**plan, "step": "create-space"})
-        resumed = queue.Worker(self.tenant, self.state, lock_fd=0)
+        resumed = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
         with self.assertRaisesRegex(queue.QueueError, "Reconcile"):
             resumed.prepare({**plan, "step": "create-space"})
         self.evidence("9", "space-readback.json", {"actual_space": "36"})
@@ -185,9 +414,9 @@ class IntakeQueueTest(unittest.TestCase):
             "import importlib.util, pathlib, sys; "
             "spec = importlib.util.spec_from_file_location('queue', sys.argv[1]); "
             "module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); "
-            "module.session(module.Kintone(), pathlib.Path(sys.argv[2]))"
+            "module.session(module.Kintone(), pathlib.Path(sys.argv[2]), workspace=pathlib.Path(sys.argv[3]))"
         )
-        argv = [sys.executable, "-c", code, str(SCRIPT), str(self.state)]
+        argv = [sys.executable, "-c", code, str(SCRIPT), str(self.state), str(REPOSITORY)]
         with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as first:
             self.assertEqual(json.loads(first.stdout.readline())["status"], "locked")
             second = subprocess.run(argv, input="", capture_output=True, text=True, check=True, timeout=5)
@@ -195,6 +424,80 @@ class IntakeQueueTest(unittest.TestCase):
             first.communicate('{"op":"exit"}\n', timeout=5)
         third = subprocess.run(argv, input="", capture_output=True, text=True, check=True, timeout=5)
         self.assertEqual(json.loads(third.stdout)["status"], "locked")
+
+    def test_installed_entry_and_repository_wrapper_share_lock_and_state(self):
+        workspace = self.state / "canonical"
+        (workspace / "tools").mkdir(parents=True)
+        (workspace / "docs").mkdir()
+        default_script = workspace / WRAPPER
+        default_script.write_bytes((REPOSITORY / WRAPPER).read_bytes())
+        bundled_script = workspace / PACKAGED_ENTRY
+        bundled_script.parent.mkdir(parents=True)
+        bundled_script.write_bytes(SCRIPT.read_bytes())
+        installed_script = self.state / "installed" / SCRIPT.name
+        installed_script.parent.mkdir()
+        installed_script.write_bytes(SCRIPT.read_bytes())
+        (workspace / "docs/2water-queue.md").touch()
+        alias = self.state / "alias"
+        alias.symlink_to(workspace, target_is_directory=True)
+        queue_state = workspace / queue.STATE_DIRECTORY
+        queue_state.mkdir(parents=True)
+        state_file = queue_state / "queue.json"
+        self.worker.reserve(self.plan_args())
+        initial = (self.state / "queue.json").read_text()
+        active = [queue.PREFIX + "9"]
+        state_file.write_text(initial)
+        explicit = [sys.executable, str(installed_script), "worker", "--workspace", str(alias)]
+        default = [sys.executable, str(default_script), "worker"]
+        with subprocess.Popen(explicit, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as first:
+            started = json.loads(first.stdout.readline())
+            self.assertEqual(started["status"], "locked")
+            self.assertEqual(started["active"], active)
+            second = subprocess.run(default, input="", capture_output=True, text=True, check=True, timeout=5)
+            self.assertEqual(json.loads(second.stdout)["status"], "busy")
+            first.communicate('{"op":"exit"}\n', timeout=5)
+        status = subprocess.run(default, input='{"op":"status"}\n', capture_output=True, text=True,
+                                check=True, timeout=5)
+        self.assertEqual(json.loads(status.stdout.splitlines()[1])["result"]["active"], active)
+        self.assertEqual(state_file.read_text(), initial)
+
+    def test_packaged_entry_requires_workspace_before_creating_state(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "worker"], cwd=self.state,
+                                input="", capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--workspace", result.stderr)
+        self.assertEqual(list(self.state.iterdir()), [])
+
+    def test_rejects_missing_workspace_markers_without_creating_state(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "worker", "--workspace", str(self.state)],
+                                input="", capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("existing 2water queue checkout", json.loads(result.stdout)["error"])
+        self.assertFalse((self.state / queue.STATE_DIRECTORY).exists())
+
+    def test_deployer_uses_canonical_workspace_for_binding_script_and_child(self):
+        workspace = (self.state / "canonical").resolve()
+        workspace.mkdir()
+        alias = self.state / "alias"
+        alias.symlink_to(workspace, target_is_directory=True)
+        (workspace / "bindings.json").write_text(json.dumps({
+            "origin": queue.DEVELOPMENT, "environment_id": "customer-source",
+            "systems": {"demo": {"space_id": "36"}},
+        }))
+        worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=workspace)
+        worker.reserve(self.plan_args())
+        tool = "deploy-subsystems-development.mjs"
+        argv = [tool, "preview", "--origin", queue.DEVELOPMENT, "--environment", "customer-source",
+                "--workspace", str(alias), "--bindings", "bindings.json", "--system", "demo"]
+        with patch.object(self.tenant, "redact", side_effect=lambda output: output, create=True), \
+                patch.object(queue.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as run:
+            worker.dispatch({"op": "inspect", "id": "9", "argv": argv})
+            command = run.call_args.args[0]
+            self.assertEqual(command[1], str(workspace / "tools" / tool))
+            self.assertEqual(command[command.index("--workspace") + 1], str(workspace))
+            self.assertEqual(run.call_args.kwargs["cwd"], workspace)
+            self.assertEqual(run.call_args.kwargs["pass_fds"], (0,))
+        self.assertFalse(self.tenant.writes)
 
 
 if __name__ == "__main__":
