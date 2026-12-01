@@ -96,8 +96,15 @@
             "properties": {
               "parking": true,
               "preview": true,
-              "target": { "type": "object", "properties": { "space": { "type": "string" } } }
-            }
+              "target": {
+                "anyOf": [
+                  { "properties": { "space": { "type": "string" } } },
+                  { "required": ["new_space_name"], "properties": { "space": { "type": "null" } } }
+                ]
+              }
+            },
+            "if": { "properties": { "target": { "properties": { "space": { "type": "null" } } } } },
+            "then": { "properties": { "source_status": { "const": "制作中" } } }
           }
         }
       ]

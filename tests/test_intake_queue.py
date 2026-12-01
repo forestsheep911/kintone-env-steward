@@ -292,6 +292,55 @@ class IntakeQueueTest(unittest.TestCase):
             next_worker.dispatch(self.readiness_args())
         self.assertEqual(len(self.tenant.writes), 1)
 
+    def test_park_and_resume_before_space_is_created(self):
+        key = queue.PREFIX + "9"
+        name = "本单专用空间 [2water 617-9]"
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/"
+        plan = self.plan_args(space=None, new_name=name)
+        self.worker.reserve(plan)
+        self.worker.native({**plan, "action": "start"})
+        self.worker.prepare({**self.plan_args(space=None, new_name=name), "step": "create-space"})
+
+        with self.assertRaisesRegex(queue.QueueError, "Reconcile the outstanding"):
+            self.park_ticket()
+        self.evidence("9", "space-absent.json", {"observed": "Space creation did not occur"})
+        self.worker.checked({"id": "9", "revision": "2", "step": "create-space",
+                             "result": "absent", "evidence": "space-absent.json"})
+        self.tenant.rows["9"]["状态"] = queue.REVIEW
+        with self.assertRaisesRegex(queue.QueueError, "verified delivery Space"):
+            self.park_ticket()
+        self.tenant.rows["9"]["状态"] = queue.MAKING
+        parked = self.park_ticket()
+        self.assertIsNone(parked["target"]["space"])
+        self.assertEqual(parked["steps"]["create-space"]["state"], "absent")
+
+        next_worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        with self.assertRaisesRegex(queue.QueueError, "this parking event"):
+            next_worker.dispatch(self.readiness_args(target_space=None, new_space_name="另一空间"))
+        resume = self.readiness_args(target_space=None, new_space_name=name,
+                                     findings="目标门户已登录，已核对同名空间没有创建")
+        ready_file = self.state / "9" / resume["readiness_evidence"]
+        ready = json.loads(ready_file.read_text())
+        ready.pop("target_space")
+        self.evidence("9", resume["readiness_evidence"], ready)
+        with self.assertRaisesRegex(queue.QueueError, "this parking event"):
+            next_worker.dispatch(resume)
+        ready["target_space"] = None
+        self.evidence("9", resume["readiness_evidence"], ready)
+        self.assertEqual(next_worker.dispatch(resume)["state"], "active")
+        self.assertIsNone(next_worker.tickets[key]["target"]["space"])
+        self.assertEqual(next_worker.tickets[key]["steps"]["create-space"]["state"], "absent")
+        with self.assertRaisesRegex(queue.QueueError, "fresh preview"):
+            next_worker.prepare({**self.plan_args(space=None, new_name=name), "step": "create-space"})
+        self.tenant.rows["9"]["$revision"] = "3"
+        next_worker.prepare({**self.plan_args(space=None, new_name=name), "step": "create-space"})
+        self.tenant.space_name = name
+        self.evidence("9", "space-readback.json", {"actual_space": "36"})
+        next_worker.checked({"id": "9", "revision": "3", "step": "create-space",
+                             "result": "applied", "evidence": "space-readback.json", "space": "36"})
+        self.assertEqual(next_worker.tickets[key]["target"]["space"], "36")
+        self.assertEqual(len(self.tenant.writes), 1)
+
     def test_scan_flags_native_return_for_rework_without_resuming(self):
         self.start_ticket()
         key = queue.PREFIX + "9"
@@ -423,14 +472,14 @@ class IntakeQueueTest(unittest.TestCase):
             readonly.dispatch(self.readiness_args())
         self.assertEqual(self.worker.active(), [queue.PREFIX + "9"])
 
-    def test_park_needs_active_native_work_and_verified_space(self):
-        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/"
-        args = self.plan_args(space=None, new_name="设备报修 [2water 617-9]")
+    def test_park_needs_active_native_work_and_matching_space(self):
+        args = self.plan_args()
         self.worker.reserve(args)
         with self.assertRaisesRegex(queue.QueueError, "Only park a ticket"):
             self.worker.dispatch({"op": "park", "id": "9", "revision": "1", "reason": "等待材料"})
         self.worker.native({**args, "action": "start"})
-        with self.assertRaisesRegex(queue.QueueError, "verified delivery Space"):
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/k/#/space/37"
+        with self.assertRaisesRegex(queue.QueueError, "refers to another Space"):
             self.park_ticket()
         self.assertEqual(self.worker.parked(), [])
 

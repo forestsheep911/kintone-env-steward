@@ -357,15 +357,24 @@ class Worker:
         self.save()
         return {"key": key, "target_space": space, "ticket": self.tickets[key]}
 
-    def verify_parking_target(self, record, ticket):
+    def verify_parking_target(self, record, ticket, *, allow_unbound=False):
         target = ticket["target"]
-        require(target["origin"] == DEVELOPMENT and target["space"], "A verified delivery Space must be bound")
+        require(target["origin"] == DEVELOPMENT, "Target is outside the development environment")
         url = https_url(record["target_url"] or "")
         require(url.netloc == urlsplit(DEVELOPMENT).netloc, "Source target URL is outside the bound environment")
         declared = re.fullmatch(r"/?space/([1-9][0-9]*)/?", url.fragment) if url.path in {"/k", "/k/"} else None
         app = re.fullmatch(r"/k/(?:m/)?([1-9][0-9]*)(?:/?|/show)", url.path)
         require(declared or app or (url.path in {"", "/", "/k", "/k/"} and not url.fragment),
                 "Use a tenant, Space or App URL to verify the bound target")
+        if target["space"] is None:
+            name = target.get("new_space_name") or ""
+            creation = ticket["steps"].get("create-space")
+            require(allow_unbound and record["状态"] == MAKING and not record.get("delivery_url")
+                    and not (declared or app)
+                    and name.endswith(f" [2water 617-{record['$id']}]")
+                    and (creation is None or creation["state"] == "absent"),
+                    "A verified delivery Space must be bound or its planned creation must be reconciled as absent")
+            return
         require(not declared or declared[1] == target["space"], "Source target URL refers to another Space")
         if app:
             self.delivery_identity(f"{DEVELOPMENT}/k/{app[1]}/", ticket)
@@ -383,7 +392,7 @@ class Worker:
         require_reconciled(ticket)
         reason = message["reason"].strip()
         require(0 < len(reason) <= 500, "Provide a concise reason for parking")
-        self.verify_parking_target(record, ticket)
+        self.verify_parking_target(record, ticket, allow_unbound=True)
         ticket.update(state="parked", revision=record["$revision"], source_status=record["状态"],
                       parking={"reason": reason, "parked_at": now(), "target_url": record["target_url"]})
         self.data["schema_version"] = "2.0"
@@ -400,13 +409,15 @@ class Worker:
         require(record["状态"] in {MAKING, REVIEW, DONE}, "Parked ticket has no eligible source status")
         require_reconciled(ticket)
         require(record["target_url"] == ticket["parking"]["target_url"], "Source target URL changed while parked")
-        self.verify_parking_target(record, ticket)
+        self.verify_parking_target(record, ticket, allow_unbound=True)
         evidence, content = self.evidence(record["$id"], message["readiness_evidence"])
         report = json.loads(content)
         require(isinstance(report, dict) and report.get("record_key") == key and
                 report.get("source_revision") == record["$revision"] and
                 report.get("target_origin") == ticket["target"]["origin"] and
-                report.get("target_space") == ticket["target"]["space"] and
+                "target_space" in report and report["target_space"] == ticket["target"]["space"] and
+                (ticket["target"]["space"] is not None or
+                 report.get("new_space_name") == ticket["target"]["new_space_name"]) and
                 report.get("parked_at") == ticket["parking"]["parked_at"] and
                 isinstance(report.get("findings"), str) and report["findings"].strip(),
                 "Provide readiness findings bound to this parking event, current revision and delivery Space")
@@ -457,7 +468,7 @@ class Worker:
             require(ticket["parking"].get("resumed_at"), "Only clear the field after an actual resume")
             reason = ""
         require_reconciled(ticket)
-        self.verify_parking_target(record, ticket)
+        self.verify_parking_target(record, ticket, allow_unbound=state != "suspended")
         actor = self.api.login(SOURCE)[0]
         require(any(person["code"] == actor for person in record["执行者"] or []),
                 "The intake account is not the native current assignee")
