@@ -207,7 +207,7 @@ def normalize(row):
 
 def missing_handoff(record):
     required = {
-        "request_title": "需求标题", "business_request": "业务需求", "acceptance_criteria": "约定验收方式",
+        "request_title": "需求标题", "business_request": "业务需求",
         "target_url": "目标环境地址", "request_owner": "制作负责人", "acceptance_owner": "验收跟进人",
     }
     missing = [label for field, label in required.items() if not record[field] or
@@ -580,10 +580,14 @@ class Worker:
             endpoint = "record"
             params["record"] = {key: {"value": value} for key, value in expected.items()}
         elif action == "note":
-            require(record["状态"] == MAKING and message["notes"].strip(), "Provide a current 制作中 progress note")
+            notes = message["notes"]
+            require(record["状态"] == MAKING and notes.strip(), "Provide a current 制作中 progress note")
+            if "url" in message:
+                self.delivery_identity(message["url"], ticket, space_only=True)
+                notes = f"试用入口（制作中） {message['url']}\n{notes}"
             original = record["delivery_notes"] or ""
-            require(message["notes"] not in original, "Progress note already present")
-            expected = {"delivery_notes": "\n\n".join(part for part in (original, message["notes"]) if part)}
+            require(notes not in original, "Progress note already present")
+            expected = {"delivery_notes": "\n\n".join(part for part in (original, notes) if part)}
             endpoint = "record"
             params["record"] = {key: {"value": value} for key, value in expected.items()}
         elif action == "record-acceptance":
@@ -604,7 +608,8 @@ class Worker:
             title, before, after, owner = ACTIONS[action]
             require(record["状态"] == before, "Native action does not match actual source status")
             if action == "send":
-                require(record["delivery_url"] and record["acceptance_status"] == "待确认" and
+                require((record["acceptance_criteria"] or "").strip() and
+                        record["delivery_url"] and record["acceptance_status"] == "待确认" and
                         not record["acceptance_feedback"], "Native 提交验收 prerequisites are missing")
                 self.delivery_identity(record["delivery_url"], ticket)
             if action == "confirm":
@@ -636,7 +641,7 @@ class Worker:
         self.save()
         return {"id": after["$id"], "revision": after["$revision"], "status": after["状态"]}
 
-    def delivery_identity(self, value, ticket):
+    def delivery_identity(self, value, ticket, *, space_only=False):
         target = https_url(value)
         require(target.hostname == urlsplit(DEVELOPMENT).hostname, "Delivery URL points outside the authorized target")
         space = re.fullmatch(r"/?space/([1-9][0-9]*)(?:/)?", target.fragment)
@@ -644,6 +649,7 @@ class Worker:
             require(space[1] == ticket["target"]["space"], "Delivery URL points to another Space")
             self.api.space(space[1])
             return
+        require(not space_only, "Use the authorized Space URL")
         app = re.fullmatch(r"/k/([1-9][0-9]*)/?", target.path)
         require(app, "Deliver a real application or Space URL on the authorized target")
         result = self.api.request(DEVELOPMENT, "app", {"id": app[1]})
@@ -651,14 +657,24 @@ class Worker:
                 "Delivery App does not belong to the authorized Space")
 
     def delivery_fields(self, message, record, ticket):
+        require((record["acceptance_criteria"] or "").strip(), "Record confirmed acceptance criteria before delivery writeback")
+        url = message["url"]
         _, content = self.evidence(record["$id"], message["acceptance_evidence"])
         report = json.loads(content)
-        require(report.get("record_key") == PREFIX + record["$id"] and report.get("url") == message["url"] and
+        require(report.get("record_key") == PREFIX + record["$id"] and report.get("url") == url and
                 report.get("result") == "passed" and report.get("checks"),
-                "Attach passing acceptance results for this exact record and application URL")
-        self.delivery_identity(message["url"], ticket)
+                "Attach passing acceptance results for this exact record and delivery URL")
+        if record["root_order_id"] and re.fullmatch(r"/k/([1-9][0-9]*)/?", urlsplit(url).path):
+            root_id = positive_id(record["root_order_id"])
+            require(root_id != record["$id"], "A follow-up must reference a different root order")
+            root = self.api.record(root_id)
+            require(root["状态"] == DONE and root["delivery_url"] == url,
+                    "Use the original accepted App URL for an in-place follow-up")
+            self.delivery_identity(url, ticket)
+        else:
+            self.delivery_identity(url, ticket, space_only=True)
         require(message["notes"].strip(), "Write a delivery summary based on actual acceptance")
-        return {"delivery_url": message["url"], "delivery_notes": message["notes"]}
+        return {"delivery_url": url, "delivery_notes": message["notes"]}
 
     def verify_confirmed_delivery(self, record, ticket):
         require(record["状态"] == DONE and record["acceptance_status"] == "通过" and

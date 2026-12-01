@@ -16,6 +16,7 @@ Codex 在现有接单对话中通过定时检查从本仓库启动队列。接�
 
 ## 执行、验收与恢复
 
+- 接单时根据描述起草验收场景，列出本期范围和待确认项。验收方式可在制作开始时留空，待提交方确认后写入原单，送验前须齐备。
 - 领单或续做时，把原单和已确认材料里的验收条件逐项写入本地证据目录。每项记录场景、执行角色、结果和证据路径。原范围内的缺陷留在原单修复，新增范围通过工作台创建关联工单。
 - 同一轮持锁处理同一张工单时，一个步骤回读确认后，继续执行已具备条件的下一步。例如核对草稿后发布，回读发布结果后运行验收，全部必验项通过后回填并送验。每步按现有协议单独绑定最新版本、授权和范围，保存意图与回读证据。若写入结果未明，先核实再执行依赖步骤。结束本轮时记录最后已核对的步骤和实际待续原因。
 - 回填验收证据前和原生送验前重新读取最新留言，在验收清单记录最新已审查的留言 ID 和处理结果。发现原范围缺陷时先补做和复验。已送验的原单可由验收人在原生流程选择「需补充」并「退回补做」。接单方回读实际状态和新修订，完成修复、保存退回反馈与复验结果后，核对重新送验要求的「待确认」及空验收反馈字段。
@@ -23,8 +24,9 @@ Codex 在现有接单对话中通过定时检查从本仓库启动队列。接�
 - 定时检查仍扫描新单。只有实际进展、新的待办或交付结果才汇报。同一个阻塞条件未变且没有独立工作可做时，只复查必要条件并静默结束。
 - 每次写入前核对授权和当前版本，生成对应动作的最新预览。写命令传 `id`、`revision`、`preview` 和 `preview_sha256`。开始制作发送 `op: "native"`、`action: "start"`。目标阶段有多位候选作业者时，传本单指定的 `assignee`。
 - `inspect` 和 `run` 接受 `id` 和 `argv`，其中 `argv` 是[配置部署](../tools/deploy-subsystems-development.mjs)或[样例写入](../tools/deploy-subsystem-examples.mjs)工具的文件名、模式和参数。写命令使用 `run` 并额外指定稳定的 `step`，如 `deploy-app-configuration`。工具在发起变更前保存意图，核对项目、目标和 Space，把 Key Vault 凭据注入子进程。超出已验证实施范围的需求应记录具体缺口。
-- 使用经过验证的原生界面操作完成已授权的配置和业务验收时，先用 `prepare` 记录稳定的 `configure-…` 或 `acceptance-…` 步骤及预览，持有本轮锁，操作后回读并用 `checked` 归档。可以用 `native` 的 `note` 动作附加经核实的现场缺项。
-- `target-read` 可按 `id`、`app` 和 `endpoint` 回读本单 Space 的 `app/form/fields`、`app/status` 或指定 `record`。在真实目标按工单约定角色走通验收场景，记录实际 App ID、版本、操作和结果。将通过报告保存为 JSON，包含 `record_key`、`url`、`result: "passed"`、`checks`。用原生 `writeback` 传 `url`、`notes`、`acceptance_evidence` 回填，回读匹配后执行 `send` 提交验收。
+- 使用经过验证的原生界面操作完成已授权的配置和业务验收时，先用 `prepare` 记录稳定的 `configure-…` 或 `acceptance-…` 步骤及预览，持有本轮锁，操作后回读并用 `checked` 归档。首条流程可试用时，用 `native note` 回填已完成工作、验证结果、待办和负责人。加传 `url` 时，工具核对本单 Space 并标记为试用入口。
+- `target-read` 可按 `id`、`app` 和 `endpoint` 回读本单 Space 的 `app/form/fields`、`app/status` 或指定 `record`。在真实目标按工单约定角色走通验收场景，记录实际 App ID、版本、操作和结果。原始需求的正式入口使用本单 Space。送验前从 Space 首页找得到常用操作、各 App 用途和试用步骤。关联修改明确沿用已验收 App 时，可以沿用原单地址，队列会比对原单的正式入口和 App 的 Space 归属。
+- 将通过报告保存为 JSON，包含 `record_key`、`url`、`result: "passed"`、`checks`。用 `native writeback` 传 `url`、`notes`、`acceptance_evidence` 回填，回读匹配后执行 `send` 提交验收。
 - 原单有客户真实确认后用 `confirm` 走「确认交付」。若按本单授权代登记已收到的确认，先用 `record-acceptance`，并传 `confirmation_evidence`，其中包含 `record_key`、`url`、`source_reference`、`confirmed_by`、`confirmed_at`、`method`。等待客户答复时保留「待验收」。复查已完成的原生流程可用 `finish`，确认实际入口和原单「已交付」。
 - 运行中断、响应丢失或部署后仍需验证时，下轮优先读取原单、部署日志及真实资源。通过 `checked` 记下 `id`、`revision`、`step`、`evidence` 和结果 `applied` 或 `absent`。能证明从未生效时才考虑新的预览及重试。若实际结果仍不明，保留原检查点。原单状态、现有资源和日志共同决定是否继续。
 - 在制单所有写入都已核实、交付 Space 已绑定、且只剩外部条件待确认时，可在持锁的会话用 `park` 传 `id`、`revision` 和 `reason`。挂起保留原单状态及工作证据。该轮结束后，下一轮可选另一张合格工单。`scan` 和 `status` 均返回 `parked`。

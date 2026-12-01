@@ -369,7 +369,7 @@ class IntakeQueueTest(unittest.TestCase):
     def test_native_delivery_requires_real_url_and_customer_answer(self):
         self.worker.reserve(self.plan_args())
         self.worker.native({**self.plan_args(), "action": "start"})
-        url = queue.DEVELOPMENT + "/k/901/"
+        url = queue.DEVELOPMENT + "/k/#/space/36"
         self.evidence("9", "acceptance.json", {"record_key": queue.PREFIX + "9", "url": url,
                                              "result": "passed", "checks": ["report to close"]})
         self.worker.native({**self.plan_args(), "action": "writeback", "url": url, "notes": "验收通过的交付入口",
@@ -384,6 +384,48 @@ class IntakeQueueTest(unittest.TestCase):
         with self.assertRaisesRegex(queue.QueueError, "One record"):
             self.worker.reserve(self.plan_args("4"))
         self.assertEqual(len(self.tenant.writes), 4)
+
+    def test_blank_criteria_allows_start_but_blocks_writeback_and_send(self):
+        self.tenant.rows["9"]["acceptance_criteria"] = ""
+        self.worker.reserve(self.plan_args())
+        self.worker.native({**self.plan_args(), "action": "start"})
+        url = queue.DEVELOPMENT + "/k/#/space/36"
+        with self.assertRaisesRegex(queue.QueueError, "confirmed acceptance criteria"):
+            self.worker.native({**self.plan_args(), "action": "writeback", "url": url, "notes": "送验"})
+        self.tenant.rows["9"]["delivery_url"] = url
+        with self.assertRaisesRegex(queue.QueueError, "prerequisites"):
+            self.worker.native({**self.plan_args(), "action": "send"})
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_trial_note_binds_space_without_setting_formal_delivery(self):
+        self.worker.reserve(self.plan_args())
+        self.worker.native({**self.plan_args(), "action": "start"})
+        message = {**self.plan_args(), "action": "note", "notes": "实测报修通过，待补验收角色。"}
+        with self.assertRaisesRegex(queue.QueueError, "another Space"):
+            self.worker.native({**message, "url": queue.DEVELOPMENT + "/k/#/space/37"})
+        url = queue.DEVELOPMENT + "/k/#/space/36"
+        self.worker.native({**message, "url": url})
+        record_ = self.tenant.record("9")
+        self.assertIsNone(record_["delivery_url"])
+        self.assertEqual(record_["delivery_notes"], f"试用入口（制作中） {url}\n{message['notes']}")
+
+    def test_only_linked_follow_up_can_keep_original_accepted_app_url(self):
+        self.worker.reserve(self.plan_args())
+        self.worker.native({**self.plan_args(), "action": "start"})
+        url = queue.DEVELOPMENT + "/k/901/"
+        self.evidence("9", "acceptance.json", {"record_key": queue.PREFIX + "9", "url": url,
+                                             "result": "passed", "checks": ["report to close"]})
+        message = {**self.plan_args(), "action": "writeback", "url": url,
+                   "notes": "保留原交付入口", "acceptance_evidence": "acceptance.json"}
+        with self.assertRaisesRegex(queue.QueueError, "authorized Space URL"):
+            self.worker.native(message)
+        self.tenant.rows["9"]["root_order_id"] = "4"
+        self.tenant.rows["4"].update({"状态": queue.DONE, "delivery_url": queue.DEVELOPMENT + "/k/902/"})
+        with self.assertRaisesRegex(queue.QueueError, "original accepted App URL"):
+            self.worker.native(message)
+        self.tenant.rows["4"]["delivery_url"] = url
+        self.worker.native(message)
+        self.assertEqual(self.tenant.record("9")["delivery_url"], url)
 
     def test_new_space_binds_only_after_private_space_readback(self):
         self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/"

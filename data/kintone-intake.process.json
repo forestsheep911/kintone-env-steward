@@ -4,7 +4,7 @@
     "待交接": {
       "name": "待交接",
       "index": "0",
-      "instructions": "确认需求和验收方式。填写客户环境地址，通过约定渠道接收并核验凭证，确认制作负责人和验收跟进人。",
+      "instructions": "用自己的话描述需求即可，验收方式可暂时留空。负责人根据需求整理验收草稿并与客户确认。填写客户环境地址，通过约定渠道接收并核验凭证，确认制作负责人和验收跟进人。",
       "assignee": {
         "type": "ONE",
         "entities": [{ "entity": { "type": "CREATOR" } }]
@@ -13,7 +13,7 @@
     "制作中": {
       "name": "制作中",
       "index": "1",
-      "instructions": "按约定范围制作，填写交付入口和使用说明。重新送验时将客户答复设为待确认，清空本轮验收简记。",
+      "instructions": "回填已完成工作、试用 Space、已验证的场景和待办。按确认的验收方式使用相应角色试用，整理 Space 使用说明，必验项通过后填写正式交付入口。重新送验前将客户答复设为待确认，清空本轮验收简记。",
       "assignee": {
         "type": "ONE",
         "entities": [{ "entity": { "type": "FIELD_ENTITY", "code": "request_owner" } }]
@@ -39,13 +39,13 @@
       "name": "开始制作",
       "from": "待交接",
       "to": "制作中",
-      "filterCond": "target_url != \"\" and access_handoff in (\"已核验\") and acceptance_criteria != \"\""
+      "filterCond": "target_url != \"\" and access_handoff in (\"已核验\")"
     },
     {
       "name": "提交验收",
       "from": "制作中",
       "to": "待验收",
-      "filterCond": "delivery_url != \"\" and acceptance_status in (\"待确认\") and acceptance_feedback = \"\""
+      "filterCond": "acceptance_criteria != \"\" and delivery_url != \"\" and acceptance_status in (\"待确认\") and acceptance_feedback = \"\""
     },
     {
       "name": "退回补做",
