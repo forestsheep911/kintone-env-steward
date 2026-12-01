@@ -45,7 +45,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 本地回归用 `python3 -m unittest discover -s tests -p test_intake_queue.py -v`，覆盖排序、重复扫描、进程重叠、在制恢复、目标与版本约束、响应丢失和原生流程。
 
-新建私有 Space 时，可从同机 Microsoft Edge 原生应用进入开发租户门户。2026 年 12 月 1 日已核对该会话能进入门户并看到创建入口。开发租户的空间模板列表当时为空，模板 API 路径待有经过核验的空白模板后再验证。[Kintone 从模板创建 Space](https://kintone.dev/en/docs/kintone/rest-api/spaces/add-space-from-template/)
+新建私有 Space 时，可从同机 Microsoft Edge 原生应用进入开发租户门户。2026 年 12 月 1 日已核对该会话能进入门户并看到创建入口。开发租户的空间模板列表当时为空，模板 API 路径待有经过核验的空白模板后再验证。 浏览器连接超时时，分别核对已知 Edge 会话、源工单读取和目标 REST 读取。API 可读且浏览器仍不可用时，记录 Space 是否已经创建、下一步和恢复条件。恢复后先核对同名 Space 再续做，已有资源沿用实际 ID。[Kintone 从模板创建 Space](https://kintone.dev/en/docs/kintone/rest-api/spaces/add-space-from-template/)
 
 ## 工单工作台
 
