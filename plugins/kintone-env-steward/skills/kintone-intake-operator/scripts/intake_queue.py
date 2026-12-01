@@ -261,6 +261,7 @@ class Worker:
         ready_waiting = []
         returned_for_rework = []
         review_comment_checks = []
+        readiness_comment_checks = []
         records = sorted(self.api.records(), key=lambda record: (record["创建时间"], int(record["$id"])))
         for record in records:
             key = PREFIX + record["$id"]
@@ -271,8 +272,11 @@ class Worker:
             state = old["state"] if old and old["state"] in {"active", "parked", "suspended", "done"} else ("pending" if missing else "seen")
             if record["状态"] == WAITING and state == "seen":
                 ready_waiting.append(key)
-            if state == "parked" and old["source_status"] == REVIEW and record["状态"] == REVIEW:
-                review_comment_checks.append(key)
+            if state in {"parked", "suspended"} and old["source_status"] == record["状态"]:
+                if record["状态"] == MAKING:
+                    readiness_comment_checks.append(key)
+                elif record["状态"] == REVIEW:
+                    review_comment_checks.append(key)
             if (state == "parked" and old["source_status"] == REVIEW
                     and record["状态"] == MAKING and old["revision"] != record["$revision"]
                     and record["acceptance_status"] == "需补充" and (record["acceptance_feedback"] or "").strip()):
@@ -289,6 +293,7 @@ class Worker:
         return {"source": f"{SOURCE}/k/617/", "active": self.active(), "parked": self.parked(),
                 "suspended": self.suspended(), "ready_waiting": ready_waiting,
                 "returned_for_rework": returned_for_rework, "review_comment_checks": review_comment_checks,
+                "readiness_comment_checks": readiness_comment_checks,
                 "records": rows}
 
     def evidence(self, record_id, name):

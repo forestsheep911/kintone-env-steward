@@ -160,6 +160,8 @@ class IntakeQueueTest(unittest.TestCase):
 
         readonly = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
         self.assertEqual(readonly["suspended"], [key])
+        self.assertEqual(readonly["readiness_comment_checks"], [key])
+        self.assertEqual(readonly["review_comment_checks"], [])
         self.assertEqual(next(row for row in readonly["records"] if row["key"] == key)["state"], "suspended")
         worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
         self.assertEqual(worker.scan()["suspended"], [key])
@@ -169,8 +171,28 @@ class IntakeQueueTest(unittest.TestCase):
             worker.reserve(self.plan_args())
         self.tenant.rows["9"]["状态"] = queue.WAITING
         self.assertNotIn(key, worker.scan()["ready_waiting"])
+        self.assertNotIn(key, worker.scan()["readiness_comment_checks"])
         with self.assertRaisesRegex(queue.QueueError, "existing state"):
             worker.defer({"id": "9", "revision": "2", "reason": "其他人待办"})
+
+    def test_scan_marks_parked_production_for_readiness_comments_at_unchanged_revision(self):
+        self.start_ticket()
+        self.park_ticket()
+        key = queue.PREFIX + "9"
+        original = (self.state / "queue.json").read_bytes()
+        scanner = queue.Worker(self.tenant, self.state, workspace=REPOSITORY)
+        result = scanner.scan()
+        self.assertEqual(result["readiness_comment_checks"], [key])
+        self.assertEqual(result["review_comment_checks"], [])
+        self.assertEqual(result["active"], [])
+
+        reply = {"comments": [{"id": "10", "text": "已用验收账号打开本单 Space"}]}
+        with patch.object(self.tenant, "request", return_value=reply) as request:
+            self.assertEqual(scanner.dispatch({"op": "comments", "id": "9", "order": "desc"}), reply)
+        request.assert_called_once_with(queue.SOURCE, "record/comments", {
+            "app": 617, "record": "9", "order": "desc", "limit": 10, "offset": 0,
+        })
+        self.assertEqual((self.state / "queue.json").read_bytes(), original)
 
     def test_resumes_one_claim_across_runs_and_refuses_other_space(self):
         with self.assertRaisesRegex(queue.QueueError, "another Space"):
