@@ -22,6 +22,12 @@ function readLanguage() {
   return languages[0].id;
 }
 
+export function workbenchLinkCopy() {
+  const lang = readLanguage();
+  const index = languages.findIndex(({ id }) => id === lang);
+  return { lang, label: messages.openWorkbench[index] };
+}
+
 export function LocaleProvider({ children }) {
   const [language, setLanguage] = useState(readLanguage);
   const locale = useMemo(() => {

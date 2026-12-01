@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { currentDelivery, displayedStatus, feedbackTarget, nativeListUrl, nextStep, normalize, submitFeedback } from '../customizations/intake-workbench/src/intake.js';
+import { currentDelivery, displayedStatus, feedbackTarget, nativeListUrl, nextStep, normalize, submitFeedback, workbenchUrl } from '../customizations/intake-workbench/src/intake.js';
 
 const source = Object.fromEntries(Object.entries({
   $id: '5',
@@ -80,6 +80,44 @@ test('native list routing selects a real list view and preserves the platform', 
     assert.equal(await nativeListUrl(kintone, false), '');
   } finally {
     globalThis.window = originalWindow;
+  }
+});
+
+test('native list return resolves the app workbench mount and keeps navigation same-origin', async () => {
+  const originalWindow = globalThis.window;
+  const originalDocument = globalThis.document;
+  globalThis.window = { location: { origin: 'https://2water.example.com' } };
+  globalThis.document = {
+    createElement(tag) {
+      assert.equal(tag, 'template');
+      const element = { innerHTML: '' };
+      element.content = { getElementById: (id) => element.innerHTML.includes(`id="${id}"`) ? {} : null };
+      return element;
+    },
+  };
+  const views = {
+    native: { id: '20', type: 'LIST' },
+    other: { id: '21', type: 'CUSTOM', device: 'ANY', html: '<div id="unrelated"></div>' },
+    desktop: { id: '22', type: 'CUSTOM', device: 'DESKTOP', html: '<div id="steward-intake-workbench"></div>' },
+    workbench: { id: '23', type: 'CUSTOM', device: 'ANY', html: '<div id="steward-intake-workbench"></div>' },
+  };
+  const api = async (url, method, params) => {
+    assert.equal(url, '/k/v1/app/views.json');
+    assert.equal(method, 'GET');
+    assert.deepEqual(params, { app: 617 });
+    return { views };
+  };
+  api.url = (url) => url;
+  const kintone = { api, buildPageUrl: async (page, { appId, viewId }) =>
+    `/k/${page === 'APP_INDEX_MOBILE' ? 'm/' : ''}${appId}/?view=${viewId}` };
+  try {
+    assert.equal(await workbenchUrl(kintone, false), 'https://2water.example.com/k/617/?view=22');
+    assert.equal(await workbenchUrl(kintone, true), 'https://2water.example.com/k/m/617/?view=23');
+    kintone.buildPageUrl = async () => 'https://other.example.com/k/617/?view=22';
+    assert.equal(await workbenchUrl(kintone, false), '');
+  } finally {
+    globalThis.window = originalWindow;
+    globalThis.document = originalDocument;
   }
 });
 

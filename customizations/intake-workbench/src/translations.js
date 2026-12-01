@@ -4,6 +4,7 @@ export const messages = {
   language: ["界面语言", "表示言語", "Interface language"],
   nativeList: ["返回原生列表", "標準の一覧へ戻る", "Back to native list"],
   nativeListShort: ["原生列表", "標準の一覧", "Native list"],
+  openWorkbench: ["打开接单工作台", "依頼受付を開く", "Open intake workbench"],
   refresh: ["刷新工单", "依頼一覧を更新", "Refresh requests"],
   newRequest: ["新建需求", "依頼を作成", "New request"],
   requests: ["工单列表", "依頼一覧", "Requests"],

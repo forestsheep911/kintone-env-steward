@@ -1,4 +1,5 @@
 export const appId = 617;
+export const workbenchMountId = 'steward-intake-workbench';
 export const statuses = ['待交接', '制作中', '待验收', '已交付'];
 export const parkedStatus = '已挂起';
 export const feedbackKinds = ['缺陷', '新增需求'];
@@ -139,13 +140,32 @@ export async function nativeListUrl(kintone, mobile) {
   try {
     const lists = (await kintone.app.getViews()).filter(({ type }) => type === 'LIST');
     const view = lists.find(({ builtinType }) => builtinType === 'ALL') ?? lists[0];
-    if (!view) return '';
-    const page = await kintone.buildPageUrl(mobile ? 'APP_INDEX_MOBILE' : 'APP_INDEX', {
-      appId: String(appId),
-      viewId: view.id,
+    return view ? await listViewUrl(kintone, mobile, view.id) : '';
+  } catch {
+    return '';
+  }
+}
+
+async function listViewUrl(kintone, mobile, viewId) {
+  const page = await kintone.buildPageUrl(mobile ? 'APP_INDEX_MOBILE' : 'APP_INDEX', {
+    appId: String(appId),
+    viewId,
+  });
+  const url = new URL(page, window.location.origin);
+  return url.origin === window.location.origin && !url.username && !url.password ? url.href : '';
+}
+
+export async function workbenchUrl(kintone, mobile) {
+  try {
+    const endpoint = kintone.api.url('/k/v1/app/views.json', true);
+    const { views } = await kintone.api(endpoint, 'GET', { app: appId });
+    const template = document.createElement('template');
+    const view = Object.values(views).find(({ type, device, html }) => {
+      if (type !== 'CUSTOM' || (mobile && device === 'DESKTOP') || typeof html !== 'string') return false;
+      template.innerHTML = html;
+      return template.content.getElementById(workbenchMountId) !== null;
     });
-    const url = new URL(page, window.location.origin);
-    return url.origin === window.location.origin && !url.username && !url.password ? url.href : '';
+    return view ? await listViewUrl(kintone, mobile, view.id) : '';
   } catch {
     return '';
   }
