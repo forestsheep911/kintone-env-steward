@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Icon } from './design.jsx';
 import { useLocale } from './locale.jsx';
-import { appId, byRecentUpdate, currentDelivery, displayedStatus, latestDelivery, nextStep } from './intake.js';
+import { appId, byRecentUpdate, currentDelivery, displayedStatus, formalDeliveryNotes, latestDelivery, nextStep } from './intake.js';
 
 const statusColors = {
   已挂起: ['#fff1df', '#77480b'],
@@ -76,6 +76,8 @@ function Delivery({ request, latest, onSelect }) {
   const { t, valueLabel } = useLocale();
   const entry = currentDelivery(request);
   const progress = entry && entry.kind !== 'review' ? entry : null;
+  const { notes, history } = progress ?? formalDeliveryNotes(request);
+  const hasCurrentNotes = Boolean(progress || history);
   const entryLabels = { workspace: 'openWorkspace', trial: 'openTrial', review: 'openReviewDelivery' };
   return (
     <Section title={t('deliveryAndAcceptance')} icon="link">
@@ -85,12 +87,12 @@ function Delivery({ request, latest, onSelect }) {
             variant={entry.kind === 'workspace' ? 'outlined' : 'contained'} sx={{ alignSelf: 'flex-start' }}>
             {t(entryLabels[entry.kind])}
           </Button>}
-        {progress?.notes && <TextBlock title={t('currentProgress')} content={progress.notes} />}
-        {progress?.history &&
+        {hasCurrentNotes && notes && <TextBlock title={t(progress ? 'currentProgress' : 'deliveryNotes')} content={notes} />}
+        {history &&
           <Box component="details" sx={{ color: 'text.secondary' }}>
             <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>{t('previousProgress')}</Typography>
             <Typography variant="body2" sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: 1.75 }}>
-              {progress.history}
+              {history}
             </Typography>
           </Box>}
         {latest ? (
@@ -115,7 +117,7 @@ function Delivery({ request, latest, onSelect }) {
             {t('openRequestDelivery')}
           </Button>}
         {request.isSimulation && <Typography variant="body2" color="text.secondary">{t('simulatedDelivery')}</Typography>}
-        {!progress && <TextBlock title={t('deliveryNotes')} content={request.deliveryNotes} />}
+        {!hasCurrentNotes && <TextBlock title={t('deliveryNotes')} content={notes} />}
         <TextBlock title={request.acceptance ? `${t('acceptanceLog')} · ${valueLabel(request.acceptance)}` : t('acceptanceLog')} content={request.acceptanceFeedback} />
       </Stack>
     </Section>

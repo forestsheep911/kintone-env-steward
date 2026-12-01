@@ -77,6 +77,13 @@ export function displayedStatus(request) {
   return request.waitReason && ['制作中', '待验收'].includes(request.status) ? parkedStatus : request.status;
 }
 
+function notesAfterMarker(text, marker) {
+  return {
+    notes: text.slice(marker.index + marker[0].length).trim(),
+    history: text.slice(0, marker.index).trim(),
+  };
+}
+
 export function currentDelivery(request) {
   if (request.status === '待验收' && request.deliveryUrl) {
     return { kind: 'review', url: request.deliveryUrl };
@@ -96,9 +103,20 @@ export function currentDelivery(request) {
   return {
     kind: latest[1] === '制作空间（配置中）' ? 'workspace' : 'trial',
     url: href,
-    notes: request.deliveryNotes.slice(latest.index + latest[0].length).trim(),
-    history: request.deliveryNotes.slice(0, latest.index).trim(),
+    ...notesAfterMarker(request.deliveryNotes, latest),
   };
+}
+
+export function formalDeliveryNotes(request) {
+  const text = request.deliveryNotes;
+  if (request.deliveryUrl && ['待验收', '已交付'].includes(request.status)) {
+    const marker = [...text.matchAll(/^正式交付(?:说明)?(?:[：:]|[ \t]*\r?$)/gm)].at(-1);
+    if (marker) {
+      const sections = notesAfterMarker(text, marker);
+      if (sections.notes) return sections;
+    }
+  }
+  return { notes: text, history: '' };
 }
 
 function recordsUrl(kintone) {
