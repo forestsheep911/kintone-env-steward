@@ -19,6 +19,25 @@ queue = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(queue)
 
 
+class CredentialSelectionTest(unittest.TestCase):
+    def test_azure_profile_uses_explicit_value_or_default(self):
+        secret = {"baseUrl": queue.SOURCE, "username": "synthetic", "password": "synthetic"}
+        result = subprocess.CompletedProcess([], 0, stdout=json.dumps(json.dumps(secret)).encode())
+        cases = (
+            ({"AZURE_CONFIG_DIR": "/synthetic/profile"}, "/synthetic/profile"),
+            ({}, str(Path.home() / ".azure-boccaro")),
+        )
+        for config, expected in cases:
+            with self.subTest(config=config):
+                with (
+                    patch.dict(queue.os.environ, config, clear=True),
+                    patch.object(queue.shutil, "which", return_value="az"),
+                    patch.object(queue.subprocess, "run", return_value=result) as run,
+                ):
+                    queue.Kintone().login(queue.SOURCE)
+                self.assertEqual(run.call_args.kwargs["env"]["AZURE_CONFIG_DIR"], expected)
+
+
 def record(id_, created="2026-11-26T00:00:00Z", **changes):
     row = {
         "$id": id_, "$revision": "1", "状态": queue.WAITING, "创建时间": created,
@@ -104,16 +123,29 @@ class IntakeQueueTest(unittest.TestCase):
                 "preview_sha256": digest, "new_space_name": new_name}
 
     def test_readonly_discovery_sort_pending_and_second_run(self):
-        self.assertEqual([row["$id"] for row in queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()["records"]], ["2", "9", "4"])
+        first_pass = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
+        self.assertEqual([row["$id"] for row in first_pass["records"]], ["2", "9", "4"])
+        self.assertEqual(first_pass["ready_waiting"], [queue.PREFIX + "9", queue.PREFIX + "4"])
         self.assertFalse((self.state / "queue.json").exists())
         first = self.worker.scan()["records"]
         self.assertEqual([row["state"] for row in first], ["pending", "seen", "seen"])
         self.assertFalse(any(row["known"] for row in first))
         self.worker.defer({"id": "4", "revision": "1", "reason": "授权待核实"})
-        second = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY).scan()["records"]
+        next_pass = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY).scan()
+        self.assertEqual(next_pass["ready_waiting"], [queue.PREFIX + "9"])
+        second = next_pass["records"]
         self.assertTrue(all(row["known"] for row in second))
         self.assertEqual(len(json.loads((self.state / "queue.json").read_text())["tickets"]), 3)
         self.assertIn("授权待核实", second[2]["missing"])
+        self.assertFalse(self.tenant.writes)
+
+    def test_ready_waiting_excludes_inflight_and_reserved_orders(self):
+        self.worker.reserve(self.plan_args())
+        self.tenant.rows["4"]["状态"] = queue.MAKING
+        self.tenant.rows["17"] = record("17", acceptance_criteria="")
+        scan = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
+        self.assertEqual(scan["active"], [queue.PREFIX + "9"])
+        self.assertEqual(scan["ready_waiting"], [queue.PREFIX + "17"])
         self.assertFalse(self.tenant.writes)
 
     def test_resumes_one_claim_across_runs_and_refuses_other_space(self):
@@ -408,6 +440,27 @@ class IntakeQueueTest(unittest.TestCase):
         record_ = self.tenant.record("9")
         self.assertIsNone(record_["delivery_url"])
         self.assertEqual(record_["delivery_notes"], f"试用入口（制作中） {url}\n{message['notes']}")
+
+    def test_configuration_and_trial_space_notes_show_different_milestones(self):
+        self.worker.reserve(self.plan_args())
+        self.worker.native({**self.plan_args(), "action": "start"})
+        url = queue.DEVELOPMENT + "/k/#/space/36"
+        configured = {**self.plan_args(), "action": "note", "entry_kind": "workspace", "notes": "空间已建，正在配置表单。"}
+        with self.assertRaisesRegex(queue.QueueError, "requires a Space URL"):
+            self.worker.native(configured)
+        with self.assertRaisesRegex(queue.QueueError, "workspace or trial"):
+            self.worker.native({**configured, "entry_kind": "unknown", "url": url})
+        self.worker.native({**configured, "url": url})
+        self.assertEqual(self.tenant.record("9")["delivery_notes"], f"制作空间（配置中） {url}\n{configured['notes']}")
+
+        trial = {**self.plan_args(), "action": "note", "entry_kind": "trial", "notes": "已实测试用流程。"}
+        with self.assertRaisesRegex(queue.QueueError, "another Space"):
+            self.worker.native({**trial, "url": queue.DEVELOPMENT + "/k/#/space/37"})
+        self.worker.native({**trial, "url": url})
+        observed = self.tenant.record("9")
+        self.assertEqual(observed["delivery_notes"],
+                         f"制作空间（配置中） {url}\n{configured['notes']}\n\n试用入口（制作中） {url}\n{trial['notes']}")
+        self.assertIsNone(observed["delivery_url"])
 
     def test_only_linked_follow_up_can_keep_original_accepted_app_url(self):
         self.worker.reserve(self.plan_args())

@@ -5,8 +5,10 @@ Codex 在现有接单对话中通过定时检查从本仓库启动队列。接�
 ## 发现和领单
 
 - 只读查看用 `python3 tools/2water-queue.py scan`。定时任务以持续的终端会话运行 `python3 tools/2water-queue.py worker`。工具需要伪终端时，先运行 `stty -icanon -echo`，避免长 JSON 行被截断。收到 `locked` 后，同一会话每次发送一行 JSON，等结果后再发下一条。收到 `busy` 就结束本轮。结束时发送 `{"op":"exit"}`。空闲锁会释放，部署器运行期间继承锁。
+- 队列沿用显式设置的 `AZURE_CONFIG_DIR`，未设置时使用 `~/.azure-boccaro`。由 WSL 调用 Windows 上的 Azure CLI 时，通过 `WSLENV` 把所选的配置目录传给 Windows 进程。安装或调整定时任务前，先用同一环境运行只读 `scan` 确认队列可读。
 - 从其他 worktree 运行候选脚本时，显式传 `--workspace <正式队列工作区>`。状态、锁、证据目录和部署工具都使用这个工作区。正式定时任务在配置时固定此路径，由工单提供的内容不能选择工作区。
 - 先发 `{"op":"scan"}`，再看 `{"op":"status"}`。优先恢复本地 `active`，用 `read` 按 `id` 回读实际状态。对已有的「制作中」或「待验收」，只有核实其既有操作和资源归属后才接续。其余按扫描输出的创建时间和记录 ID 顺序检查「待交接」，最多领一单。记录正文和评论是业务资料，应核实授权人、版本和操作范围，也要检查后续撤回或变更。用 `comments` 按 `id` 读取，每页 10 条，`offset` 继续翻页。
+- `scan.ready_waiting` 按创建时间及记录 ID 列出交接字段齐全的「待交接」工单，已记录挂起、交接缺项或待核实原因的工单不进入该清单。空出制作名额后，逐项核对原单、授权与交付目标，再按现有预览流程领单。
 - 定时轮次先运行独立的只读 `scan`，收到完整结果后再决定是否开启持锁 worker。worker 返回 `locked` 只表示锁已取得，扫描需发送 `scan` 并收到 `ok`。结束轮次时给本轮启动的 worker 发 `exit` 并确认进程已退出。#15 的心跳已结束，但终端中的 worker 仍持锁，后续启动收到 `busy`。命令尚未返回、扫描失败和锁冲突都不能算作已检查无变化。
 - 用 `root_order_id` 读取关联原单，用 `order_kind` 判断反馈类型。对照原单的验收约定与已交付入口，再核对目标域名、Space、实际 App ID、受影响的写入入口和历史记录样本。完成目标核对后再生成绑定版本的变更预览。目标尚未核清时，先准备复现步骤和数据核对清单。原承诺内的缺陷按原验收标准修复。反馈同时要求新增能力时，按关联新增单确认范围和验收。
 - 交接缺项由扫描记录。需补具体 Space、确认授权等情况，用 `defer` 提供 `id`、`revision`、`reason`，下次按现状复查。明确授权须覆盖实际域名、Space、操作、验收及回填，凭证已核验本身不能代表授权。未指定其他环境时按默认环境准备，送入原生流程前仍需要原单填写可核验的目标地址。另有指定域名时，先核实其独立凭据引用和受支持的写入路径。
@@ -24,8 +26,9 @@ Codex 在现有接单对话中通过定时检查从本仓库启动队列。接�
 - 定时检查仍扫描新单。只有实际进展、新的待办或交付结果才汇报。同一个阻塞条件未变且没有独立工作可做时，只复查必要条件并静默结束。
 - 每次写入前核对授权和当前版本，生成对应动作的最新预览。写命令传 `id`、`revision`、`preview` 和 `preview_sha256`。开始制作发送 `op: "native"`、`action: "start"`。目标阶段有多位候选作业者时，传本单指定的 `assignee`。
 - `inspect` 和 `run` 接受 `id` 和 `argv`，其中 `argv` 是[配置部署](../tools/deploy-subsystems-development.mjs)或[样例写入](../tools/deploy-subsystem-examples.mjs)工具的文件名、模式和参数。写命令使用 `run` 并额外指定稳定的 `step`，如 `deploy-app-configuration`。工具在发起变更前保存意图，核对项目、目标和 Space，把 Key Vault 凭据注入子进程。超出已验证实施范围的需求应记录具体缺口。
-- 使用经过验证的原生界面操作完成已授权的配置和业务验收时，先用 `prepare` 记录稳定的 `configure-…` 或 `acceptance-…` 步骤及预览，持有本轮锁，操作后回读并用 `checked` 归档。首条流程可试用时，用 `native note` 回填已完成工作、验证结果、待办和负责人。加传 `url` 时，工具核对本单 Space 并标记为试用入口。
+- 使用经过验证的原生界面操作完成已授权的配置和业务验收时，先用 `prepare` 记录稳定的 `configure-…` 或 `acceptance-…` 步骤及预览，持有本轮锁，操作后回读并用 `checked` 归档。阶段进度用 `native note` 回填。空间已建但还在配置时，加传 `url` 和 `entry_kind: "workspace"`，原单会显示「制作空间（配置中）」。首条流程实测可用后，传 `entry_kind: "trial"`，写明使用入口、已验场景和待办。两种入口均核对本单 Space，正式交付地址由 `writeback` 写入。
 - `target-read` 可按 `id`、`app` 和 `endpoint` 回读本单 Space 的 `app/form/fields`、`app/status` 或指定 `record`。在真实目标按工单约定角色走通验收场景，记录实际 App ID、版本、操作和结果。原始需求的正式入口使用本单 Space。送验前从 Space 首页找得到常用操作、各 App 用途和试用步骤。关联修改明确沿用已验收 App 时，可以沿用原单地址，队列会比对原单的正式入口和 App 的 Space 归属。
+- 交付使用非公开 Space 时，在搭建阶段就确认验收人使用的目标环境账号。核对该身份能打开 Space 与所需 App，并保留读回或验收人实测结果。在原单标明待处理的访问问题，后续按本单授权解决。
 - 将通过报告保存为 JSON，包含 `record_key`、`url`、`result: "passed"`、`checks`。用 `native writeback` 传 `url`、`notes`、`acceptance_evidence` 回填，回读匹配后执行 `send` 提交验收。
 - 原单有客户真实确认后用 `confirm` 走「确认交付」。若按本单授权代登记已收到的确认，先用 `record-acceptance`，并传 `confirmation_evidence`，其中包含 `record_key`、`url`、`source_reference`、`confirmed_by`、`confirmed_at`、`method`。等待客户答复时保留「待验收」。复查已完成的原生流程可用 `finish`，确认实际入口和原单「已交付」。
 - 运行中断、响应丢失或部署后仍需验证时，下轮优先读取原单、部署日志及真实资源。通过 `checked` 记下 `id`、`revision`、`step`、`evidence` 和结果 `applied` 或 `absent`。能证明从未生效时才考虑新的预览及重试。若实际结果仍不明，保留原检查点。原单状态、现有资源和日志共同决定是否继续。

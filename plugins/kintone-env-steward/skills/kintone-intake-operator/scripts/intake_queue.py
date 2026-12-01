@@ -111,7 +111,8 @@ class Kintone:
             ref = SECRETS[origin]
             try:
                 az = shutil.which("az") or "/opt/homebrew/bin/az"
-                env = dict(os.environ, AZURE_CONFIG_DIR=str(Path.home() / ".azure-boccaro"))
+                env = dict(os.environ)
+                env.setdefault("AZURE_CONFIG_DIR", str(Path.home() / ".azure-boccaro"))
                 result = subprocess.run(
                     [az, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", ref,
                      "--query", "value", "--output", "json", "--only-show-errors"],
@@ -254,6 +255,7 @@ class Worker:
 
     def scan(self):
         rows = []
+        ready_waiting = []
         returned_for_rework = []
         review_comment_checks = []
         records = sorted(self.api.records(), key=lambda record: (record["创建时间"], int(record["$id"])))
@@ -264,6 +266,8 @@ class Worker:
             if old and old["revision"] == record["$revision"] and old["state"] == "pending":
                 missing = list(dict.fromkeys(missing + old["missing"]))
             state = old["state"] if old and old["state"] in {"active", "parked", "done"} else ("pending" if missing else "seen")
+            if record["状态"] == WAITING and state == "seen":
+                ready_waiting.append(key)
             if state == "parked" and old["source_status"] == REVIEW and record["状态"] == REVIEW:
                 review_comment_checks.append(key)
             if (state == "parked" and old["source_status"] == REVIEW
@@ -280,6 +284,7 @@ class Worker:
         if self.lock_fd is not None:
             self.save()
         return {"source": f"{SOURCE}/k/617/", "active": self.active(), "parked": self.parked(),
+                "ready_waiting": ready_waiting,
                 "returned_for_rework": returned_for_rework, "review_comment_checks": review_comment_checks,
                 "records": rows}
 
@@ -582,9 +587,13 @@ class Worker:
         elif action == "note":
             notes = message["notes"]
             require(record["状态"] == MAKING and notes.strip(), "Provide a current 制作中 progress note")
+            require("entry_kind" not in message or "url" in message, "An entry kind requires a Space URL")
             if "url" in message:
+                entry_kind = message.get("entry_kind", "trial")
+                require(entry_kind in ("workspace", "trial"), "Choose workspace or trial for the Space entry")
                 self.delivery_identity(message["url"], ticket, space_only=True)
-                notes = f"试用入口（制作中） {message['url']}\n{notes}"
+                label = "制作空间（配置中）" if entry_kind == "workspace" else "试用入口（制作中）"
+                notes = f"{label} {message['url']}\n{notes}"
             original = record["delivery_notes"] or ""
             require(notes not in original, "Progress note already present")
             expected = {"delivery_notes": "\n\n".join(part for part in (original, notes) if part)}
