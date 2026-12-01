@@ -19,7 +19,7 @@
         "type": "object",
         "additionalProperties": {
           "type": "object",
-          "properties": { "state": { "enum": ["seen", "pending", "active", "done"] }, "parking": false }
+          "properties": { "state": { "enum": ["seen", "pending", "active", "suspended", "done"] }, "parking": false }
         }
       }
     }
@@ -39,7 +39,7 @@
       "additionalProperties": false,
       "required": ["state", "revision", "created_at", "source_status", "missing", "steps"],
       "properties": {
-        "state": { "enum": ["seen", "pending", "active", "parked", "done"] },
+        "state": { "enum": ["seen", "pending", "active", "parked", "suspended", "done"] },
         "revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
         "created_at": { "type": "string", "format": "date-time" },
         "source_status": { "enum": ["待交接", "制作中", "待验收", "已交付"] },
@@ -55,6 +55,7 @@
           }
         },
         "preview": { "$ref": "#/$defs/evidence" },
+        "suspension_reason": { "type": "string", "minLength": 1, "maxLength": 500 },
         "parking": {
           "type": "object",
           "additionalProperties": false,
@@ -84,6 +85,10 @@
         }
       },
       "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "suspended" } } },
+          "then": { "required": ["suspension_reason", "target", "preview"], "properties": { "parking": false } }
+        },
         {
           "if": { "properties": { "state": { "const": "parked" } } },
           "then": {

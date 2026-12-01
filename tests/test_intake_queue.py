@@ -148,6 +148,30 @@ class IntakeQueueTest(unittest.TestCase):
         self.assertEqual(scan["ready_waiting"], [queue.PREFIX + "17"])
         self.assertFalse(self.tenant.writes)
 
+    def test_scan_and_claim_preserve_legacy_suspension(self):
+        self.worker.reserve(self.plan_args())
+        key = queue.PREFIX + "9"
+        self.tenant.rows["9"]["状态"] = queue.MAKING
+        self.worker.tickets[key].update(state="suspended", source_status=queue.MAKING,
+                                        suspension_reason="等待独立登录会话")
+        self.worker.save()
+        original = copy.deepcopy(self.worker.tickets[key])
+        self.tenant.rows["9"]["$revision"] = "2"
+
+        readonly = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
+        self.assertEqual(readonly["suspended"], [key])
+        self.assertEqual(next(row for row in readonly["records"] if row["key"] == key)["state"], "suspended")
+        worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        self.assertEqual(worker.scan()["suspended"], [key])
+        self.assertEqual(worker.dispatch({"op": "status"})["suspended"], [key])
+        self.assertEqual(json.loads((self.state / "queue.json").read_text())["tickets"][key], original)
+        with self.assertRaisesRegex(queue.QueueError, "no eligible lifecycle state"):
+            worker.reserve(self.plan_args())
+        self.tenant.rows["9"]["状态"] = queue.WAITING
+        self.assertNotIn(key, worker.scan()["ready_waiting"])
+        with self.assertRaisesRegex(queue.QueueError, "existing state"):
+            worker.defer({"id": "9", "revision": "2", "reason": "其他人待办"})
+
     def test_resumes_one_claim_across_runs_and_refuses_other_space(self):
         with self.assertRaisesRegex(queue.QueueError, "another Space"):
             self.worker.reserve(self.plan_args(space="37"))
@@ -313,6 +337,44 @@ class IntakeQueueTest(unittest.TestCase):
             self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
         self.tenant.rows["9"][queue.WAIT_REASON] = ""
         with self.assertRaisesRegex(queue.QueueError, "credential material"):
+            self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertEqual(len(self.tenant.writes), 1)
+
+    def test_wait_reason_publishes_legacy_suspension_without_moving_the_ticket(self):
+        self.start_ticket()
+        key = queue.PREFIX + "9"
+        ticket = self.worker.tickets[key]
+        ticket.update(state="suspended", suspension_reason="等待验收账号访问已交付空间")
+        row = self.tenant.rows["9"]
+        row[queue.WAIT_REASON] = ""
+
+        result = self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertTrue(result["changed"])
+        self.assertEqual(self.tenant.writes[-1]["record"], {
+            queue.WAIT_REASON: {"value": ticket["suspension_reason"]},
+        })
+        self.assertEqual(row["状态"], queue.MAKING)
+        self.assertEqual(ticket["state"], "suspended")
+        self.assertNotIn("parking", ticket)
+        self.assertEqual(ticket["revision"], result["revision"])
+
+        result = self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+        self.assertFalse(result["changed"])
+        self.assertEqual(len(self.tenant.writes), 2)
+
+    def test_wait_reason_rejects_stale_or_empty_legacy_suspension(self):
+        self.start_ticket()
+        ticket = self.worker.tickets[queue.PREFIX + "9"]
+        ticket.update(state="suspended", suspension_reason="")
+        row = self.tenant.rows["9"]
+        row[queue.WAIT_REASON] = ""
+
+        with self.assertRaisesRegex(queue.QueueError, "recorded suspension reason"):
+            self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
+
+        ticket["suspension_reason"] = "等待验收账号访问"
+        row.update({"状态": queue.REVIEW, "$revision": "3"})
+        with self.assertRaisesRegex(queue.QueueError, "Native status changed since suspension"):
             self.worker.dispatch({"op": "publish-wait-reason", **self.plan_args()})
         self.assertEqual(len(self.tenant.writes), 1)
 

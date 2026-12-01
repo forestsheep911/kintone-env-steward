@@ -253,6 +253,9 @@ class Worker:
     def parked(self):
         return [key for key, ticket in self.tickets.items() if ticket["state"] == "parked"]
 
+    def suspended(self):
+        return [key for key, ticket in self.tickets.items() if ticket["state"] == "suspended"]
+
     def scan(self):
         rows = []
         ready_waiting = []
@@ -265,7 +268,7 @@ class Worker:
             missing = missing_handoff(record)
             if old and old["revision"] == record["$revision"] and old["state"] == "pending":
                 missing = list(dict.fromkeys(missing + old["missing"]))
-            state = old["state"] if old and old["state"] in {"active", "parked", "done"} else ("pending" if missing else "seen")
+            state = old["state"] if old and old["state"] in {"active", "parked", "suspended", "done"} else ("pending" if missing else "seen")
             if record["状态"] == WAITING and state == "seen":
                 ready_waiting.append(key)
             if state == "parked" and old["source_status"] == REVIEW and record["状态"] == REVIEW:
@@ -274,7 +277,7 @@ class Worker:
                     and record["状态"] == MAKING and old["revision"] != record["$revision"]
                     and record["acceptance_status"] == "需补充" and (record["acceptance_feedback"] or "").strip()):
                 returned_for_rework.append(key)
-            if self.lock_fd is not None and state != "parked":
+            if self.lock_fd is not None and state not in {"parked", "suspended"}:
                 self.tickets[key] = {**(old or {}), "state": state, "revision": record["$revision"],
                                      "source_status": record["状态"], "created_at": record["创建时间"],
                                      "missing": missing, "steps": (old or {}).get("steps", {})}
@@ -284,7 +287,7 @@ class Worker:
         if self.lock_fd is not None:
             self.save()
         return {"source": f"{SOURCE}/k/617/", "active": self.active(), "parked": self.parked(),
-                "ready_waiting": ready_waiting,
+                "suspended": self.suspended(), "ready_waiting": ready_waiting,
                 "returned_for_rework": returned_for_rework, "review_comment_checks": review_comment_checks,
                 "records": rows}
 
@@ -319,7 +322,7 @@ class Worker:
         key = PREFIX + record["$id"]
         require(self.selected in (None, key) and not self.active(), "One record per run; continue the active record")
         require(record["状态"] in {WAITING, MAKING, REVIEW} and
-                self.tickets.get(key, {}).get("state") not in {"parked", "done"}, "Record has no eligible lifecycle state")
+                self.tickets.get(key, {}).get("state") not in {"parked", "suspended", "done"}, "Record has no eligible lifecycle state")
         require(not missing_handoff(record), "Handoff is incomplete")
         fragment = urlsplit(record["target_url"]).fragment
         declared = re.match(r"^/?space/([1-9][0-9]*)(?:/|$)", fragment)
@@ -416,8 +419,8 @@ class Worker:
     def defer(self, message):
         record = self.fresh(message)
         key = PREFIX + record["$id"]
-        require(record["状态"] == WAITING and self.tickets.get(key, {}).get("state") not in {"active", "parked", "done"},
-                "Keep active, parked or completed records in their existing state")
+        require(record["状态"] == WAITING and self.tickets.get(key, {}).get("state") not in {"active", "parked", "suspended", "done"},
+                "Keep active, parked, suspended or completed records in their existing state")
         reason = message["reason"].strip()
         require(0 < len(reason) <= 500, "Provide a concise missing handoff reason")
         self.tickets[key] = {"state": "pending", "revision": record["$revision"],
@@ -431,19 +434,28 @@ class Worker:
         record_id = positive_id(message["id"])
         key = PREFIX + record_id
         ticket = self.tickets.get(key)
-        require(self.selected in (None, key) and ticket and ticket.get("parking") and
-                ticket["state"] in {"parked", "active"}, "Select this session's parked or resumed ticket")
+        state = ticket["state"] if ticket else None
+        require(self.selected in (None, key) and
+                (state == "suspended" or (state in {"parked", "active"} and ticket.get("parking"))),
+                "Select this session's parked, suspended or resumed ticket")
         record = self.fresh(message)
         require(record["状态"] in {MAKING, REVIEW} and WAIT_REASON in record,
                 "Wait reason field is not available on this native ticket")
+        if state == "suspended":
+            require(record["状态"] == ticket["source_status"],
+                    "Native status changed since suspension; reconcile before publishing")
+            reason = (ticket.get("suspension_reason") or "").strip()
+            require(0 < len(reason) <= 500, "A recorded suspension reason is required")
+        elif state == "parked":
+            reason = ticket["parking"]["reason"]
+        else:
+            require(ticket["parking"].get("resumed_at"), "Only clear the field after an actual resume")
+            reason = ""
         require_reconciled(ticket)
         self.verify_parking_target(record, ticket)
         actor = self.api.login(SOURCE)[0]
         require(any(person["code"] == actor for person in record["执行者"] or []),
                 "The intake account is not the native current assignee")
-        reason = ticket["parking"]["reason"] if ticket["state"] == "parked" else ""
-        require(ticket["state"] == "parked" or ticket["parking"].get("resumed_at"),
-                "Only clear the field after an actual resume")
         require(self.api.redact(reason) == reason, "Wait reason contains credential material")
         revision = record["$revision"]
         self.selected = key
@@ -715,7 +727,7 @@ class Worker:
         if op == "scan":
             return self.scan()
         if op == "status":
-            return {"active": self.active(), "parked": self.parked(), "tickets": self.tickets}
+            return {"active": self.active(), "parked": self.parked(), "suspended": self.suspended(), "tickets": self.tickets}
         if op == "read":
             return self.api.record(message["id"])
         if op == "comments":
