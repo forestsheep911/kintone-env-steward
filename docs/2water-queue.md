@@ -8,6 +8,8 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 ## 虚构试跑发单
 
+先回读原单和独立复验。已有交付能回答的问题，在原单补验或按原单退回接续。确需新试跑时，写清本次要验证的问题、已有证据回答不了的原因、应看到的结果，以及谁用什么入口复验。复跑流程改进时，沿用原场景的角色、样本和验收口径，并记下变化的条件。
+
 发单侧可用 `tools/2water-publish.py`。草稿 JSON 提供 `request_title`、`business_request` 和 `acceptance_criteria`，标题以「【虚构试跑】」开头。工具使用 App 617 和默认开发租户，沿用现有发单身份作为制作负责人和验收跟进人。
 
 验收字段写核心结论和可观察结果，详细步骤、样本及预期值写进业务需求中的「复验约定」。发单预览按实时表单限制校验长度，App 617 当前的验收字段上限是 255 字符。
@@ -69,6 +71,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 - `target-read` 可按 `id`、`app` 和 `endpoint` 回读本单 Space 的 `app/form/fields`、`app/status` 或指定 `record`。在真实目标按工单约定角色走通验收场景，记录实际 App ID、版本、操作和结果。原始需求的正式入口使用本单 Space。送验前从 Space 首页找得到常用操作、各 App 用途和试用步骤。关联修改明确沿用已验收 App 时，可以沿用原单地址，队列会比对原单的正式入口和 App 的 Space 归属。
 - 跨租户交付使用非公开 Space 时，发单时记录验收人在目标租户使用的账号，或标明账号待确认及跟进人。同一验收人、同一目标域名已有本人确认的账号时，可复用该账号和确认来源。专用 Space 建好后，在搭建阶段核对该账号能打开 Space 与所需 App，并保留读回或验收人实测结果。在原单标明待处理的访问问题，后续按本单授权解决。
 - 用 `python3 tools/2water-queue.py review-access --id <工单ID> --app <应用ID> --reviewer <目标登录名>` 回读本单私有 Space 的成员身份与 App 中的账号规则、Everyone 规则。账号尚未确认时省略 `--reviewer`，先检查空间和默认权限。输出限定于已绑定的 Space 与 App，挂起中的工单也可只读检查。实际角色的页面权限和业务操作以验收人登录后的结果确认。
+- 复建或改动了 Space 上的使用入口时，可用 `node tools/check-delivery-links.mjs <入口证据.json>` 核对链接。按 [入口证据格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/delivery-links.schema.json) 分别保存交付中承诺的入口、从 Space 页面读到的标签和链接、各 App 的用途，以及同一发布修订的列表和图表名称与 ID。工具可找出遗漏、同名冲突、引用旧 App 和指向错误列表或图表的链接。保留普通角色实际点击和业务结果的独立证据。
 - 将通过报告保存为 JSON，包含 `record_key`、`url`、`result: "passed"`、`checks`。用 `native writeback` 传 `url`、`notes`、`acceptance_evidence` 回填，回读匹配后执行 `send` 提交验收。
 - 原单有客户真实确认后用 `confirm` 走「确认交付」。若按本单授权代登记已收到的确认，先用 `record-acceptance`，并传 `confirmation_evidence`，其中包含 `record_key`、`url`、`source_reference`、`confirmed_by`、`confirmed_at`、`method`。等待客户答复时保留「待验收」。复查已完成的原生流程可用 `finish`，确认实际入口和原单「已交付」。
 - 运行中断、响应丢失或部署后仍需验证时，下轮优先读取原单、部署日志及真实资源。通过 `checked` 记下 `id`、`revision`、`step`、`evidence` 和结果 `applied` 或 `absent`。能证明从未生效时才考虑新的预览及重试。若实际结果仍不明，保留原检查点。原单状态、现有资源和日志共同决定是否继续。
