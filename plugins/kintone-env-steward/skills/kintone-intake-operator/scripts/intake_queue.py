@@ -151,8 +151,13 @@ class Kintone:
         return self._request(origin, "/k/v1", endpoint, params, body, method=method)
 
     def lookup_user(self, origin, code):
+        return self.lookup_users(origin, [code])
+
+    def lookup_users(self, origin, codes):
         require(origin in DELIVERY_SECRETS, "User lookup requires the bound delivery environment")
-        return self._request(origin, "/v1", "users", {"codes[0]": code})["users"]
+        require(0 < len(codes) <= 100, "Lookup requires one to 100 exact user codes")
+        params = {f"codes[{index}]": code for index, code in enumerate(codes)}
+        return self._request(origin, "/v1", "users", params)["users"]
 
     def _request(self, origin, namespace, endpoint, params=None, body=None, *, method=None):
         path = f"{origin}{namespace}/{endpoint}.json"

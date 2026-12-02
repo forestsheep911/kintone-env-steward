@@ -139,6 +139,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 适用于管理员从名单批量开通普通用户。按共通管理用户 CSV 的列顺序生成 UTF-8 无表头文件，以登录名核对待新增集合。提交后按任务 ID 查询到结束。失败时逐名查实际落地，保留已落地账号的 ID 和字段，仅给确实缺失的账号生成修正批次。作业结果不明时先查已有任务，差集为空时结束。带密码的 CSV 只在受控流程中临时使用，交付留无密码字段例和操作结果。[CSV 格式](https://cybozu.dev/ja/common/docs/user-api/csv/csv-format/) · [导入结果](https://cybozu.dev/ja/common/docs/user-api/csv/get-result/)
 
+用 `python3 tools/2water-user-csv-preflight.py <CSV 路径>` 在上传前检查新增名单。工具检查 25 个基础列、显示名长度、重复登录名和改名或删除标记。末尾自定义列随目标租户模板核对。用于虚构试跑时，可加 `--check-directory <原单 ID>` 按原单目标租户只读检查登录名占用，发现占用即提示对应行。输出只含行号、问题类型和目录检查范围，问题退出码为 1。平台仍负责密码策略和其余字段校验。Windows 上用队列的 WSL 环境运行。[账号名称规则](https://cn.kintone.help/general/en/admin/list_useradmin/pw_limitations)
+
 账号建好后核对 Kintone 服务资格、私有 Space 成员和 App 的实际访问。#39 在中国区开发租户分别用两批虚构账号实测。一行显示名超过 128 字符时，整个两行批次没有落地。按回读结果补录后，两名复验账号入 Space 前无法读取样本，入 Space 后均可读且没有应用管理权。两人用各自身份调用记录权限评估 API，同一样本的查看为允许，编辑与删除为拒绝。只读角色验收可用这一回读补充实际 GET，另有页面要求时仍应从指定账号的浏览器验收。[工单 #39](https://2water.cybozu.com/k/617/show#record=39) · [记录权限评估 API](https://kintone.dev/en/docs/kintone/rest-api/records/evaluate-record-permissions/)
 
 ### 按权限核对原生报表预设

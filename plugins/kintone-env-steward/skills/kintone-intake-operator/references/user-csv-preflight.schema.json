@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "2water new-user CSV preflight",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "checked_rows", "issues", "directory"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "checked_rows": {"type": "integer", "minimum": 0},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "code"],
+        "properties": {
+          "line": {"type": "integer", "minimum": 1},
+          "code": {"enum": [
+            "empty_file", "invalid_csv", "missing_base_columns", "invalid_login",
+            "login_too_long", "display_name_required", "display_name_too_long",
+            "new_login_mismatch", "password_required", "deletion_flag", "duplicate_login",
+            "login_exists"
+          ]},
+          "length": {"type": "integer", "minimum": 0},
+          "limit": {"type": "integer", "minimum": 1},
+          "first_line": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {"enum": ["not_requested", "skipped_invalid_input", "checked"]},
+        "order_id": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "source_revision": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "origin": {"type": "string", "format": "uri"}
+      }
+    }
+  }
+}
