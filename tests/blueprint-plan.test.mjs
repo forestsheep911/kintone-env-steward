@@ -65,6 +65,35 @@ test('compiles required date-times, minute calculation and numeric views togethe
   assert.match(validateBlueprint(invalidFilter).join('\n'), /\/operator: enum constraint failed/);
 });
 
+test('compiles a fixed-zone business date and calendar-day native views', () => {
+  const input = fixturePath('business-date');
+  const draft = JSON.parse(readFileSync(input));
+  assert.deepEqual(validateBlueprint(draft), []);
+  const result = spawnSync(process.execPath,
+    [join(root, 'tools/compile-blueprint-form.mjs'), input, 'patrol'], { encoding: 'utf8', cwd: tmpdir() });
+  assert.equal(result.status, 0, result.stderr);
+  const compiled = JSON.parse(result.stdout);
+  assert.equal(compiled.properties.business_day.type, 'SINGLE_LINE_TEXT');
+  assert.equal(compiled.properties.business_day.expression, 'DATE_FORMAT(visit_at, "YYYY-MM-dd", "Asia/Shanghai")');
+  assert.equal(compiled.properties.business_day.hideExpression, false);
+  assert.equal(compiled.views['2026-12-31 巡场记录'].filterCond, 'business_day = "2026-12-31"');
+  assert.equal(compiled.views['2027-01-01 巡场记录'].filterCond, 'business_day = "2027-01-01"');
+
+  const badZone = copy(draft);
+  badZone.apps.patrol.fields.day.business_date.time_zone = 'Asia/Unknown_City';
+  assert.match(validateBlueprint(badZone).join('\n'), /recognized regional time zone/);
+  const badSource = copy(draft);
+  badSource.apps.patrol.fields.day.business_date.datetime = 'patrol_no';
+  assert.match(validateBlueprint(badSource).join('\n'), /requires a required date-time field/);
+  const badView = copy(draft);
+  badView.apps.patrol.views[0].filter.business_date = '2026-02-29';
+  assert.match(validateBlueprint(badView).join('\n'), /valid calendar date/);
+  badView.apps.patrol.views[0].filter = { field: 'area', business_date: '2028-02-29' };
+  assert.match(validateBlueprint(badView).join('\n'), /derived business-date field/);
+  badView.apps.patrol.views[0].filter.field = 'day';
+  assert.deepEqual(validateBlueprint(badView), []);
+});
+
 const invalidBlueprints = [
   ['version', (b) => b.schema_version = '99', /const/],
   ['unknown root property', (b) => b.approved = true, /additionalProperties/],

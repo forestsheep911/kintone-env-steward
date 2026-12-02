@@ -88,7 +88,8 @@
         "filter": {
           "oneOf": [
             { "$ref": "#/$defs/dropdownFilter" },
-            { "$ref": "#/$defs/numericFilter" }
+            { "$ref": "#/$defs/numericFilter" },
+            { "$ref": "#/$defs/businessDateFilter" }
           ]
         },
         "sort": {
@@ -128,6 +129,15 @@
         "field": { "$ref": "#/$defs/logicalId" },
         "operator": { "enum": ["=", "!=", ">=", "<="] },
         "value": { "$ref": "#/$defs/numberBound" }
+      }
+    },
+    "businessDateFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "business_date"],
+      "properties": {
+        "field": { "$ref": "#/$defs/logicalId" },
+        "business_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
       }
     },
     "report": {
@@ -180,6 +190,15 @@
         "unique": { "type": "boolean" },
         "min_value": { "$ref": "#/$defs/numberBound" },
         "max_value": { "$ref": "#/$defs/numberBound" },
+        "business_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["datetime", "time_zone"],
+          "properties": {
+            "datetime": { "$ref": "#/$defs/logicalId" },
+            "time_zone": { "type": "string", "pattern": "^[A-Za-z_]+(?:/[A-Za-z0-9_+.-]+)+$" }
+          }
+        },
         "calculation": {
           "oneOf": [
             {
@@ -231,7 +250,7 @@
         },
         {
           "if": { "properties": { "type": { "const": "text" } } },
-          "else": { "properties": { "unique": false } }
+          "else": { "properties": { "unique": false, "business_date": false } }
         },
         {
           "if": { "properties": { "type": { "const": "number" } } },

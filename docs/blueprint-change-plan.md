@@ -62,6 +62,7 @@ v0.2 可以表示普通行、原生明细表和字段组。使用 [v0.2 Schema](
 - 数值字段可声明 `min_value` 或 `max_value`。两项使用有符号 64 位整数的十进制字符串，如 `"100"`，编译时原样对应到 `minValue`、`maxValue`。小数下限会在本地验证时被拒绝。带计量单位的工单先确认现场能否使用较小单位输入，再分别验收输入下限和换算显示。[原生数值字段设置](https://cybozu.dev/ja/kintone/docs/rest-api/apps/form/get-form/#number) · [工单 #24](https://2water.cybozu.com/k/617/show#record=24) · [工单 #31](https://2water.cybozu.com/k/617/show#record=31)
 - 单位换算可用 `calculated` 字段，例如 `"calculation": { "input": "length_cm", "divisor": 100, "display_scale": 2 }`。`input` 引用同一 App 的数值字段逻辑标识。两字段各自在表格外，或同属一张明细表。编译器按输入字段的实际代码生成除法表达式，结果用原生数值格式显示。显示位数独立于存储值和 App 的计算精度。#31 已实测 25、26 厘米在列表和详情上显示为 0.25、0.26 米。[原生计算与显示位数](https://cn.kintone.help/k/ja/app/form/autocalc/function/rounding) · [工单 #31](https://2water.cybozu.com/k/617/show#record=31)
 - 跨日时长可用两个必填的 `datetime`，以及 `"calculation": { "kind": "elapsed_minutes", "start": "start_time", "end": "end_time" }`。编译生成 `(结束字段代码-开始字段代码)/60`，显示整分钟。两项时间和计算字段必须同在表格外或同在一张明细表。日期时间可以用 `default_now` 设置新记录默认值。录入时使用完整日期和时间，另行明确报表采用的业务时区。[日期时间计算](https://jp.kintone.help/k/en/app/form/autocalc/function/date_time) · [日期时间的 REST 格式](https://kintone.dev/en/docs/kintone/rest-api/overview/kintone-rest-api-overview/#date-formats)
+- 统一业务日时，在单行文本字段声明 `"business_date": { "datetime": "visit", "time_zone": "Asia/Shanghai" }`。引用必填的日期时间字段，且两字段在同一张明细表内或都在表格外。编译为原生 `DATE_FORMAT`，输出 `YYYY-MM-dd`。日期时间原值供查阅和更正，业务日由固定时区计算。使用其他时区时，按目标租户支持的时区 ID 和边界样本验收。[DATE_FORMAT 参数](https://jp.kintone.help/k/zh/app/form/autocalc/function/date_format) · [时区 ID 列表](https://jp.kintone.help/general/ja/admin/list_systemadmin/list_localization/timezone)
 - 使用下列命令为指定的逻辑 App 生成原生字段 `properties` 与 `layout`。两种蓝图版本都支持。结果只包含配置，执行方需另外确认环境、App ID 和当前预览修订后再提交。发布后回读正式字段与布局，并从实际用户入口验证行为。[新增表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/add-form-fields/) · [更新表单布局](https://kintone.dev/en/docs/kintone/rest-api/apps/form/update-form-layout/)
 
 ```sh
@@ -79,9 +80,12 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-insp
 ```sh
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/handover-views.synthetic.json handover
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/duty-duration.synthetic.json duty
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/business-date.synthetic.json patrol
 ```
 
 #26 验证时长按保存的起止时刻计算。跨日、同日和零时长在「有效时段」，结束早于开始的记录在「待更正」。更正记录 #6 后，原 ID 保留、时长由 -20 变为 30 分钟，视图随之更新。回读时按字段代码对应核对两个日期时间字段、计算式、两份列表的列和筛选。蓝图示例按开始时间倒序，旧 App 按记录编号倒序。[工单 #26](https://2water.cybozu.com/k/617/show#record=26)
+
+#33 的固定业务日可用 `{"field":"day","business_date":"2027-01-01"}` 声明列表筛选。原 App 通过原生临时筛选和只读查询验证上海午夜与跨年，已发布的计算字段和布局与蓝图按字段映射对照一致。示例的两份固定日期列表已本地编译和查询对照，发布到新 App 后仍需从实际用户入口验收。[工单 #33](https://2water.cybozu.com/k/617/show#record=33)
 
 以 #46 的已发布 App 11 为参照，离线编译结果与回读的三个列表逐项一致，涵盖列表顺序、列顺序、筛选和排序。此次对照为只读。更新已有 App 时，发送给 API 的 `views` 是替换集合，遗漏的列表可能被删除。[工单 #46](https://2water.cybozu.com/k/617/show#record=46) · [更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
 

@@ -16,7 +16,8 @@ const fieldTypes = {
 };
 
 function compileScalar(field, fields) {
-  const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue, default_now: defaultNowValue } = field;
+  const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue,
+    default_now: defaultNowValue, business_date: businessDate } = field;
   if (type === 'calculated') {
     const { kind, start, end, input, divisor, display_scale: displayScale } = field.calculation;
     const elapsed = kind === 'elapsed_minutes';
@@ -29,6 +30,10 @@ function compileScalar(field, fields) {
   return {
     type: fieldTypes[type], code, label, required,
     ...(unique === undefined ? {} : { unique }),
+    ...(businessDate ? {
+      expression: `DATE_FORMAT(${fields[businessDate.datetime].code}, "YYYY-MM-dd", ${JSON.stringify(businessDate.time_zone)})`,
+      hideExpression: false,
+    } : {}),
     ...(minValue === undefined ? {} : { minValue }),
     ...(maxValue === undefined ? {} : { maxValue }),
     ...(defaultNowValue === undefined ? {} : { defaultNowValue }),
@@ -75,6 +80,7 @@ function compileForm(app, version) {
 
 function compileFilter(filter, fields) {
   if (!filter) return '';
+  if (filter.business_date) return `${fields[filter.field].code} = ${JSON.stringify(filter.business_date)}`;
   if (filter.operator) return `${fields[filter.field].code} ${filter.operator} ${JSON.stringify(filter.value)}`;
   const values = filter.values.map((value) => JSON.stringify(value)).join(', ');
   return fields[filter.field].code + ' in (' + values + ')';

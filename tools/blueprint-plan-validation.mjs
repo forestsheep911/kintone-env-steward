@@ -73,6 +73,23 @@ function validateAppLayout(app, prefix, version, errors) {
 
 function validateAppCalculations(app, prefix, tableByField, errors) {
   for (const [index, [ref, field]] of Object.entries(app.fields).entries()) {
+    if (field.business_date) {
+      const { datetime, time_zone: timeZone } = field.business_date;
+      const path = prefix + '/fields/[' + index + ']/business_date';
+      if (!Object.hasOwn(app.fields, datetime) || app.fields[datetime].type !== 'datetime'
+          || !app.fields[datetime].required || tableByField.get(ref) !== tableByField.get(datetime)) {
+        errors.push(path + '/datetime: business date requires a required date-time field at the same table level.');
+      }
+      if (field.required || field.unique) {
+        errors.push(path + ': a derived business date cannot be required or unique.');
+      }
+      try {
+        new Intl.DateTimeFormat('en', { timeZone });
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        errors.push(path + '/time_zone: use a recognized regional time zone ID.');
+      }
+    }
     if (field.type !== 'calculated') continue;
     const { kind, start, end, input } = field.calculation;
     const path = prefix + '/fields/[' + index + ']/calculation';
@@ -104,6 +121,15 @@ function validateAppViewsAndReports(app, prefix, tableByField, errors) {
   function validateFilter(filter, path) {
     if (!filter) return;
     const selector = field(filter.field);
+    if (filter.business_date) {
+      const day = filter.business_date;
+      const parsed = new Date(day + 'T00:00:00Z');
+      if (!selector?.business_date || day.startsWith('0000') || !Number.isFinite(parsed.getTime())
+          || parsed.toISOString().slice(0, 10) !== day) {
+        errors.push(path + '/filter: business date filters require a derived business-date field outside a table and a valid calendar date.');
+      }
+      return;
+    }
     if (filter.operator) {
       const comparison = BigInt(filter.value);
       if (!['number', 'calculated'].includes(selector?.type) || comparison < minSignedLong || comparison > maxSignedLong) {
