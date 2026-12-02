@@ -10,18 +10,20 @@ const fieldTypes = {
   textarea: 'MULTI_LINE_TEXT',
   dropdown: 'DROP_DOWN',
   date: 'DATE',
+  datetime: 'DATETIME',
   table: 'SUBTABLE',
   group: 'GROUP',
 };
 
 function compileScalar(field, fields) {
-  const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue } = field;
+  const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue, default_now: defaultNowValue } = field;
   if (type === 'calculated') {
-    const { input, divisor, display_scale: displayScale } = field.calculation;
+    const { kind, start, end, input, divisor, display_scale: displayScale } = field.calculation;
+    const elapsed = kind === 'elapsed_minutes';
     return {
       type: fieldTypes[type], code, label,
-      expression: `${fields[input].code}/${divisor}`,
-      format: 'NUMBER', displayScale: String(displayScale),
+      expression: elapsed ? `(${fields[end].code}-${fields[start].code})/60` : `${fields[input].code}/${divisor}`,
+      format: 'NUMBER', displayScale: elapsed ? '0' : String(displayScale),
     };
   }
   return {
@@ -29,6 +31,7 @@ function compileScalar(field, fields) {
     ...(unique === undefined ? {} : { unique }),
     ...(minValue === undefined ? {} : { minValue }),
     ...(maxValue === undefined ? {} : { maxValue }),
+    ...(defaultNowValue === undefined ? {} : { defaultNowValue }),
     ...(options ? { options: Object.fromEntries(options.map((choice, index) => (
       [choice, { label: choice, index: String(index) }]
     ))) } : {}),
@@ -72,6 +75,7 @@ function compileForm(app, version) {
 
 function compileFilter(filter, fields) {
   if (!filter) return '';
+  if (filter.operator) return `${fields[filter.field].code} ${filter.operator} ${JSON.stringify(filter.value)}`;
   const values = filter.values.map((value) => JSON.stringify(value)).join(', ');
   return fields[filter.field].code + ' in (' + values + ')';
 }

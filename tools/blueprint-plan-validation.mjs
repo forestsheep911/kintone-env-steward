@@ -74,12 +74,21 @@ function validateAppLayout(app, prefix, version, errors) {
 function validateAppCalculations(app, prefix, tableByField, errors) {
   for (const [index, [ref, field]] of Object.entries(app.fields).entries()) {
     if (field.type !== 'calculated') continue;
-    const { input } = field.calculation;
-    const path = prefix + '/fields/[' + index + ']/calculation/input';
+    const { kind, start, end, input } = field.calculation;
+    const path = prefix + '/fields/[' + index + ']/calculation';
+    if (kind === 'elapsed_minutes') {
+      const validInput = (time) => Object.hasOwn(app.fields, time)
+        && app.fields[time].type === 'datetime' && app.fields[time].required
+        && tableByField.get(ref) === tableByField.get(time);
+      if (start === end || ![start, end].every(validInput)) {
+        errors.push(path + ': elapsed minutes require two distinct required date-time fields at the same table level.');
+      }
+      continue;
+    }
     if (!Object.hasOwn(app.fields, input) || app.fields[input].type !== 'number') {
-      errors.push(path + ': reference a number field in the same App.');
+      errors.push(path + '/input: reference a number field in the same App.');
     } else if (tableByField.get(ref) !== tableByField.get(input)) {
-      errors.push(path + ': both fields must be outside tables or in the same table.');
+      errors.push(path + '/input: both fields must be outside tables or in the same table.');
     }
   }
 }
@@ -88,13 +97,20 @@ function validateAppViewsAndReports(app, prefix, tableByField, errors) {
   const { views = [], reports = [] } = app;
   if (!views.length && !reports.length) return;
   const names = new Set();
-  const sortableTypes = new Set(['text', 'number', 'date']);
+  const sortableTypes = new Set(['text', 'number', 'date', 'datetime']);
   function field(ref) {
     return Object.hasOwn(app.fields, ref) && !tableByField.has(ref) ? app.fields[ref] : null;
   }
   function validateFilter(filter, path) {
     if (!filter) return;
     const selector = field(filter.field);
+    if (filter.operator) {
+      const comparison = BigInt(filter.value);
+      if (!['number', 'calculated'].includes(selector?.type) || comparison < minSignedLong || comparison > maxSignedLong) {
+        errors.push(path + '/filter: an integer comparison requires a number or calculated field outside a table and a signed 64-bit value.');
+      }
+      return;
+    }
     if (selector?.type !== 'dropdown' || filter.values.some((value) => !selector.options.includes(value))) {
       errors.push(path + '/filter: values must be options of a drop-down field outside a table.');
     }
@@ -109,7 +125,7 @@ function validateAppViewsAndReports(app, prefix, tableByField, errors) {
     const sortFields = new Set();
     for (const rule of view.sort) {
       if (!sortableTypes.has(field(rule.field)?.type)) {
-        errors.push(path + '/sort: text, number or date field outside a table required.');
+        errors.push(path + '/sort: text, number, date or date-time field outside a table required.');
       }
       if (sortFields.has(rule.field)) errors.push(path + '/sort: repeated sort field.');
       sortFields.add(rule.field);

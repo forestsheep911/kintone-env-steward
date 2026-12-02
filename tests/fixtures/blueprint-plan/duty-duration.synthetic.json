@@ -1,0 +1,48 @@
+{
+  "schema_version": "0.2",
+  "blueprint_id": "duty_duration",
+  "description": "用原生日期时间计算值守分钟数并筛出倒填的时段。",
+  "apps": {
+    "duty": {
+      "name": "值守时段登记",
+      "purpose": "登记现场值守起止时间，查找并更正结束时间早于开始的记录。",
+      "fields": {
+        "duty_no": { "type": "text", "code": "duty_no", "label": "值守编号", "required": true },
+        "location": { "type": "text", "code": "location", "label": "地点", "required": false },
+        "start": { "type": "datetime", "code": "start_at", "label": "开始日期时间", "required": true, "default_now": true },
+        "end": { "type": "datetime", "code": "end_at", "label": "结束日期时间", "required": true, "default_now": false },
+        "minutes": {
+          "type": "calculated",
+          "code": "duration_minutes",
+          "label": "时长（分钟）",
+          "calculation": { "kind": "elapsed_minutes", "start": "start", "end": "end" }
+        }
+      },
+      "layout": [
+        { "type": "row", "fields": [{ "field": "duty_no" }, { "field": "location" }] },
+        { "type": "row", "fields": [{ "field": "start" }, { "field": "end" }] },
+        { "type": "row", "fields": [{ "field": "minutes" }] }
+      ],
+      "views": [
+        {
+          "name": "有效时段",
+          "columns": ["duty_no", "location", "start", "end", "minutes"],
+          "filter": { "field": "minutes", "operator": ">=", "value": "0" },
+          "sort": [{ "field": "start", "direction": "desc" }]
+        },
+        {
+          "name": "待更正",
+          "columns": ["duty_no", "location", "start", "end", "minutes"],
+          "filter": { "field": "minutes", "operator": "<=", "value": "-1" },
+          "sort": [{ "field": "start", "direction": "desc" }]
+        }
+      ],
+      "acceptance": {
+        "minutes_and_views": {
+          "criterion": "确认跨日和零时长在有效时段，结束早于开始的记录只在待更正。更正原记录后，分钟数与视图同时更新，记录编号不变。",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    }
+  }
+}

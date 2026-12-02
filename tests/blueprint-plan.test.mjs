@@ -37,6 +37,34 @@ test('single-App synthetic draft validates with exact supplied bytes', () => {
   assert.deepEqual(check(plan), []);
 });
 
+test('compiles required date-times, minute calculation and numeric views together', () => {
+  const input = fixturePath('duty-duration');
+  const draft = JSON.parse(readFileSync(input));
+  assert.deepEqual(validateBlueprint(draft), []);
+  const result = spawnSync(process.execPath,
+    [join(root, 'tools/compile-blueprint-form.mjs'), input, 'duty'], { encoding: 'utf8', cwd: tmpdir() });
+  assert.equal(result.status, 0, result.stderr);
+  const compiled = JSON.parse(result.stdout);
+  assert.deepEqual(compiled.properties.start_at,
+    { type: 'DATETIME', code: 'start_at', label: '开始日期时间', required: true, defaultNowValue: true });
+  assert.equal(compiled.properties.end_at.defaultNowValue, false);
+  assert.equal(compiled.properties.duration_minutes.expression, '(end_at-start_at)/60');
+  assert.equal(compiled.properties.duration_minutes.displayScale, '0');
+  assert.equal(compiled.views['有效时段'].filterCond, 'duration_minutes >= "0"');
+  assert.equal(compiled.views['待更正'].filterCond, 'duration_minutes <= "-1"');
+  assert.equal(compiled.views['待更正'].sort, 'start_at desc');
+
+  const invalidTimes = copy(draft);
+  invalidTimes.apps.duty.fields.end.required = false;
+  assert.match(validateBlueprint(invalidTimes).join('\n'), /two distinct required date-time fields/);
+  const invalidFilter = copy(draft);
+  invalidFilter.apps.duty.views[0].filter.field = 'location';
+  assert.match(validateBlueprint(invalidFilter).join('\n'), /number or calculated field/);
+  invalidFilter.apps.duty.views[0].filter.field = 'minutes';
+  invalidFilter.apps.duty.views[0].filter.operator = '<';
+  assert.match(validateBlueprint(invalidFilter).join('\n'), /\/operator: enum constraint failed/);
+});
+
 const invalidBlueprints = [
   ['version', (b) => b.schema_version = '99', /const/],
   ['unknown root property', (b) => b.approved = true, /additionalProperties/],
@@ -593,7 +621,7 @@ test('blueprint validates view names, field references, dropdown values and sort
     [(app) => { app.views[0].columns[0] = 'absent'; }, /view columns/],
     [(app) => { app.views[0].filter.field = 'priority'; }, /drop-down field/],
     [(app) => { app.views[0].filter.values.push('不存在'); }, /drop-down field/],
-    [(app) => { app.views[0].sort[0].field = 'stage'; }, /date field/],
+    [(app) => { app.views[0].sort[0].field = 'stage'; }, /date or date-time field/],
     [(app) => { app.views[0].sort[0].field = 'number'; }, /repeated sort field/],
     [(app) => { app.views[0].sort[0].direction = 'other'; }, /enum/],
     [(app) => { app.views[0].filterCond = 'scope in ("共用")'; }, /additionalProperties/],

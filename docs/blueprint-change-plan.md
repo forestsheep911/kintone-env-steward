@@ -61,6 +61,7 @@ v0.2 可以表示普通行、原生明细表和字段组。使用 [v0.2 Schema](
 - 文本、数值和多行文本可设必填，单行文本可设唯一。下拉选项按声明顺序生成。字段组可指定是否默认展开。字段可声明宽度，多行文本还可声明内容高度。
 - 数值字段可声明 `min_value` 或 `max_value`。两项使用有符号 64 位整数的十进制字符串，如 `"100"`，编译时原样对应到 `minValue`、`maxValue`。小数下限会在本地验证时被拒绝。带计量单位的工单先确认现场能否使用较小单位输入，再分别验收输入下限和换算显示。[原生数值字段设置](https://cybozu.dev/ja/kintone/docs/rest-api/apps/form/get-form/#number) · [工单 #24](https://2water.cybozu.com/k/617/show#record=24) · [工单 #31](https://2water.cybozu.com/k/617/show#record=31)
 - 单位换算可用 `calculated` 字段，例如 `"calculation": { "input": "length_cm", "divisor": 100, "display_scale": 2 }`。`input` 引用同一 App 的数值字段逻辑标识。两字段各自在表格外，或同属一张明细表。编译器按输入字段的实际代码生成除法表达式，结果用原生数值格式显示。显示位数独立于存储值和 App 的计算精度。#31 已实测 25、26 厘米在列表和详情上显示为 0.25、0.26 米。[原生计算与显示位数](https://cn.kintone.help/k/ja/app/form/autocalc/function/rounding) · [工单 #31](https://2water.cybozu.com/k/617/show#record=31)
+- 跨日时长可用两个必填的 `datetime`，以及 `"calculation": { "kind": "elapsed_minutes", "start": "start_time", "end": "end_time" }`。编译生成 `(结束字段代码-开始字段代码)/60`，显示整分钟。两项时间和计算字段必须同在表格外或同在一张明细表。日期时间可以用 `default_now` 设置新记录默认值。录入时使用完整日期和时间，另行明确报表采用的业务时区。[日期时间计算](https://jp.kintone.help/k/en/app/form/autocalc/function/date_time) · [日期时间的 REST 格式](https://kintone.dev/en/docs/kintone/rest-api/overview/kintone-rest-api-overview/#date-formats)
 - 使用下列命令为指定的逻辑 App 生成原生字段 `properties` 与 `layout`。两种蓝图版本都支持。结果只包含配置，执行方需另外确认环境、App ID 和当前预览修订后再提交。发布后回读正式字段与布局，并从实际用户入口验证行为。[新增表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/add-form-fields/) · [更新表单布局](https://kintone.dev/en/docs/kintone/rest-api/apps/form/update-form-layout/)
 
 ```sh
@@ -71,13 +72,16 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-insp
 
 ## 蓝图 v0.2 的原生列表
 
-可在 App 中选择声明 `views`，列表按数组顺序排列。每个列表声明名称、有序的列，以及至少一项排序规则。列和排序字段引用蓝图内的字段逻辑标识。排序支持单行文本、数值和日期。可选筛选引用同一 App 的一个下拉字段及其一个或多个选项。日期可用 `date` 字段类型声明。
+可在 App 中选择声明 `views`，列表按数组顺序排列。每个列表声明名称、有序的列，以及至少一项排序规则。列和排序字段引用蓝图内的字段逻辑标识。排序支持单行文本、数值、日期和日期时间。可选筛选可引用一个下拉字段及选项，也可对表格外的数值或计算字段使用整数比较。数值筛选写作 `{"field":"minutes","operator":">=","value":"0"}`，运算符使用原生列表支持的 `=`、`!=`、`>=` 或 `<=`。[Kintone 列表筛选支持的运算符](https://kintone.dev/en/docs/kintone/overview/query-string/#available-operators-and-functions-for-each-field)
 
 包含列表的蓝图会在编译结果中额外生成 `views`。列表筛选决定用户打开该视图时看到的记录。角色能访问哪些记录由独立的权限配置决定。[原生列表设置](https://cn.kintone.help/k/en/app/view/whatsview)
 
 ```sh
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/handover-views.synthetic.json handover
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/duty-duration.synthetic.json duty
 ```
+
+#26 验证时长按保存的起止时刻计算。跨日、同日和零时长在「有效时段」，结束早于开始的记录在「待更正」。更正记录 #6 后，原 ID 保留、时长由 -20 变为 30 分钟，视图随之更新。回读时按字段代码对应核对两个日期时间字段、计算式、两份列表的列和筛选。蓝图示例按开始时间倒序，旧 App 按记录编号倒序。[工单 #26](https://2water.cybozu.com/k/617/show#record=26)
 
 以 #46 的已发布 App 11 为参照，离线编译结果与回读的三个列表逐项一致，涵盖列表顺序、列顺序、筛选和排序。此次对照为只读。更新已有 App 时，发送给 API 的 `views` 是替换集合，遗漏的列表可能被删除。[工单 #46](https://2water.cybozu.com/k/617/show#record=46) · [更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
 
