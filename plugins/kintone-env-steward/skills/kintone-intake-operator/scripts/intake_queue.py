@@ -54,6 +54,12 @@ class QueueError(Exception):
     pass
 
 
+class KintoneHTTPError(QueueError):
+    def __init__(self, method, endpoint, status):
+        self.status = status
+        super().__init__(f"Kintone {method} {endpoint} returned HTTP {status}")
+
+
 def require(condition, message):
     if not condition:
         raise QueueError(message)
@@ -111,6 +117,27 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def load_login_reference(origin, ref):
+    require(origin in SECRETS, "Credential reference missing for this target")
+    try:
+        az = shutil.which("az") or "/opt/homebrew/bin/az"
+        env = dict(os.environ)
+        env.setdefault("AZURE_CONFIG_DIR", str(Path.home() / ".azure-boccaro"))
+        result = subprocess.run(
+            [az, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", ref,
+             "--query", "value", "--output", "json", "--only-show-errors"],
+            env=env, capture_output=True, check=True, timeout=45,
+        )
+        value = json.loads(json.loads(result.stdout))
+        user, password = value["username"], value["password"]
+        require(value["baseUrl"] == origin and isinstance(user, str) and
+                isinstance(password, str) and user and password and ":" not in user,
+                "Credential target or format mismatch")
+        return user, password, base64.b64encode(f"{user}:{password}".encode()).decode()
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, QueueError):
+        raise QueueError(f"Cannot load target-bound Key Vault reference {ref}") from None
+
+
 class Kintone:
     def __init__(self):
         self.credentials = {}
@@ -120,25 +147,7 @@ class Kintone:
     def login(self, origin):
         require(origin in SECRETS, "Credential reference missing for this target")
         if origin not in self.credentials:
-            ref = SECRETS[origin]
-            try:
-                az = shutil.which("az") or "/opt/homebrew/bin/az"
-                env = dict(os.environ)
-                env.setdefault("AZURE_CONFIG_DIR", str(Path.home() / ".azure-boccaro"))
-                result = subprocess.run(
-                    [az, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", ref,
-                     "--query", "value", "--output", "json", "--only-show-errors"],
-                    env=env, capture_output=True, check=True, timeout=45,
-                )
-                value = json.loads(json.loads(result.stdout))
-                user, password = value["username"], value["password"]
-                require(value["baseUrl"] == origin and isinstance(user, str) and
-                        isinstance(password, str) and user and password and ":" not in user,
-                        "Credential target or format mismatch")
-                header = base64.b64encode(f"{user}:{password}".encode()).decode()
-                self.credentials[origin] = (user, password, header)
-            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, QueueError):
-                raise QueueError(f"Cannot load target-bound Key Vault reference {ref}") from None
+            self.credentials[origin] = load_login_reference(origin, SECRETS[origin])
         return self.credentials[origin]
 
     def redact(self, message):
@@ -178,7 +187,7 @@ class Kintone:
                 require(not response.headers.get("X-Cybozu-Warning"), "Kintone reported incomplete results")
                 return json.load(response)
         except HTTPError as error:
-            raise QueueError(f"Kintone {request.method} {endpoint} returned HTTP {error.code}") from None
+            raise KintoneHTTPError(request.method, endpoint, error.code) from None
         except (URLError, TimeoutError, ValueError):
             raise QueueError(f"Kintone {request.method} {endpoint} did not return usable evidence") from None
 

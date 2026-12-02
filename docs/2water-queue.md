@@ -172,6 +172,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #38 的后续只读回查确认，A 区账号可读样本 #1，B 区账号可读 #2，跨区详情均被拒。主管在组外看不到两条记录。三个身份分别调用记录权限评估 API，两条记录的可见范围与列表查询及按 ID 读取一致，编辑和删除均不允许。空组名单、App 发布权限和样本保持不变。浏览器实测了本单 Space 拒绝无成员资格的普通账号。三个指定角色均进入首次改密页面，完成首登后再补测列表和详情。[工单 #38](https://2water.cybozu.com/k/617/show#record=38) · [记录权限评估 API](https://kintone.dev/en/docs/kintone/rest-api/records/evaluate-record-permissions/)
 
+用 `python3 tools/2water-review-permissions.py <角色复验计划.json>` 重跑已有角色和样本。按 [计划格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/record-permission-review.schema.json) 填入本单 App、实际普通账号和每条样本的预期查看、编辑、删除权限。命令根据原单正式链接核对私有 Space 与 App 归属，使用此单专用且已授权的 Key Vault 角色账号，比较正式权限评估、样本列表与直接读取，前后核对配置、样本修订及工单。实际页面、换班入退组和编辑操作沿用原单独立复验。
+
 ### 用户 CSV 批量开户预设
 
 适用于管理员从名单批量开通普通用户。按共通管理用户 CSV 的列顺序生成 UTF-8 无表头文件，以登录名核对待新增集合。提交后按任务 ID 查询到结束。失败时逐名查实际落地，保留已落地账号的 ID 和字段，仅给确实缺失的账号生成修正批次。作业结果不明时先查已有任务，差集为空时结束。带密码的 CSV 只在受控流程中临时使用，交付留无密码字段例和操作结果。[CSV 格式](https://cybozu.dev/ja/common/docs/user-api/csv/csv-format/) · [导入结果](https://cybozu.dev/ja/common/docs/user-api/csv/get-result/)

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/intake/record-permission-review/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "order_id", "app_id", "roles"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "order_id": { "$ref": "#/$defs/id" },
+    "app_id": { "$ref": "#/$defs/id" },
+    "roles": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["login", "records"],
+        "properties": {
+          "login": { "type": "string", "pattern": "^ticket[1-9][0-9]*-[a-z0-9-]+$" },
+          "records": {
+            "type": "object", "minProperties": 1, "maxProperties": 100,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/rights" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "rights": {
+      "type": "object", "additionalProperties": false,
+      "required": ["viewable", "editable", "deletable"],
+      "properties": {
+        "viewable": { "type": "boolean" },
+        "editable": { "type": "boolean" },
+        "deletable": { "type": "boolean" }
+      }
+    }
+  }
+}
