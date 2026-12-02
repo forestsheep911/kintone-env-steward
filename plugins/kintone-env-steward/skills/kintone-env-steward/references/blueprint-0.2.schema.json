@@ -20,6 +20,7 @@
     "logicalId": { "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.1#/$defs/logicalId" },
     "code": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
     "pixels": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "numberBound": { "type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$" },
     "app": {
       "type": "object",
       "additionalProperties": false,
@@ -162,6 +163,8 @@
         "label": { "$ref": "#/$defs/text" },
         "required": { "type": "boolean" },
         "unique": { "type": "boolean" },
+        "min_value": { "$ref": "#/$defs/numberBound" },
+        "max_value": { "$ref": "#/$defs/numberBound" },
         "open_by_default": { "type": "boolean" },
         "options": {
           "type": "array",
@@ -189,6 +192,10 @@
         {
           "if": { "properties": { "type": { "const": "text" } } },
           "else": { "properties": { "unique": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "number" } } },
+          "else": { "properties": { "min_value": false, "max_value": false } }
         }
       ]
     },

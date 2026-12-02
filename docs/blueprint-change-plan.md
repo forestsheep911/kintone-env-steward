@@ -59,6 +59,7 @@ v0.2 可以表示普通行、原生明细表和字段组。使用 [v0.2 Schema](
 
 - 布局用有序的 `row`、`table` 和 `group` 三种段。普通行和表格列使用字段逻辑标识。组内可以排普通行。每个字段及容器只能放置一次，字段代码全 App 唯一。
 - 文本、数值和多行文本可设必填，单行文本可设唯一。下拉选项按声明顺序生成。字段组可指定是否默认展开。字段可声明宽度，多行文本还可声明内容高度。
+- 数值字段可声明 `min_value` 或 `max_value`。两项使用有符号 64 位整数的十进制字符串，如 `"100"`，编译时原样对应到 `minValue`、`maxValue`。小数下限会在本地验证时被拒绝。带计量单位的工单先确认现场能否使用较小单位输入，再分别验收输入下限和换算显示。[原生数值字段设置](https://cybozu.dev/ja/kintone/docs/rest-api/apps/form/get-form/#number) · [工单 #24](https://2water.cybozu.com/k/617/show#record=24) · [工单 #31](https://2water.cybozu.com/k/617/show#record=31)
 - 使用下列命令为指定的逻辑 App 生成原生字段 `properties` 与 `layout`。两种蓝图版本都支持。结果只包含配置，执行方需另外确认环境、App ID 和当前预览修订后再提交。发布后回读正式字段与布局，并从实际用户入口验证行为。[新增表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/add-form-fields/) · [更新表单布局](https://kintone.dev/en/docs/kintone/rest-api/apps/form/update-form-layout/)
 
 ```sh

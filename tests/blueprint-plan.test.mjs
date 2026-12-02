@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { blueprintSha256, validateBlueprint, validateChangePlan } from '../tools/blueprint-plan-validation.mjs';
+import { compareBlueprintReadback } from '../tools/compare-blueprint-readback.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixturePath = (name) => join(root, `tests/fixtures/blueprint-plan/${name}.synthetic.json`);
@@ -447,6 +448,46 @@ test('a v0.1 draft binds a v0.2 form and each of its acceptance references', () 
 const handoverPath = fixturePath('handover-views');
 const handover = JSON.parse(readFileSync(handoverPath));
 const handoverApp = (blueprint) => blueprint.apps.handover;
+
+test('v0.2 compiles native whole-unit limits and detects missing limits after publishing', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'number-limits-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'blueprint.json');
+  const b = copy(handover);
+  Object.assign(handoverApp(b).fields.priority, { min_value: '100', max_value: '9223372036854775807' });
+  writeFileSync(path, JSON.stringify(b));
+  const result = compile(path, 'handover');
+  assert.equal(result.status, 0, result.stderr);
+  const { properties, layout } = JSON.parse(result.stdout);
+  assert.equal(properties.priority.minValue, '100');
+  assert.equal(properties.priority.maxValue, '9223372036854775807');
+
+  const observed = {
+    'app/form/fields': { properties: copy(properties), revision: '4' },
+    'app/form/layout': { layout, revision: '4' },
+  };
+  assert.equal(compareBlueprintReadback({ properties, layout }, observed).matches, true);
+  delete observed['app/form/fields'].properties.priority.minValue;
+  assert.deepEqual(compareBlueprintReadback({ properties, layout }, observed).differences, ['/properties/priority/minValue']);
+});
+
+test('v0.2 rejects unrepresentable native bounds before requests can be compiled', () => {
+  const invalid = [
+    [{ min_value: '0.10' }, /native number bounds require integer strings/],
+    [{ min_value: 100 }, /native number bounds require integer strings/],
+    [{ min_value: '-9223372036854775809' }, /min_value: outside the signed 64-bit integer range/],
+    [{ max_value: '9223372036854775808' }, /max_value: outside the signed 64-bit integer range/],
+    [{ min_value: '100', max_value: '99' }, /max_value: must be greater than or equal to min_value/],
+  ];
+  for (const [bounds, diagnostic] of invalid) {
+    const b = copy(handover);
+    Object.assign(handoverApp(b).fields.priority, bounds);
+    assert.match(validateBlueprint(b).join('\n'), diagnostic);
+  }
+  const b = copy(handover);
+  handoverApp(b).fields.item.min_value = '100';
+  assert.match(validateBlueprint(b).join('\n'), /min_value: false schema/);
+});
 
 test('compiler preserves the three native views, filter values and sort directions', () => {
   const result = compile(handoverPath, 'handover');

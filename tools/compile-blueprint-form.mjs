@@ -14,10 +14,12 @@ const fieldTypes = {
 };
 
 function compileScalar(field) {
-  const { type, code, label, required, unique, options } = field;
+  const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue } = field;
   return {
     type: fieldTypes[type], code, label, required,
     ...(unique === undefined ? {} : { unique }),
+    ...(minValue === undefined ? {} : { minValue }),
+    ...(maxValue === undefined ? {} : { maxValue }),
     ...(options ? { options: Object.fromEntries(options.map((choice, index) => (
       [choice, { label: choice, index: String(index) }]
     ))) } : {}),

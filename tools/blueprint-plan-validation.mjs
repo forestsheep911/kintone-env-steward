@@ -15,6 +15,8 @@ const optionalConfigurations = [
 ];
 const corePhases = ['create_app', 'add_fields', 'apply_layout'];
 const phases = [...corePhases, ...optionalConfigurations.map(([, phase]) => phase), 'deploy_app'];
+const minSignedLong = -(2n ** 63n);
+const maxSignedLong = 2n ** 63n - 1n;
 
 export function blueprintSha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -115,14 +117,33 @@ function validateAppViewsAndReports(app, prefix, errors) {
 export function validateBlueprint(blueprint) {
   const version = blueprint?.schema_version;
   const validate = schemas.get(version === '0.2' ? 'blueprint-0.2' : 'blueprint');
-  if (!validate(blueprint)) return schemaDiagnostics(validate.errors, { apps: 1, fields: 1, acceptance: 1 });
+  if (!validate(blueprint)) {
+    return schemaDiagnostics(validate.errors, { apps: 1, fields: 1, acceptance: 1 }).map((diagnostic, index) => {
+      const { schemaPath } = validate.errors[index];
+      if (!schemaPath.startsWith('#/$defs/numberBound/')) return diagnostic;
+      return diagnostic + ' Kintone native number bounds require integer strings.';
+    });
+  }
   const errors = [];
   for (const [appIndex, app] of Object.values(blueprint.apps).entries()) {
     const prefix = '/apps/[' + appIndex + ']';
     const codes = new Set();
-    for (const field of Object.values(app.fields)) {
+    for (const [fieldIndex, field] of Object.values(app.fields).entries()) {
       if (codes.has(field.code)) errors.push(prefix + ': duplicate field code.');
       codes.add(field.code);
+      const { min_value: minValue, max_value: maxValue } = field;
+      const minimum = minValue === undefined ? null : BigInt(minValue);
+      const maximum = maxValue === undefined ? null : BigInt(maxValue);
+      const fieldPath = prefix + '/fields/[' + fieldIndex + ']';
+      if (minimum !== null && (minimum < minSignedLong || minimum > maxSignedLong)) {
+        errors.push(fieldPath + '/min_value: outside the signed 64-bit integer range.');
+      }
+      if (maximum !== null && (maximum < minSignedLong || maximum > maxSignedLong)) {
+        errors.push(fieldPath + '/max_value: outside the signed 64-bit integer range.');
+      }
+      if (minimum !== null && maximum !== null && minimum > maximum) {
+        errors.push(fieldPath + '/max_value: must be greater than or equal to min_value.');
+      }
     }
     validateAppLayout(app, prefix, version, errors);
     validateAppViewsAndReports(app, prefix, errors);
