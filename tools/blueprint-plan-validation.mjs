@@ -164,7 +164,16 @@ function validateAppViewsAndReports(app, prefix, tableByField, errors) {
     const path = prefix + '/reports/' + index;
     if (reportNames.has(report.name)) errors.push(path + ': duplicate report name.');
     reportNames.add(report.name);
-    if (field(report.group_by)?.type !== 'dropdown') {
+    if (report.chart === 'table') {
+      const refs = report.group_by.map(({ field: ref }) => ref);
+      if (new Set(refs).size !== refs.length) errors.push(path + '/group_by: repeated group field.');
+      if (refs.some((ref) => {
+        const group = field(ref);
+        return group?.type !== 'dropdown' && !group?.business_date;
+      })) {
+        errors.push(path + '/group_by: table reports require drop-down or derived business-date fields outside tables.');
+      }
+    } else if (field(report.group_by)?.type !== 'dropdown') {
       errors.push(path + '/group_by: a drop-down field outside a table is required.');
     }
     if (report.aggregate.type === 'sum' && field(report.aggregate.field)?.type !== 'number') {

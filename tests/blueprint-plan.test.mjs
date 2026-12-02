@@ -704,6 +704,28 @@ test('compiler emits the native sum and count reports alongside existing form an
   assert.equal(Object.hasOwn(JSON.parse(compile(handoverPath, 'handover').stdout), 'reports'), false);
 });
 
+test('compiles a native table report by business date and zone in the declared order', () => {
+  const input = fixturePath('patrol-table-report');
+  const draft = JSON.parse(readFileSync(input));
+  assert.deepEqual(validateBlueprint(draft), []);
+  const result = spawnSync(process.execPath,
+    [join(root, 'tools/compile-blueprint-form.mjs'), input, 'patrol'], { encoding: 'utf8', cwd: tmpdir() });
+  assert.equal(result.status, 0, result.stderr);
+  const compiled = JSON.parse(result.stdout);
+  assert.deepEqual(compiled.reports['每日各展区巡查次数'], {
+    chartType: 'TABLE', name: '每日各展区巡查次数', index: '0',
+    groups: [{ code: 'day' }, { code: 'zone' }], aggregations: [{ type: 'COUNT' }],
+    filterCond: '', sorts: [{ by: 'GROUP1', order: 'ASC' }, { by: 'GROUP2', order: 'ASC' }], periodicReport: null,
+  });
+  assert.equal(compiled.properties.day.expression, 'DATE_FORMAT(when, "YYYY-MM-dd", "Asia/Shanghai")');
+
+  const report = draft.apps.patrol.reports[0];
+  report.group_by[1].field = 'day';
+  assert.match(validateBlueprint(draft).join('\n'), /repeated group field/);
+  report.group_by[1].field = 'visit';
+  assert.match(validateBlueprint(draft).join('\n'), /derived business-date fields outside tables/);
+});
+
 test('reports preserve declarations in order and allow sorting totals without a filter', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'blueprint-reports-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

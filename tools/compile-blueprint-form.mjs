@@ -103,22 +103,26 @@ function compileViews(app) {
 
 function compileReports(app) {
   const { fields, reports } = app;
-  return Object.fromEntries(reports.map(({ name, group_by: groupBy, aggregate, filter, sort }, index) => [
-    name,
-    {
-      chartType: 'COLUMN',
-      chartMode: 'NORMAL',
+  return Object.fromEntries(reports.map(({ name, chart, group_by: groupBy, aggregate, filter, sort }, index) => {
+    const table = chart === 'table';
+    const groups = table ? groupBy.map(({ field }) => ({ code: fields[field].code })) : [{ code: fields[groupBy].code }];
+    const sorts = table ? groupBy.map(({ direction }, level) => ({
+      by: 'GROUP' + (level + 1), order: direction.toUpperCase(),
+    })) : [{ by: sort.by === 'group' ? 'GROUP1' : 'TOTAL', order: sort.direction.toUpperCase() }];
+    return [name, {
+      chartType: table ? 'TABLE' : 'COLUMN',
+      ...(table ? {} : { chartMode: 'NORMAL' }),
       name,
       index: String(index),
-      groups: [{ code: fields[groupBy].code }],
+      groups,
       aggregations: [aggregate.type === 'count' ? { type: 'COUNT' } : {
         type: 'SUM', code: fields[aggregate.field].code,
       }],
       filterCond: compileFilter(filter, fields),
-      sorts: [{ by: sort.by === 'group' ? 'GROUP1' : 'TOTAL', order: sort.direction.toUpperCase() }],
+      sorts,
       periodicReport: null,
-    },
-  ]));
+    }];
+  }));
 }
 
 export function compileBlueprintConfiguration(app, version) {

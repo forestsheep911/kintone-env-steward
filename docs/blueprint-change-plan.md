@@ -93,16 +93,19 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/business-dat
 
 ## 蓝图 v0.2 的原生图表
 
-可按显示顺序声明 App 的 `reports`。每个图表按一个下拉字段分组，统计记录数，或对一个数值字段求和。可按下拉选项筛选，再按分组值或汇总值排序。编译生成标准柱状图，定期报表处于关闭状态。应用和记录权限由各环境另行配置。
+可按显示顺序声明 App 的 `reports`，统计记录数或对一个数值字段求和。柱状图按一个下拉字段分组，可按下拉选项筛选，再按分组值或汇总值排序。表格报表声明 `"chart": "table"`，把有序的 `{ "field": "day", "direction": "asc" }` 项放入 `group_by`，可按一到三级下拉字段或派生业务日字段分组。各级方向同时确定报表排序。定期报表处于关闭状态。应用和记录权限由各环境另行配置。
 
 ```sh
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-reports.synthetic.json materials
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-reports.synthetic.json inspection
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/patrol-table-report.synthetic.json patrol
 ```
 
 #40 的「有效物料按展区」按数量求和，独立复验中管理员的 A、B 区为 102、11，普通查看者为 5、11。#41 的「展区待跟进数量」按条数统计，移动网页保存最终让 B 区从 1 增到 2，A 区保持 2。离线产物与两份已发布图表的官方回读逐项一致，并核对了 #41 的两个业务列表。[工单 #40](https://2water.cybozu.com/k/617/show#record=40) · [工单 #41](https://2water.cybozu.com/k/617/show#record=41)
 
 #49 在独立私有 Space 14 / App 17 复用 #40 的五条虚构记录。编译输出用于官方字段、布局和图表请求，首次部署通过官方 API 到修订 9。空白 App 的创建请求返回 HTTP 400，查无资源后在 Space 内通过原生界面创建。正式图表与编译结果一致，布局回读为未声明宽度的字段补了默认值。管理员和普通查看者从同一入口分别复验汇总、点击柱条下钻，以及「作废但可读」与「有效但无权限」两种排除。计数图表的编译仍以离线生成的配置和 #41 的正式回读对照为证据。[工单 #49](https://2water.cybozu.com/k/617/show#record=49)
+
+#35 的原生表按上海业务日、展区依次分组。编译出的两级分组、排序和计数与正式报表一致，管理员浏览器看到的四组条数与五条样本独立复算一致。存在自定义默认列表时，送验还应从报表的「显示记录列表」实点核对记录 ID，确保明细沿用分组条件。#35 当前默认列表会覆盖该筛选，显式指定原生「全部」并保留筛选条件后，A 区的明细恢复为预期两条。[工单 #35](https://2water.cybozu.com/k/617/show#record=35) · [更新图表设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
 
 更新已有 App 时，图表 API 会按请求的完整图表集合替换，遗漏的图表会被删除。[更新图表设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
 
