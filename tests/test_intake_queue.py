@@ -467,6 +467,44 @@ class IntakeQueueTest(unittest.TestCase):
         self.assertEqual((self.state / "queue.json").read_bytes(), saved)
         self.assertEqual(len(self.tenant.writes), 1)
 
+    def test_legacy_native_return_reconciles_the_original_space_before_resume(self):
+        self.start_ticket()
+        key = queue.PREFIX + "9"
+        ticket = self.worker.tickets[key]
+        ticket.update(state="suspended", source_status=queue.REVIEW, revision="6",
+                      suspension_reason="等待正式验收")
+        self.worker.save()
+        path = self.state / "queue.json"
+        old_state = path.read_bytes()
+        old_steps = copy.deepcopy(ticket["steps"])
+        row = self.tenant.rows["9"]
+        row.update({"状态": queue.MAKING, "$revision": "6", "acceptance_status": "需补充",
+                    "acceptance_feedback": "修正默认筛选", "delivery_url": queue.DEVELOPMENT + "/k/#/space/37"})
+        reader = queue.Worker(self.tenant, self.state, workspace=REPOSITORY)
+        self.assertEqual(reader.scan()["returned_for_rework"], [])
+        row["$revision"] = "7"
+        self.assertEqual(reader.scan()["returned_for_rework"], [key])
+        self.assertEqual(reader.scan()["suspended"], [key])
+        self.assertEqual(path.read_bytes(), old_state)
+
+        request = {"op": "reconcile-legacy-return", "id": "9", "revision": "7"}
+        with self.assertRaisesRegex(queue.QueueError, "worker lock"):
+            reader.dispatch(request)
+        worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=REPOSITORY)
+        with self.assertRaisesRegex(queue.QueueError, "another Space"):
+            worker.dispatch(request)
+        self.assertEqual(path.read_bytes(), old_state)
+        row["delivery_url"] = queue.DEVELOPMENT + "/k/#/space/36"
+        parked = worker.dispatch(request)
+        self.assertEqual(parked["parking"]["reason"], "等待正式验收")
+        self.assertEqual((parked["state"], parked["source_status"], parked["revision"]), ("parked", queue.REVIEW, "6"))
+        self.assertEqual(worker.scan()["returned_for_rework"], [key])
+        self.assertEqual(worker.active(), [])
+        resumed = worker.dispatch(self.readiness_args(findings="已核对 #9 原生退回、修订 7、原交付 Space 36"))
+        self.assertEqual((resumed["state"], resumed["revision"], resumed["steps"]), ("active", "7", old_steps))
+        self.assertEqual(json.loads(path.read_text())["schema_version"], "2.0")
+        self.assertEqual(len(self.tenant.writes), 1)
+
     def test_resume_refuses_readiness_from_a_previous_parking_event(self):
         self.start_ticket()
         with patch.object(queue, "now", return_value="2026-11-26T10:00:00+00:00"):

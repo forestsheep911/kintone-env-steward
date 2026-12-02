@@ -255,6 +255,13 @@ def require_reconciled(ticket):
             "Reconcile the outstanding operation against real state before continuing")
 
 
+def has_native_return(ticket, record):
+    return (ticket is not None and ticket["state"] in {"parked", "suspended"}
+            and ticket["source_status"] == REVIEW and record["状态"] == MAKING
+            and int(record["$revision"]) > int(ticket["revision"])
+            and record["acceptance_status"] == "需补充" and bool((record["acceptance_feedback"] or "").strip()))
+
+
 class Worker:
     def __init__(self, api, state, lock_fd=None, *, workspace):
         self.api, self.state, self.lock_fd = api, state, lock_fd
@@ -302,9 +309,7 @@ class Worker:
                     readiness_comment_checks.append(key)
                 elif record["状态"] == REVIEW:
                     review_comment_checks.append(key)
-            if (state == "parked" and old["source_status"] == REVIEW
-                    and record["状态"] == MAKING and old["revision"] != record["$revision"]
-                    and record["acceptance_status"] == "需补充" and (record["acceptance_feedback"] or "").strip()):
+            if has_native_return(old, record):
                 returned_for_rework.append(key)
             if self.lock_fd is not None and state not in {"parked", "suspended"}:
                 self.tickets[key] = {**(old or {}), "state": state, "revision": record["$revision"],
@@ -423,6 +428,28 @@ class Worker:
         ticket.update(state="parked", revision=record["$revision"], source_status=record["状态"],
                       parking={"reason": reason, "parked_at": now(), "target_url": record["target_url"]})
         self.data["schema_version"] = "2.0"
+        self.save()
+        return ticket
+
+    def reconcile_legacy_return(self, message):
+        require(self.lock_fd is not None, "Reconciling a legacy return requires the worker lock")
+        key = PREFIX + positive_id(message["id"])
+        require(self.selected in (None, key) and not self.active(), "One record per run; continue the active record")
+        ticket = self.tickets.get(key)
+        require(ticket and ticket["state"] == "suspended", "Select a legacy suspended ticket")
+        record = self.fresh(message)
+        require(has_native_return(ticket, record), "The original review has no verified native return")
+        require_reconciled(ticket)
+        reason = (ticket.get("suspension_reason") or "").strip()
+        require(0 < len(reason) <= 500, "A recorded suspension reason is required")
+        self.verify_parking_target(record, ticket)
+        self.delivery_identity(record["delivery_url"], ticket)
+        # Bind the recovery to a new checkpoint without inventing the legacy suspension time.
+        ticket.update(state="parked", parking={
+            "reason": reason, "parked_at": now(), "target_url": record["target_url"],
+        })
+        self.data["schema_version"] = "2.0"
+        self.selected = key
         self.save()
         return ticket
 
@@ -854,6 +881,8 @@ class Worker:
             return self.run_tool(message, write=op == "run")
         if op == "publish-wait-reason":
             return self.publish_wait_reason(message)
+        if op == "reconcile-legacy-return":
+            return self.reconcile_legacy_return(message)
         require(op in {"reserve", "park", "resume", "defer", "prepare", "checked", "native", "finish"}, "Unknown worker command")
         return getattr(self, op)(message)
 
