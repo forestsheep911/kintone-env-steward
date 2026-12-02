@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/intake/review-coverage/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_key", "source_revision", "app", "app_revision", "criteria", "findings"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "record_key": { "type": "string", "pattern": "^2water\\.cybozu\\.com/617/[1-9][0-9]*$" },
+    "source_revision": { "$ref": "#/$defs/id" },
+    "app": { "$ref": "#/$defs/id" },
+    "app_revision": { "$ref": "#/$defs/id" },
+    "criteria": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["quote", "checks"],
+        "properties": {
+          "quote": { "$ref": "#/$defs/text" },
+          "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/check" } }
+        }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/check" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "role", "status", "actual", "evidence"],
+      "properties": {
+        "subject": { "$ref": "#/$defs/text" },
+        "role": { "$ref": "#/$defs/text" },
+        "status": { "enum": ["passed", "failed", "unverified"] },
+        "actual": { "$ref": "#/$defs/text" },
+        "evidence": {
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.json$" }
+        }
+      },
+      "if": { "properties": { "status": { "enum": ["passed", "failed"] } } },
+      "then": { "properties": { "evidence": { "type": "array", "minItems": 1 } } }
+    }
+  }
+}
