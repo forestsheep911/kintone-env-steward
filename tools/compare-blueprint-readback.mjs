@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { parseStrictJson } from './strict-json.mjs';
 
@@ -103,7 +104,7 @@ function validateCompiled(expected) {
     ['views', 'reports'].every((key) => !Object.hasOwn(expected, key) || definitions(expected[key]));
 }
 
-function compare(expected, observed) {
+export function compareBlueprintReadback(expected, observed) {
   const differences = [];
   const unspecifiedWidths = [];
   const revisions = new Set();
@@ -161,9 +162,11 @@ function main(args) {
     console.error('Expected compiler output and an object of official API responses.');
     return 2;
   }
-  const result = compare(expected, observed);
+  const result = compareBlueprintReadback(expected, observed);
   console.log(JSON.stringify(result, null, 2));
   return result.matches ? 0 : 1;
 }
 
-process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  process.exitCode = main(process.argv.slice(2));
+}

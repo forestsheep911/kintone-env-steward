@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { validateBlueprint } from './blueprint-plan-validation.mjs';
 import { parseStrictJson } from './strict-json.mjs';
 
@@ -99,6 +100,13 @@ function compileReports(app) {
   ]));
 }
 
+export function compileBlueprintConfiguration(app, version) {
+  const result = compileForm(app, version);
+  if (app.views) result.views = compileViews(app);
+  if (app.reports) result.reports = compileReports(app);
+  return result;
+}
+
 function main(args) {
   const usage = 'Usage: node tools/compile-blueprint-form.mjs <local-blueprint.json> <logical-app-id>';
   if (args.length === 1 && args[0] === '--help') {
@@ -127,12 +135,11 @@ function main(args) {
     console.error('The requested App is not defined in the blueprint.');
     return 1;
   }
-  const app = apps[args[1]];
-  const result = compileForm(app, version);
-  if (app.views) result.views = compileViews(app);
-  if (app.reports) result.reports = compileReports(app);
+  const result = compileBlueprintConfiguration(apps[args[1]], version);
   console.log(JSON.stringify(result, null, 2));
   return 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  process.exitCode = main(process.argv.slice(2));
+}

@@ -1,7 +1,7 @@
 # 蓝图与变更计划的离线契约
 
 蓝图描述系统需要哪些 App、字段、布局和业务验收条件。变更计划描述在哪个环境、
-按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单、列表和图表配置。工具不访问 kintone，
+按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单、列表和图表配置，或用草稿回读生成单步请求预览。工具不访问 kintone，
 不生成计划，也不执行操作。插件 v0.0.17 的运行能力仍只读。
 
 ```mermaid
@@ -160,6 +160,20 @@ v0.1 的 `creation_location` 为 `{ "kind": "environment" }`。v0.2 使用 `{ "k
 字段步骤必须依赖自身 App 的创建步骤，布局必须通过依赖祖先包含自身 App 的字段步骤。v0.2 的列表和图表配置分别依赖同一 App 的布局，允许以任意顺序安排。发布必须依赖该 App 的全部已声明配置。如果没有列表或图表配置，发布直接依赖布局。校验同时核对数组顺序和依赖链。
 不同 App 的步骤可以交错，也可以额外依赖其他 App 的步骤，但其他 App 的阶段不能替代
 当前 App 的前一阶段。名称相同不能建立归属关系。
+
+## 从草稿回读生成列表或图表请求预览
+
+`prepare-blueprint-settings.mjs` 读取 v0.2 计划、蓝图和一个[草稿回读文件](../plugins/kintone-env-steward/skills/kintone-env-steward/references/blueprint-draft-readback.schema.json)，为一个 `apply_views` 或 `apply_reports` 步骤生成请求预览。
+
+```sh
+node tools/prepare-blueprint-settings.mjs plan.json blueprint.json lists_inspection draft-readback.json
+```
+
+回读包括原计划字节的 SHA-256、采集时间、目标环境、普通私有 Space、实际 App 与创建步骤的对应关系，以及同一 App 的预览字段、布局和本步骤将更新的列表或图表。草稿必须来自 `/k/v1/preview/` 下对应的端点。采集者保存真实来源和 App 归属证据。工具核对提供的文件相互一致。
+
+表单配置一致后，工具把完整的编译集合和实际草稿修订放入请求。若请求会遗漏某项已存在的列表或图表，或将同名非列表视图改成列表，工具拒绝生成预览。实际 API 对未列出的名称会执行删除，因此确认集合完整是本步骤的一部分。[更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/) · [更新图表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
+
+输出附计划、蓝图、回读的 SHA-256，以及环境、Space、App、步骤和预览请求。退出码 0 表示已生成预览，1 表示输入或配置不吻合，2 表示调用或读取错误。执行方仍须核对其他计划依赖、确认授权，提交前再查当前预览修订。完成一次配置更新后，下一次预览使用更新后的草稿回读。
 
 ## 通过草案校验之后
 

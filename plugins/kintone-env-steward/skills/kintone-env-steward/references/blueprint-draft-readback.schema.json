@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_sha256", "captured_at", "origin", "space", "creation", "app", "draft"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "plan_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "captured_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "origin": { "type": "string" },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "private", "guest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/positive" },
+        "private": { "const": true },
+        "guest": { "const": false }
+      }
+    },
+    "creation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "app_id"],
+      "properties": {
+        "step_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "app_id": { "$ref": "#/$defs/positive" }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "space_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/positive" },
+        "space_id": { "$ref": "#/$defs/positive" }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app/form/fields", "app/form/layout"],
+      "properties": {
+        "app/form/fields": {
+          "$ref": "#/$defs/readback",
+          "type": "object",
+          "required": ["properties"],
+          "properties": { "properties": { "type": "object" } }
+        },
+        "app/form/layout": {
+          "$ref": "#/$defs/readback",
+          "type": "object",
+          "required": ["layout"],
+          "properties": { "layout": { "type": "array" } }
+        },
+        "app/views": {
+          "$ref": "#/$defs/readback",
+          "type": "object",
+          "required": ["views"],
+          "properties": { "views": { "type": "object" } }
+        },
+        "app/reports": {
+          "$ref": "#/$defs/readback",
+          "type": "object",
+          "required": ["reports"],
+          "properties": { "reports": { "type": "object" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "positive": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "readback": {
+      "type": "object",
+      "required": ["revision"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/positive" }
+      }
+    }
+  }
+}
