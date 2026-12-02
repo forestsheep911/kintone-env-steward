@@ -5,10 +5,14 @@ import Typography from '@mui/material/Typography';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from './design.jsx';
 import { appId } from './intake.js';
-import { attachDeliveryPreferences, deliveryOptions, formatDeliveryPreferences, resolveDeliveryPreferences } from './delivery-preferences.js';
+import { languages, readLanguage } from './locale.jsx';
+import {
+  attachDeliveryPreferences, deliveryOptions, deliveryPresets, formatDeliveryPreferences, resolveDeliveryPreferences,
+} from './delivery-preferences.js';
 
-function DeliveryOptions({ draft }) {
+function DeliveryOptions({ draft, language }) {
   const [preferences, setPreferences] = useState(() => draft.values);
+  const languageIndex = languages.findIndex(({ id }) => id === language);
 
   function choose(key, value) {
     const values = resolveDeliveryPreferences({ ...draft.values, [key]: value });
@@ -16,9 +20,14 @@ function DeliveryOptions({ draft }) {
     setPreferences(values);
   }
 
+  function togglePreset(key, checked) {
+    const current = draft.values.presets;
+    choose('presets', checked ? [...current, key] : current.filter((item) => item !== key));
+  }
+
   return (
     <ThemeProvider theme={theme}>
-      <Box component="details" sx={{
+      <Box component="details" lang={language} sx={{
         boxSizing: 'border-box', my: 1, px: 1.5, py: 0.25, width: 'fit-content',
         maxWidth: 'calc(100vw - 32px)', border: '1px solid', borderColor: 'divider',
         borderRadius: 1, bgcolor: 'background.paper', color: 'text.primary',
@@ -27,19 +36,53 @@ function DeliveryOptions({ draft }) {
           boxSizing: 'border-box', py: 1, minHeight: 36, lineHeight: '20px',
           cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: 'primary.dark',
         }}>
-          高级选项（可选）
+          {['交付预设与高级选项', '納品プリセットと詳細設定', 'Delivery presets and advanced options'][languageIndex]}
         </Box>
         <Box sx={{ pb: 1.5, width: 540, maxWidth: '100%' }}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            按需填写交付偏好和授权。
-          </Typography>
+          <Box component="fieldset" sx={{ m: 0, p: 0, mb: 2, border: 0, minWidth: 0 }}>
+            <Typography component="legend" variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+              {['按业务场景选择预设', '業務に合うプリセット', 'Presets by business scenario'][languageIndex]}
+            </Typography>
+            {deliveryPresets.map(({ key, label, useCase }) => (
+              <Box
+                component="label" key={key} sx={{
+                  display: 'flex', alignItems: 'flex-start', gap: 1, minHeight: 44, py: 0.5,
+                  boxSizing: 'border-box', cursor: 'pointer',
+                }}
+              >
+                <Box
+                  component="input" type="checkbox" checked={preferences.presets.includes(key)}
+                  onChange={(event) => togglePreset(key, event.target.checked)}
+                  aria-labelledby={`steward-intake-preset-${key}-label`}
+                  aria-describedby={`steward-intake-preset-${key}-description`}
+                  sx={{ flex: 'none', m: '4px 0 0', width: 16, height: 16, accentColor: theme.palette.primary.main }}
+                />
+                <Box component="span">
+                  <Typography
+                    component="span" id={`steward-intake-preset-${key}-label`} variant="body2"
+                    sx={{ display: 'block', fontWeight: 600 }}
+                  >
+                    {label[languageIndex]}
+                  </Typography>
+                  <Typography
+                    component="span" id={`steward-intake-preset-${key}-description`} variant="body2"
+                    color="text.secondary" sx={{ display: 'block' }}
+                  >
+                    {useCase[languageIndex]}
+                  </Typography>
+                </Box>
+              </Box>
+            ))}
+          </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 1.25 }}>
             {deliveryOptions.filter(({ visible }) => !visible || visible(preferences)).map(({ key, label, options, description }) => (
               <Box key={key} sx={{ display: 'grid', gap: 0.5, minWidth: 0, gridColumn: description ? '1 / -1' : undefined }}>
-                <Typography component="label" htmlFor={`steward-intake-option-${key}`} variant="body2" sx={{ fontWeight: 700 }}>{label}</Typography>
+                <Typography component="label" htmlFor={`steward-intake-option-${key}`} variant="body2" sx={{ fontWeight: 700 }}>
+                  {label[languageIndex]}
+                </Typography>
                 {description && (
                   <Typography id={`steward-intake-option-${key}-description`} variant="body2" color="text.secondary">
-                    {description}
+                    {description[languageIndex]}
                   </Typography>
                 )}
                 <Box
@@ -52,7 +95,7 @@ function DeliveryOptions({ draft }) {
                     '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 },
                   }}
                 >
-                  {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name[languageIndex]}</option>)}
                 </Box>
               </Box>
             ))}
@@ -93,7 +136,7 @@ export function registerDeliveryOptions(kintone) {
     }
     const draft = { values: resolveDeliveryPreferences(), previousSection: '' };
     drafts.set(mobile, draft);
-    root.render(<DeliveryOptions key={++draftId} draft={draft} />);
+    root.render(<DeliveryOptions key={++draftId} draft={draft} language={readLanguage()} />);
     return event;
   });
 

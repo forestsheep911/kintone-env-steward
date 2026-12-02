@@ -12,7 +12,7 @@ const LocaleContext = createContext(null);
 const statusLabels = new Map(Object.entries(values));
 const staticMessages = new Map(Object.values(messages).map((labels) => [labels[0], labels]));
 
-function readLanguage() {
+export function readLanguage() {
   try {
     const saved = window.localStorage.getItem(storageKey);
     if (languages.some(({ id }) => id === saved)) return saved;

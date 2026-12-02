@@ -49,6 +49,24 @@ test('records authorization to close the force-password-change setting only when
   assert.equal(attachDeliveryPreferences(withAuthorization, baseline, authorized), `${original}\n\n${baseline}`);
 });
 
+test('only selected verified presets add defaults and acceptance checks to the request', () => {
+  const empty = formatDeliveryPreferences();
+  assert.equal(formatDeliveryPreferences({ presets: 'organizationAccess' }), empty);
+  assert.equal(formatDeliveryPreferences({ presets: ['unverified'] }), empty);
+
+  const choices = ['permissionAwareReport', 'lockAfterReview', 'permissionAwareReport', 'unverified'];
+  assert.deepEqual(resolveDeliveryPreferences({ presets: choices }).presets, ['lockAfterReview', 'permissionAwareReport']);
+  const section = formatDeliveryPreferences({ presets: choices, testing: 'roles' });
+  assert.match(section, /交付预设：复核通过后锁定内容\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.match(section, /交付预设：报表汇总与下钻遵守查看权限\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.equal(section.match(/交付预设：/g).length, 2);
+  assert.match(section, /测试深度：增加角色和例外场景/);
+  assert.doesNotMatch(section, /下次登录强制改密/);
+
+  const description = attachDeliveryPreferences('展区物料汇总', section);
+  assert.equal(attachDeliveryPreferences(description, empty, section), `展区物料汇总\n\n${empty}`);
+});
+
 test('keeps the original description and replaces an already appended section on retry', () => {
   const original = '审批采购申请\n\n说明正文\n';
   const first = formatDeliveryPreferences();

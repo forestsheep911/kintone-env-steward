@@ -1,44 +1,115 @@
-const auto = '按业务建议';
+const auto = ['按业务建议', '業務に合わせて提案', 'Recommend for the workflow'];
 const customUiScopes = ['actions', 'page', 'full'];
 
+export const deliveryPresets = [
+  {
+    key: 'lockAfterReview',
+    label: ['复核通过后锁定内容', '承認後は内容をロック', 'Lock content after approval'],
+    useCase: [
+      '适合交班或审批归档，复核后保留查阅权。',
+      '引き継ぎや承認記録の保管に。承認後も閲覧できます。',
+      'Keep handover and approval records readable after sign-off.',
+    ],
+    defaults: '用原生流程划分可更正阶段和最终状态。到达最终状态后，指定普通角色只能查看。',
+    acceptance: '用同一条记录验证复核前可以更正，复核后仍可查阅。用当前修订尝试写入被拒后，回读状态、修订和内容。',
+  },
+  {
+    key: 'organizationAccess',
+    label: ['各部门只看自己的记录，主管可临时跨区', '部門別に閲覧を制限し、責任者に一時的な横断閲覧を許可', 'Department-only access with temporary supervisor access'],
+    useCase: [
+      '适合共用一个 App 的门店、部门或展区。',
+      '店舗・部門・エリアが同じアプリを使う場合に。',
+      'For stores, departments, or areas that share one app.',
+    ],
+    defaults: '按记录所属区域配置原生记录权限，用组织授予本区查阅，用静态组授予临时跨区只读。',
+    acceptance: '用两个普通账号验证各只看本区，跨区直读被拒。主管入组后能跨区查阅、编辑被拒，退组后权限收回，应用配置与样本修订一致。',
+  },
+  {
+    key: 'csvOnboarding',
+    label: ['按名单批量开户并补录缺项', '名簿から一括登録し、未登録分だけ再登録', 'Create users in bulk and retry missing accounts'],
+    useCase: [
+      '适合活动或门店开通一批普通账号。',
+      'イベントや店舗で一般ユーザーをまとめて登録する場合に。',
+      'For onboarding a group of regular users for a store or event.',
+    ],
+    defaults: '用共通管理的用户 CSV，按登录名回读实际开户结果后仅补缺项，另外核对 Kintone 服务和空间成员身份。',
+    acceptance: '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。用普通账号进入交付应用。',
+  },
+  {
+    key: 'permissionAwareReport',
+    label: ['报表汇总与下钻遵守查看权限', '集計と明細に閲覧権限を反映', 'Apply viewing permissions to report totals and drilldowns'],
+    useCase: [
+      '适合各角色看同一报表，需要从数字找到实际明细。',
+      '同じグラフを複数の役割が使い、集計値から明細を確認する場合に。',
+      'For a shared report that opens the underlying records for each role.',
+    ],
+    defaults: '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
+    acceptance: '管理员和普通查看者分别以浏览器核对汇总值和点击图表得到的实际记录编号。分别验证一条可读但被筛掉的记录，以及一条满足报表条件但没有读取权限的记录。',
+  },
+];
+
 export const deliveryOptions = [
-  { key: 'workflow', label: '流程', options: {
-    auto, status: '只跟踪状态', approval: '单级审批', multi: '多角色审批与退回',
+  { key: 'workflow', label: ['流程', 'プロセス', 'Workflow'], options: {
+    auto,
+    status: ['只跟踪状态', 'ステータスの記録のみ', 'Track status only'],
+    approval: ['单级审批', '単一段階の承認', 'Single-step approval'],
+    multi: ['多角色审批与退回', '複数の役割による承認・差し戻し', 'Multi-role approval and returns'],
   } },
-  { key: 'permissions', label: '权限', options: {
-    auto, app: '按 App 控制访问', role: '按角色分权与隔离记录',
+  { key: 'permissions', label: ['权限', 'アクセス権', 'Permissions'], options: {
+    auto,
+    app: ['按 App 控制访问', 'アプリ単位で制御', 'Control access by app'],
+    role: ['按角色分权与隔离记录', '役割ごとにレコードへのアクセスを制限', 'Restrict records by role'],
   } },
-  { key: 'code', label: '自定义代码', options: {
-    auto, native: '不编写自定义代码', custom: '可使用自定义代码',
+  { key: 'code', label: ['自定义代码', 'カスタムコード', 'Custom code'], options: {
+    auto,
+    native: ['不编写自定义代码', 'カスタムコードを使わない', 'Use built-in features only'],
+    custom: ['可使用自定义代码', 'カスタムコードを使用可', 'Allow custom code'],
   } },
-  { key: 'ui', label: '自定义界面范围', options: {
-    auto, native: '保留原生界面', actions: '增加按钮或小组件', page: '定制部分页面', full: '完整定制业务界面',
+  { key: 'ui', label: ['自定义界面范围', '画面のカスタマイズ範囲', 'Interface customization'], options: {
+    auto,
+    native: ['保留原生界面', '標準画面を使う', 'Keep the native interface'],
+    actions: ['增加按钮或小组件', 'ボタンやウィジェットを追加', 'Add buttons or widgets'],
+    page: ['定制部分页面', '一部のページをカスタマイズ', 'Customize selected pages'],
+    full: ['完整定制业务界面', '業務画面全体をカスタマイズ', 'Customize the full workflow interface'],
   }, visible: ({ code }) => code !== 'native' },
-  { key: 'library', label: '界面组件库', options: {
-    auto, mui: 'MUI', antd: 'Ant Design',
+  { key: 'library', label: ['界面组件库', 'UI ライブラリ', 'UI library'], options: {
+    auto, mui: ['MUI', 'MUI', 'MUI'], antd: ['Ant Design', 'Ant Design', 'Ant Design'],
   }, visible: ({ code, ui }) => code !== 'native' && customUiScopes.includes(ui) },
-  { key: 'plugin', label: '插件', options: {
-    auto, avoid: '优先避免引入插件', consider: '可评估使用插件',
+  { key: 'plugin', label: ['插件', 'プラグイン', 'Plug-ins'], options: {
+    auto,
+    avoid: ['优先避免引入插件', 'プラグイン導入を優先しない', 'Prefer to avoid plug-ins'],
+    consider: ['可评估使用插件', 'プラグインの利用を検討可', 'Consider plug-ins'],
   } },
-  { key: 'testing', label: '测试深度', options: {
-    auto, basic: '主流程与关键边界', roles: '增加角色和例外场景', regression: '增加回归测试',
+  { key: 'testing', label: ['测试深度', 'テスト範囲', 'Test coverage'], options: {
+    auto,
+    basic: ['主流程与关键边界', '主要フローと重要な境界条件', 'Main workflow and key edge cases'],
+    roles: ['增加角色和例外场景', '役割と例外のテストを追加', 'Add role and exception scenarios'],
+    regression: ['增加回归测试', '回帰テストを追加', 'Add regression checks'],
   } },
-  { key: 'concurrency', label: '并发与防重复', options: {
-    auto, protect: '重点验证重复提交与并发更新',
+  { key: 'concurrency', label: ['并发与防重复', '同時操作と重複防止', 'Concurrency and duplicates'], options: {
+    auto,
+    protect: ['重点验证重复提交与并发更新', '二重送信と同時更新を重点確認', 'Test duplicate submissions and concurrent updates'],
   } },
   {
     key: 'forcePasswordChange',
-    label: '下次登录强制改密',
-    description: '新增用户或由管理员改密后，若需要用该账号做浏览器验收，可授权调整演示租户的此项设置。该设置作用于整个租户，执行前需再次确认。',
+    label: ['下次登录强制改密', '次回ログイン時のパスワード変更要求', 'Require a password change at next login'],
+    description: [
+      '新增用户或由管理员改密后，若需要用该账号做浏览器验收，可授权调整演示租户的此项设置。该设置作用于整个租户，执行前需再次确认。',
+      '新規ユーザーや管理者がパスワードを変更したユーザーでブラウザー検証する場合、デモ環境での設定変更を許可できます。環境全体に適用されるため、変更直前に再確認します。',
+      'For browser acceptance with a new user or after an admin resets a password, you can authorize this change in the demo tenant. It applies to the whole tenant and requires confirmation before saving.',
+    ],
     options: {
-      auto: '未授权调整',
-      allowDisable: '允许关闭，执行前确认',
+      auto: ['未授权调整', '変更を許可しない', 'No authorization to change'],
+      allowDisable: ['允许关闭，执行前确认', '無効化を許可し、変更直前に確認', 'Allow disabling, confirm before saving'],
     },
   },
 ];
 
 export function resolveDeliveryPreferences(input = {}) {
-  const values = {};
+  const selected = new Set(Array.isArray(input.presets) ? input.presets : []);
+  const values = {
+    presets: deliveryPresets.filter(({ key }) => selected.has(key)).map(({ key }) => key),
+  };
   for (const { key, options, visible } of deliveryOptions) {
     const requested = input[key];
     values[key] = (!visible || visible(values)) && Object.hasOwn(options, requested) ? requested : 'auto';
@@ -50,10 +121,18 @@ export function formatDeliveryPreferences(input) {
   const values = resolveDeliveryPreferences(input);
   const choices = deliveryOptions
     .filter(({ key }) => values[key] !== 'auto')
-    .map(({ key, label, options }) => `${label}：${options[values[key]]}`);
+    .map(({ key, label, options }) => `${label[0]}：${options[values[key]][0]}`);
+  const presets = deliveryPresets
+    .filter(({ key }) => values.presets.includes(key))
+    .flatMap(({ label, defaults, acceptance }) => [
+      `交付预设：${label[0]}`,
+      `默认做法：${defaults}`,
+      `复验标准：${acceptance}`,
+    ]);
   return [
     '【交付偏好 v1】',
     '未指定的交付偏好由实施方按业务评估，优先使用原生配置，至少验证主流程。',
+    ...presets,
     ...choices,
   ].join('\n');
 }
