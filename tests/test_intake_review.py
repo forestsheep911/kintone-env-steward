@@ -20,8 +20,12 @@ class Source:
             "delivery_url": review.DEVELOPMENT + "/k/#/space/51",
             "target_url": review.DEVELOPMENT + "/",
             "delivery_notes": "接单方已完成自测。\n",
+            "business_request": "创建「试用」登记。\n核对移动入口。",
+            "acceptance_criteria": "记录与样本一致。",
             "acceptance_owner": [{"code": "reviewer"}],
         }
+        self.app_revision = "4"
+        self.app_space_id = "51"
         self.requests = []
         self.lose_reply = False
 
@@ -41,7 +45,13 @@ class Source:
         assert origin == review.DEVELOPMENT
         return {"name": "展位安排 [2water 617-33]", "private": True, "guest": False}
 
-    def request(self, origin, endpoint, *, body):
+    def request(self, origin, endpoint, params=None, *, body=None):
+        if endpoint == "app":
+            assert origin == review.DEVELOPMENT and params == {"id": "19"} and body is None
+            return {"appId": "19", "spaceId": self.app_space_id}
+        if endpoint == "app/form/fields":
+            assert origin == review.DEVELOPMENT and params == {"app": "19"} and body is None
+            return {"revision": self.app_revision}
         assert origin == review.SOURCE and endpoint == "record"
         assert body["app"] == 617 and body["id"] == "33"
         assert body["revision"] == self.row["$revision"]
@@ -60,6 +70,7 @@ class ReviewTest(unittest.TestCase):
         self.folder = Path(temporary.name)
         self.report = self.folder / "report.json"
         self.preview = self.folder / "preview.json"
+        self.coverage = self.folder / "coverage.json"
         self.api = Source()
         self.report.write_text(json.dumps({
             "record_key": review.PREFIX + "33",
@@ -69,8 +80,19 @@ class ReviewTest(unittest.TestCase):
             "checks": ["查对样本 ID"],
         }), encoding="utf-8")
 
-    def make_preview(self):
-        return review.preview(self.api, "33", self.report, self.preview)["sha256"]
+    def write_coverage(self, **changes):
+        record = self.api.row
+        text = json.dumps([record["business_request"], record["acceptance_criteria"]],
+                          ensure_ascii=False, separators=(",", ":")).encode()
+        coverage = {
+            "record_key": review.PREFIX + "33", "source_revision": record["$revision"],
+            "source_text_sha256": review.sha256(text), "review_result": "passed",
+            "app": "19", "app_revision": self.api.app_revision,
+        }
+        self.coverage.write_text(json.dumps(coverage | changes), encoding="utf-8")
+
+    def make_preview(self, coverage_path=None):
+        return review.preview(self.api, "33", self.report, self.preview, coverage_path)["sha256"]
 
     def test_lost_reply_is_reconciled_and_repeat_does_not_append(self):
         digest = self.make_preview()
@@ -106,3 +128,45 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(review.QueueError, "evidence changed"):
             review.append_review(self.api, self.report, self.preview, digest)
         self.assertFalse(self.api.requests)
+
+    def test_checked_failure_cannot_produce_a_pass_preview(self):
+        self.write_coverage(review_result="failed")
+        with self.assertRaisesRegex(review.QueueError, "disagrees with the checked review outcome"):
+            self.make_preview(self.coverage)
+        self.assertFalse(self.preview.exists())
+        self.assertFalse(self.api.requests)
+
+    def test_coverage_prevents_reusing_checks_for_other_criteria_or_apps(self):
+        self.write_coverage(source_revision="5")
+        with self.assertRaisesRegex(review.QueueError, "different order or source revision"):
+            self.make_preview(self.coverage)
+        self.write_coverage(source_text_sha256="0" * 64)
+        with self.assertRaisesRegex(review.QueueError, "original criteria differ"):
+            self.make_preview(self.coverage)
+        self.write_coverage()
+        self.api.app_space_id = "52"
+        with self.assertRaisesRegex(review.QueueError, "outside the delivery Space"):
+            self.make_preview(self.coverage)
+        self.assertFalse(self.api.requests)
+
+    def test_covered_append_checks_app_revision_and_file_bytes_before_writing(self):
+        self.write_coverage()
+        digest = self.make_preview(self.coverage)
+        with self.assertRaisesRegex(review.QueueError, "coverage was added, removed, or changed"):
+            review.append_review(self.api, self.report, self.preview, digest)
+
+        raw = self.coverage.read_bytes()
+        self.coverage.write_bytes(raw + b"\n")
+        with self.assertRaisesRegex(review.QueueError, "coverage was added, removed, or changed"):
+            review.append_review(self.api, self.report, self.preview, digest, self.coverage)
+        self.coverage.write_bytes(raw)
+
+        self.api.app_revision = "5"
+        with self.assertRaisesRegex(review.QueueError, "Published App revision changed"):
+            review.append_review(self.api, self.report, self.preview, digest, self.coverage)
+        self.assertFalse(self.api.requests)
+
+        self.api.app_revision = "4"
+        self.assertEqual(review.append_review(self.api, self.report, self.preview, digest, self.coverage)["outcome"], "written")
+        self.assertEqual(review.append_review(self.api, self.report, self.preview, digest, self.coverage)["outcome"], "already_present")
+        self.assertEqual(len(self.api.requests), 1)
