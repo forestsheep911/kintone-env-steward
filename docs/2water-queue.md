@@ -4,7 +4,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 凭据按域名绑定到共享 Key Vault `kv-boccaro-shared-e9219`。来源 App 使用 `kintone-2water-login`，中国区开发环境使用 `kintone-steward-cn-dev-login`，原开发环境使用 `kintone-steward-dev-login`。中国区 `Administrator` 已通过只读 App API 核对。据用户说明，该租户可持续创建测试用户，适合角色、组织和权限试跑。
 
-贾维斯邻居开发环境的应用上限以「应用管理 → 许可证的使用情况 → 应用数」为准。2026 年 12 月 2 日核对，上限为 1,000，使用中 10。未启用的 App 也占配额。每次发出需要新建 App 的试跑前，核对最新用量和本单计划新增的数量。若剩余配额不足，先调整试跑安排。上限变更以中国区厂商及该环境的实际回读为准。[Kintone 许可证使用说明](https://cn.kintone.help/k/ja/id/04011)
+贾维斯邻居开发环境的应用上限以「应用管理 → 许可证的使用情况 → 应用数」为准。2026 年 12 月 2 日复核，上限为 1,000，使用中 15，剩余 985。未启用的 App 也计入用量，页面注明 Private 应用组除外。当前 15 张 App 都归属 #36–#50 各自的非公开 Space，均已启用。每次发出需要新建 App 的试跑前，核对最新用量和本单计划新增的数量。若剩余配额不足，先调整试跑安排。上限变更以中国区厂商及该环境的实际回读为准。[应用管理](https://jarvisneighborwhocanlendahand.cybozu.cn/k/admin/app/index) · [Kintone 许可证使用说明](https://us.kintone.help/k/zh/admin/app_admin/confirm_app_license)
 
 ## 虚构试跑发单
 
