@@ -1,0 +1,169 @@
+{
+  "schema_version": "0.2",
+  "plan_id": "exhibition_reporting_delivery",
+  "status": "draft",
+  "provenance": "synthetic",
+  "blueprint": {
+    "blueprint_id": "exhibition_reports",
+    "sha256": "25c297e00dc37ec03de9e215cd769011f477bd082edf9936cffa19393e5b98b6"
+  },
+  "target": {
+    "environment_origin": "https://synthetic.example.invalid",
+    "creation_location": {
+      "kind": "space",
+      "space_id": "12"
+    },
+    "existing_apps_policy": "preserve-all"
+  },
+  "baseline": {
+    "status": "absent"
+  },
+  "dependencies": {
+    "knowledge": "unknown",
+    "requirements": [
+      "核对 Space 12 为本单专用普通私有空间，并确认两次新建所需的配额和权限。"
+    ]
+  },
+  "preconditions": [
+    "新建后逐一回读 App 的 Space 归属，准备验收所需的普通账号和虚构样本。"
+  ],
+  "impact": {
+    "scope": "new-apps-only",
+    "risk": "发布前失败时，无完整配置的 App 可能留在目标 Space。"
+  },
+  "recovery": {
+    "strategy": "stop-and-preserve",
+    "boundaries": [
+      "记录已返回的 App ID 和最新预览修订。恢复前先回读创建结果，避免重复创建。"
+    ],
+    "automatic_rollback": false
+  },
+  "future_execution_gates": [
+    "verified-operation-support",
+    "fresh-target-and-baseline",
+    "resolved-dependencies",
+    "permissions-and-creation-scope",
+    "fresh-preview",
+    "explicit-authorization",
+    "verified-recovery"
+  ],
+  "steps": [
+    {
+      "id": "create_materials",
+      "action": "create_app",
+      "blueprint_app": "materials",
+      "depends_on": []
+    },
+    {
+      "id": "fields_materials",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_materials"
+      },
+      "depends_on": [
+        "create_materials"
+      ]
+    },
+    {
+      "id": "layout_materials",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_materials"
+      },
+      "depends_on": [
+        "fields_materials"
+      ]
+    },
+    {
+      "id": "graphs_materials",
+      "action": "apply_reports",
+      "target": {
+        "created_by": "create_materials"
+      },
+      "depends_on": [
+        "layout_materials"
+      ]
+    },
+    {
+      "id": "deploy_materials",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_materials"
+      },
+      "depends_on": [
+        "graphs_materials"
+      ]
+    },
+    {
+      "id": "create_inspection",
+      "action": "create_app",
+      "blueprint_app": "inspection",
+      "depends_on": []
+    },
+    {
+      "id": "fields_inspection",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_inspection"
+      },
+      "depends_on": [
+        "create_inspection"
+      ]
+    },
+    {
+      "id": "layout_inspection",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_inspection"
+      },
+      "depends_on": [
+        "fields_inspection"
+      ]
+    },
+    {
+      "id": "lists_inspection",
+      "action": "apply_views",
+      "target": {
+        "created_by": "create_inspection"
+      },
+      "depends_on": [
+        "layout_inspection"
+      ]
+    },
+    {
+      "id": "graphs_inspection",
+      "action": "apply_reports",
+      "target": {
+        "created_by": "create_inspection"
+      },
+      "depends_on": [
+        "layout_inspection"
+      ]
+    },
+    {
+      "id": "deploy_inspection",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_inspection"
+      },
+      "depends_on": [
+        "lists_inspection",
+        "graphs_inspection"
+      ]
+    }
+  ],
+  "verification": {
+    "configuration": "read-back-and-compare-to-bound-blueprint",
+    "deployment": "wait-for-completion-then-read-back",
+    "acceptance": [
+      {
+        "blueprint_app": "materials",
+        "criterion": "verify_totals"
+      },
+      {
+        "blueprint_app": "inspection",
+        "criterion": "verify_count"
+      }
+    ]
+  }
+}

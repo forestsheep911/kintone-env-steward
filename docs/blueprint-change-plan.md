@@ -21,6 +21,7 @@ flowchart LR
 ```sh
 npm run validate:blueprint -- tests/fixtures/blueprint-plan/blueprint.synthetic.json
 npm run validate:plan -- tests/fixtures/blueprint-plan/plan.synthetic.json --blueprint tests/fixtures/blueprint-plan/blueprint.synthetic.json
+npm run validate:plan -- tests/fixtures/blueprint-plan/exhibition-plan.synthetic.json --blueprint tests/fixtures/blueprint-plan/exhibition-reports.synthetic.json
 npm test
 ```
 
@@ -95,7 +96,7 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-r
 
 更新已有 App 时，图表 API 会按请求的完整图表集合替换，遗漏的图表会被删除。[更新图表设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
 
-编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤覆盖新建 App、字段、布局和部署。校验器会对包含列表或图表的蓝图报告缺少相应步骤。#48 的列表配置通过工单流程单独绑定目标、提交请求并回读发布结果。
+编译结果是可供变更计划引用的原生配置。变更计划 v0.2 可以纳入列表和图表设置。实际提交时仍需从现场回读绑定具体 Space、已创建 App 和当前预览修订。#48 的列表配置通过工单流程单独完成了这一绑定、提交和发布回读。
 
 ## 离线核对发布回读
 
@@ -109,10 +110,10 @@ node tools/compare-blueprint-readback.mjs compiled.json published-readback.json
 
 已用 #45、#48、#49 留存的正式回读分别核对表单、列表和图表。App 归属、部署状态、权限和业务操作由独立证据确认。需要核对现存列表或图表 ID 是否保持一致时，另存发布前后的 ID 回读。[工单 #45](https://2water.cybozu.com/k/617/show#record=45) · [工单 #48](https://2water.cybozu.com/k/617/show#record=48) · [工单 #49](https://2water.cybozu.com/k/617/show#record=49)
 
-## 变更计划 v0.1
+## 变更计划
 
 结构由 [change-plan.schema.json](../plugins/kintone-env-steward/skills/kintone-env-steward/references/change-plan.schema.json)
-定义，完整样例见 [合成计划](../tests/fixtures/blueprint-plan/plan.synthetic.json)。
+同时定义 v0.1 和 v0.2。v0.1 可参考[联系人合成计划](../tests/fixtures/blueprint-plan/plan.synthetic.json)。v0.2 可参考[巡场与报表合成计划](../tests/fixtures/blueprint-plan/exhibition-plan.synthetic.json)，其中巡场 App 把移动表单、列表和计数图表连在同一条发布依赖链中。
 
 `status` 固定为 `draft`。`blueprint` 绑定蓝图 ID 和命令中提供的蓝图文件原始字节的
 小写 SHA-256 摘要。仅修改空白也会使原摘要失效。工具不规范化、重写或自动更新文件。
@@ -120,8 +121,7 @@ node tools/compare-blueprint-readback.mjs compiled.json published-readback.json
 `target.environment_origin` 必须是规范的 HTTPS origin。验证器要求 URL 的 `origin`
 与原值完全一致，因此拒绝路径、尾部斜杠、账号密码、查询、片段及非规范大小写或端口。
 这个检查不证明域名属于 kintone，也不证明用户有访问权限。
-`creation_location` 只接受 `{ "kind": "environment" }`。
-普通空间和访客空间均未支持。`existing_apps_policy` 固定为 `preserve-all`。
+v0.1 的 `creation_location` 为 `{ "kind": "environment" }`。v0.2 使用 `{ "kind": "space", "space_id": "12" }` 绑定一个普通 Space，空间 ID 用不含前导零的正整数字符串表示。执行前通过现场回读确认 Space 归属、私有状态和权限。`existing_apps_policy` 固定为 `preserve-all`。
 
 `baseline` 有两种闭合形式。
 
@@ -141,22 +141,23 @@ node tools/compare-blueprint-readback.mjs compiled.json published-readback.json
 
 ## 步骤与归属
 
-每个蓝图 App 必须恰好有四个步骤。动作词汇固定，资源和操作含义由契约决定。
+每个蓝图 App 各有一个创建、添字段、排布局和发布步骤。v0.2 按蓝图是否声明列表或图表，分别增加相应步骤。
 
 | action | 对应操作含义 | 配置来源 |
 | --- | --- | --- |
 | `create_app` | `app.create` | `blueprint_app` 指向蓝图 App |
 | `add_fields` | `field.create` | 该 App 的全部蓝图字段 |
 | `apply_layout` | `layout.update` | 该 App 的蓝图布局 |
+| `apply_views` | 设置原生列表（v0.2） | 该 App 的完整蓝图列表集合 |
+| `apply_reports` | 设置原生图表（v0.2） | 该 App 的完整蓝图图表集合 |
 | `deploy_app` | `app.deploy` | 该 App 的未来部署 |
 
 创建后的步骤只接受 `target.created_by`，指向前面的 `create_app` 步骤。
 这只是未来创建结果的引用，不包含伪造的返回 ID。任何步骤都不能指定现存 App ID。
-字段、布局和验收条件只存在于蓝图，步骤不能重复提供目标配置。
+字段、布局、列表、图表和验收条件通过蓝图提供。步骤通过创建引用找到各自的 App。
 
 步骤数组有顺序。步骤 ID 唯一，`depends_on` 只能引用前面已声明的步骤。
-字段步骤必须依赖自身 App 的创建步骤，布局必须通过依赖祖先包含自身 App 的字段步骤，
-部署必须通过依赖祖先包含自身 App 的布局步骤。数组位置正确但依赖链不完整仍然失败。
+字段步骤必须依赖自身 App 的创建步骤，布局必须通过依赖祖先包含自身 App 的字段步骤。v0.2 的列表和图表配置分别依赖同一 App 的布局，允许以任意顺序安排。发布必须依赖该 App 的全部已声明配置。如果没有列表或图表配置，发布直接依赖布局。校验同时核对数组顺序和依赖链。
 不同 App 的步骤可以交错，也可以额外依赖其他 App 的步骤，但其他 App 的阶段不能替代
 当前 App 的前一阶段。名称相同不能建立归属关系。
 

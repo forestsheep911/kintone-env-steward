@@ -44,7 +44,7 @@
       "layout": [
         { "type": "row", "fields": [{ "field": "number", "width": 300 }, { "field": "zone", "width": 200 }] },
         { "type": "row", "fields": [{ "field": "result", "width": 250 }] },
-        { "type": "row", "fields": [{ "field": "memo", "width": 600 }] }
+        { "type": "row", "fields": [{ "field": "memo", "width": 600, "inner_height": 125 }] }
       ],
       "views": [
         {

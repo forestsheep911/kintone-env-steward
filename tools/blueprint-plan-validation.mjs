@@ -9,7 +9,12 @@ const schemas = new Map(['blueprint', 'blueprint-0.2', 'change-plan'].map((name)
   const url = new URL(base + name + '.schema.json', import.meta.url);
   return [name, ajv.compile(JSON.parse(readFileSync(url, 'utf8')))];
 }));
-const phases = ['create_app', 'add_fields', 'apply_layout', 'deploy_app'];
+const optionalConfigurations = [
+  ['views', 'apply_views'],
+  ['reports', 'apply_reports'],
+];
+const corePhases = ['create_app', 'add_fields', 'apply_layout'];
+const phases = [...corePhases, ...optionalConfigurations.map(([, phase]) => phase), 'deploy_app'];
 
 export function blueprintSha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -140,11 +145,13 @@ export function validateChangePlan(plan, blueprint, blueprintBytes) {
   if (!validate(plan)) errors.push(...schemaDiagnostics(validate.errors));
   if (errors.length) return errors;
   const apps = Object.values(blueprint.apps);
-  if (apps.some((app) => app.views)) {
-    errors.push('/blueprint: change plan v0.1 does not cover view configuration steps.');
-  }
-  if (apps.some((app) => app.reports)) {
-    errors.push('/blueprint: change plan v0.1 does not cover report configuration steps.');
+  if (plan.schema_version === '0.1') {
+    if (apps.some((app) => app.views)) {
+      errors.push('/blueprint: change plan v0.1 does not cover view configuration steps.');
+    }
+    if (apps.some((app) => app.reports)) {
+      errors.push('/blueprint: change plan v0.1 does not cover report configuration steps.');
+    }
   }
   if (errors.length) return errors;
 
@@ -188,12 +195,31 @@ export function validateChangePlan(plan, blueprint, blueprintBytes) {
     if (!steps.has(step.id)) steps.set(step.id, { step, owner, ancestors });
   }
   for (const [appIndex, appPhases] of [...owners.values()].entries()) {
-    for (const [phaseIndex, phase] of phases.entries()) {
-      const matches = appPhases.get(phase);
-      if (matches.length !== 1) errors.push(`/apps/[${appIndex}]: exactly one ${phase} step required.`);
-      if (phaseIndex === 0 || matches.length !== 1) continue;
-      const previous = appPhases.get(phases[phaseIndex - 1]);
-      if (previous.length === 1 && !matches[0].ancestors.has(previous[0].id)) errors.push(`/steps/${matches[0].index}/depends_on: same App prior phase must be a dependency ancestor.`);
+    const app = apps[appIndex];
+    const settings = [];
+    for (const [property, phase] of optionalConfigurations) {
+      if (app[property]) settings.push(phase);
+      else if (appPhases.get(phase).length) errors.push(`/apps/[${appIndex}]: ${phase} requires a matching blueprint configuration.`);
+    }
+    const phaseGroups = corePhases.map((phase) => [phase]);
+    if (settings.length) phaseGroups.push(settings);
+    phaseGroups.push(['deploy_app']);
+    let priorIds = [];
+    for (const group of phaseGroups) {
+      const groupIds = [];
+      for (const phase of group) {
+        const matches = appPhases.get(phase);
+        if (matches.length !== 1) {
+          errors.push(`/apps/[${appIndex}]: exactly one ${phase} step required.`);
+          continue;
+        }
+        const [{ id, ancestors, index }] = matches;
+        if (priorIds.some((prior) => !ancestors.has(prior))) {
+          errors.push(`/steps/${index}/depends_on: same App prior phase must be a dependency ancestor.`);
+        }
+        groupIds.push(id);
+      }
+      priorIds = groupIds;
     }
   }
 

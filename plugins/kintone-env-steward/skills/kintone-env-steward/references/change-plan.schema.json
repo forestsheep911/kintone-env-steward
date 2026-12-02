@@ -2,6 +2,40 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
+  "if": {
+    "properties": {
+      "schema_version": { "const": "0.1" }
+    }
+  },
+  "then": {
+    "properties": {
+      "target": {
+        "type": "object",
+        "properties": {
+          "creation_location": { "$ref": "#/$defs/environmentLocation" }
+        }
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": { "not": { "enum": ["apply_views", "apply_reports"] } }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "target": {
+        "type": "object",
+        "properties": {
+          "creation_location": { "$ref": "#/$defs/spaceLocation" }
+        }
+      }
+    }
+  },
   "required": [
     "schema_version",
     "plan_id",
@@ -20,7 +54,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1"
+      "oneOf": [{ "const": "0.1" }, { "const": "0.2" }]
     },
     "plan_id": {
       "$ref": "#/$defs/logicalId"
@@ -63,16 +97,10 @@
           "$ref": "#/$defs/text"
         },
         "creation_location": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "environment"
-            }
-          }
+          "oneOf": [
+            { "$ref": "#/$defs/environmentLocation" },
+            { "$ref": "#/$defs/spaceLocation" }
+          ]
         },
         "existing_apps_policy": {
           "const": "preserve-all"
@@ -270,83 +298,7 @@
                 "$ref": "#/$defs/logicalId"
               },
               "action": {
-                "const": "add_fields"
-              },
-              "target": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "created_by"
-                ],
-                "properties": {
-                  "created_by": {
-                    "$ref": "#/$defs/logicalId"
-                  }
-                }
-              },
-              "depends_on": {
-                "type": "array",
-                "minItems": 0,
-                "items": {
-                  "$ref": "#/$defs/logicalId"
-                },
-                "uniqueItems": true
-              }
-            }
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "action",
-              "target",
-              "depends_on"
-            ],
-            "properties": {
-              "id": {
-                "$ref": "#/$defs/logicalId"
-              },
-              "action": {
-                "const": "apply_layout"
-              },
-              "target": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "created_by"
-                ],
-                "properties": {
-                  "created_by": {
-                    "$ref": "#/$defs/logicalId"
-                  }
-                }
-              },
-              "depends_on": {
-                "type": "array",
-                "minItems": 0,
-                "items": {
-                  "$ref": "#/$defs/logicalId"
-                },
-                "uniqueItems": true
-              }
-            }
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "action",
-              "target",
-              "depends_on"
-            ],
-            "properties": {
-              "id": {
-                "$ref": "#/$defs/logicalId"
-              },
-              "action": {
-                "const": "deploy_app"
+                "enum": ["add_fields", "apply_layout", "apply_views", "apply_reports", "deploy_app"]
               },
               "target": {
                 "type": "object",
@@ -414,6 +366,23 @@
   },
   "$id": "https://kintone-env-steward.invalid/schemas/change-plan/0.1",
   "$defs": {
+    "environmentLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "const": "environment" }
+      }
+    },
+    "spaceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "space_id"],
+      "properties": {
+        "kind": { "const": "space" },
+        "space_id": { "type": "string", "pattern": "^[1-9][0-9]*$" }
+      }
+    },
     "text": {
       "type": "string",
       "pattern": "\\S"

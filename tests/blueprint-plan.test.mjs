@@ -535,6 +535,7 @@ test('compiler emits the native sum and count reports alongside existing form an
   const inspection = compile(reportsPath, 'inspection');
   assert.equal(inspection.status, 0, inspection.stderr);
   const output = JSON.parse(inspection.stdout);
+  assert.deepEqual(output.layout[2].fields[0].size, { width: '600', innerHeight: '125' });
   assert.equal(output.views['待跟进'].filterCond, 'result in ("待跟进")');
   assert.deepEqual(output.reports, {
     '展区待跟进数量': {
@@ -606,4 +607,77 @@ test('v0.1 plan requires coverage before accepting a blueprint with reports', ()
   draft.steps[0].blueprint_app = 'materials';
   draft.verification.acceptance = [{ blueprint_app: 'materials', criterion: 'verify_totals' }];
   assert.match(validateChangePlan(draft, blueprint, source).join('\n'), /does not cover report configuration/);
+});
+
+const exhibitionPlanPath = fixturePath('exhibition-plan');
+const exhibitionPlan = JSON.parse(readFileSync(exhibitionPlanPath));
+const reportsBytes = readFileSync(reportsPath);
+const exhibitionCheck = (draft) => check(draft, reportsBlueprint, reportsBytes).join('\n');
+const planStep = (draft, id) => draft.steps.find((step) => step.id === id);
+
+test('v0.2 plan covers the mobile intake form, lists and count report in a Space', () => {
+  const result = cli('plan', exhibitionPlanPath, '--blueprint', reportsPath);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Valid draft change plan/);
+
+  const alternative = copy(exhibitionPlan);
+  const first = alternative.steps.findIndex(({ id }) => id === 'lists_inspection');
+  const second = alternative.steps.findIndex(({ id }) => id === 'graphs_inspection');
+  [alternative.steps[first], alternative.steps[second]] = [alternative.steps[second], alternative.steps[first]];
+  assert.equal(exhibitionCheck(alternative), '');
+});
+
+test('v0.2 requires a normal Space with a positive decimal ID', () => {
+  for (const location of [
+    { kind: 'environment' },
+    { kind: 'guest-space', space_id: '12' },
+    { kind: 'space' },
+    { kind: 'space', space_id: 12 },
+    { kind: 'space', space_id: '012' },
+    { kind: 'space', space_id: '0' },
+  ]) {
+    const draft = copy(exhibitionPlan);
+    draft.target.creation_location = location;
+    assert.match(exhibitionCheck(draft), /creation_location/);
+  }
+});
+
+test('v0.1 still rejects a native list or report step', () => {
+  for (const action of ['apply_views', 'apply_reports']) {
+    const draft = copy(plan);
+    draft.steps.push({ id: 'settings', action, target: { created_by: 'create_contacts' }, depends_on: ['layout_contacts'] });
+    assert.match(check(draft).join('\n'), /\/steps\/4\/action/);
+  }
+});
+
+test('v0.2 requires exactly one step for each declared list or report collection', () => {
+  for (const [id, action] of [['lists_inspection', 'apply_views'], ['graphs_inspection', 'apply_reports']]) {
+    const missing = copy(exhibitionPlan);
+    missing.steps = missing.steps.filter((step) => step.id !== id);
+    assert.match(exhibitionCheck(missing), new RegExp(`exactly one ${action}`));
+    const duplicate = copy(exhibitionPlan);
+    duplicate.steps.push({ ...planStep(duplicate, id), id: 'extra_configuration' });
+    assert.match(exhibitionCheck(duplicate), new RegExp(`exactly one ${action}`));
+  }
+});
+
+test('v0.2 binds each settings step to a matching App and that App’s layout', () => {
+  const wrongOwner = copy(exhibitionPlan);
+  Object.assign(planStep(wrongOwner, 'lists_inspection'), {
+    target: { created_by: 'create_materials' },
+    depends_on: ['layout_materials'],
+  });
+  assert.match(exhibitionCheck(wrongOwner), /apply_views requires a matching blueprint configuration/);
+
+  const wrongLayout = copy(exhibitionPlan);
+  planStep(wrongLayout, 'graphs_inspection').depends_on = ['layout_materials', 'fields_inspection'];
+  assert.match(exhibitionCheck(wrongLayout), /same App prior phase/);
+});
+
+test('v0.2 deployment requires both settings steps when an App declares lists and reports', () => {
+  for (const dependency of ['lists_inspection', 'graphs_inspection']) {
+    const draft = copy(exhibitionPlan);
+    planStep(draft, 'deploy_inspection').depends_on = [dependency];
+    assert.match(exhibitionCheck(draft), /same App prior phase/);
+  }
 });
