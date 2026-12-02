@@ -238,6 +238,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #42 使用两个不同的普通账号，分别从日语和英语表单保存记录 #3 和 #4。发单方从三种语言的待处理列表都打开了记录 #4，名单均为 A01、B01、R01。已完成的 A02 只在全部记录中出现，混合语言备注逐字保留。保存前回读样本，保存后核对同一 ID、列表成员和创建者。此场景已加入工作台源码的交付预设。[工单 #42](https://2water.cybozu.com/k/617/show#record=42)
 
+送验前可以用 `node tools/check-localized-app.mjs <三语复验证据.json>` 核对原生发布配置。按 [证据格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/localized-app-review.schema.json) 提供已确认词条和同一 App 的四组正式回读（default、zh、ja、en）。工具按字段代码、下拉选项序号和正式视图 ID 对齐，核对各语言的词条、列表列序、排序及单一下拉字段的筛选等价。#42 的列表对象键保留默认中文名称，实际显示名称从各条目的 `name` 读取。普通账号实际可见的记录继续按页面和记录 API 复验。
+
 API 复验使用实际查记录的账号，以 `lang=user` 读取对应视图的筛选与排序，再用同一身份查询记录并核对 ID。语言词条单独从 `lang=zh`、`ja`、`en` 的设置回读。#42 的三语待处理视图都为 2141，筛选选项分别返回「待处理」「未対応」「Open」。复验账号固定简体中文时，直接用日英筛选查记录返回 400，切换请求头仍是该结果；用同一身份读取的筛选条件则查回记录 #1、#3、#4。三语原生页面的同一记录集合以普通角色实际操作为证。[获取列表设置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/get-views/) · [获取记录](https://kintone.dev/en/docs/kintone/rest-api/records/get-records/)
 
 ### 应用维护与恢复

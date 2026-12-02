@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/intake/localized-app-review/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "glossary", "readbacks"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "glossary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app_name", "fields", "dropdowns", "views"],
+      "properties": {
+        "app_name": { "$ref": "#/$defs/names" },
+        "fields": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/names" }
+        },
+        "dropdowns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/index" },
+            "additionalProperties": { "$ref": "#/$defs/names" }
+          }
+        },
+        "views": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["names", "columns", "sort"],
+            "properties": {
+              "names": { "$ref": "#/$defs/names" },
+              "columns": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": { "$ref": "#/$defs/text" }
+              },
+              "sort": { "type": "string" },
+              "filter": {
+                "type": "object", "additionalProperties": false,
+                "required": ["field", "option_indices"],
+                "properties": {
+                  "field": { "$ref": "#/$defs/text" },
+                  "option_indices": {
+                    "type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": { "$ref": "#/$defs/index" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "readbacks": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default", "zh", "ja", "en"],
+      "properties": {
+        "default": { "$ref": "#/$defs/readback" },
+        "zh": { "$ref": "#/$defs/readback" },
+        "ja": { "$ref": "#/$defs/readback" },
+        "en": { "$ref": "#/$defs/readback" }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "index": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "names": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default", "zh", "ja", "en"],
+      "properties": {
+        "default": { "$ref": "#/$defs/text" },
+        "zh": { "$ref": "#/$defs/text" },
+        "ja": { "$ref": "#/$defs/text" },
+        "en": { "$ref": "#/$defs/text" }
+      }
+    },
+    "readback": {
+      "type": "object", "additionalProperties": false,
+      "required": ["settings", "fields", "lists"],
+      "properties": {
+        "settings": {
+          "type": "object", "required": ["revision", "name"],
+          "properties": { "revision": { "$ref": "#/$defs/revision" }, "name": { "$ref": "#/$defs/text" } }
+        },
+        "fields": {
+          "type": "object", "required": ["revision", "properties"],
+          "properties": { "revision": { "$ref": "#/$defs/revision" }, "properties": { "type": "object" } }
+        },
+        "lists": {
+          "type": "object", "required": ["revision", "views"],
+          "properties": { "revision": { "$ref": "#/$defs/revision" }, "views": { "type": "object" } }
+        }
+      }
+    }
+  }
+}
