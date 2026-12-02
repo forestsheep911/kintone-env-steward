@@ -117,6 +117,19 @@ test('includes the observed mobile-to-report checks in the selected preset', () 
   assert.match(acceptance[2], /other groups stay unchanged, and clicking the bar reveals the new record/);
 });
 
+test('includes the native handoff and asks for an explicit repeat-transfer rule', () => {
+  const section = formatDeliveryPreferences({ presets: ['approvedRecordHandoff'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /原生 App Action/);
+  assert.match(section, /一张申请可对应几张执行单，以及来源编号能否改写/);
+  assert.match(section, /取消后无新增/);
+  assert.match(section, /原申请的 ID、修订和内容/);
+  assert.match(section, /若只准转一次，另验第二次提交被拒/);
+  assert.doesNotMatch(
+    formatDeliveryPreferences({ presets: ['approvedRecordHandoff'], appStructure: 'single' }),
+    /放行后从申请带入执行单/,
+  );
+});
+
 test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
   const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
   assert.match(numberOnly, /在途时间重叠的新建请求/);
