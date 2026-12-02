@@ -37,7 +37,7 @@ export function deriveSystemClusters(apps) {
       kind: "connected-system",
       confidence: "high",
       app_ids: appIds,
-      evidence: ["字段 Lookup 或相关记录形成显式 App 关系"]
+      evidence: ["已发布配置中存在显式 App 关系"]
     }));
 
   const bySpace = new Map();
@@ -59,7 +59,7 @@ export function deriveSystemClusters(apps) {
   }
   return {
     schema_version: "0.1",
-    basis: "仅以已发布 App 的 schema 关系作为硬证据；Space 仅作低置信辅助分组，不分析记录内容。",
+    basis: "以已发布配置的 Lookup、关联记录和应用动作作为显式关系证据。Space 用于低置信候选分组。",
     candidates,
     standalone_app_ids: apps.map(({ id }) => String(id)).filter((id) => !included.has(id)).sort(compareIds)
   };

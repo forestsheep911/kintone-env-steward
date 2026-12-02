@@ -22,6 +22,38 @@ const summarizePermission = (response, appLevel = false) => {
 const summarizeNotifications = (response) => ({ rule_count: (response.notifications ?? []).length, entity_types: entities(response.notifications), notify_to_commenter: response.notifyToCommenter ?? null });
 const hosts = (files) => [...new Set((files ?? []).map(({ url }) => { try { return new URL(url).host; } catch { return null; } }).filter(Boolean))].sort();
 
+function summarizeActions({ actions, revision }) {
+  const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
+  const id = (value) => typeof value === "string" && /^[1-9][0-9]*$/.test(value);
+  const invalid = () => new Error("Unrecognized App settings response: actions");
+  if (typeof revision !== "string" || !/^[0-9]+$/.test(revision)) throw invalid();
+
+  const details = Object.values(actions).map((action) => {
+    if (!id(action?.id) || !nonempty(action.name) || !id(action.destApp?.app) ||
+        !Array.isArray(action.mappings) || typeof action.filterCond !== "string") throw invalid();
+
+    const mappings = action.mappings.map((mapping) => {
+      const sourceType = mapping?.srcType;
+      if (!["FIELD", "RECORD_URL"].includes(sourceType) || !nonempty(mapping.destField) ||
+          (sourceType === "FIELD" && !nonempty(mapping.srcField))) throw invalid();
+      return {
+        source_type: sourceType,
+        source_field: sourceType === "FIELD" ? mapping.srcField : null,
+        destination_field: mapping.destField,
+      };
+    });
+
+    return {
+      id: action.id,
+      name: action.name,
+      destination_app_id: action.destApp.app,
+      condition_configured: action.filterCond.trim() !== "",
+      mappings,
+    };
+  });
+  return { count: details.length, revision, details };
+}
+
 export function summarize(key, value) {
   const collection = { views: "views", graphs: "reports", app_permissions: "rights", record_permissions: "rights", field_permissions: "rights", actions: "actions", plugins: "plugins" }[key];
   const arrayKeys = ["app_permissions", "record_permissions", "field_permissions", "plugins"];
@@ -38,7 +70,7 @@ export function summarize(key, value) {
   if (key === "app_permissions") return summarizePermission(value, true);
   if (["record_permissions", "field_permissions"].includes(key)) return summarizePermission(value);
   if (key.endsWith("notifications")) return summarizeNotifications(value);
-  if (key === "actions") return { count: listValues(value.actions).length };
+  if (key === "actions") return summarizeActions(value);
   if (key === "plugins") { const plugins = value.plugins ?? []; return { count: plugins.length, enabled_count: plugins.filter(({ enabled }) => enabled).length }; }
   if (key === "admin_notes") return { present: Boolean(String(value.content ?? "").trim()), length: String(value.content ?? "").length, included_in_template_and_duplicates: value.includeInTemplateAndDuplicates ?? null };
   return {};

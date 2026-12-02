@@ -25,8 +25,9 @@ const severityName = {
 };
 
 function appDetail(app) {
-  const relationships = app.relationships.length
-    ? app.relationships
+  const fieldRelationships = app.relationships.filter(({ kind }) => kind !== "action");
+  const relationships = fieldRelationships.length
+    ? fieldRelationships
         .map(
           ({ kind, label, relatedApp }) =>
             `<li>${kind === "lookup" ? "Lookup" : "关联记录"}：${escapeHtml(label)} → App ${escapeHtml(relatedApp)}</li>`,
@@ -36,6 +37,17 @@ function appDetail(app) {
   const process = app.process.enabled
     ? `<li>流程：${app.process.states.map(escapeHtml).join(" → ")}</li>`
     : "<li>流程管理未启用</li>";
+  const appActions = app.audit.appActions?.length
+    ? `<li>应用动作<ul>${app.audit.appActions.map((action) => {
+        const targetName = action.destination_app_name ? ` ${escapeHtml(action.destination_app_name)}` : "";
+        const mappings = action.mappings.map((mapping) => {
+          const source = mapping.source_type === "RECORD_URL" ? "记录链接" : escapeHtml(mapping.source_field_label || mapping.source_field);
+          const destination = escapeHtml(mapping.destination_field_label || mapping.destination_field);
+          return `<li title="${escapeHtml(mapping.source_field || "记录链接")} → ${escapeHtml(mapping.destination_field)}">${source} → ${destination}</li>`;
+        }).join("");
+        return `<li>${escapeHtml(action.name)} → App ${escapeHtml(action.destination_app_id)}${targetName}${action.condition_configured ? "（已配置条件）" : ""}${mappings ? `<ul>${mappings}</ul>` : ""}</li>`;
+      }).join("")}</ul></li>`
+    : app.audit.actionCount == null ? "" : `<li>应用动作 ${escapeHtml(app.audit.actionCount)} 个</li>`;
   const flags = [
     app.lifecycleCandidate ? "<li>名称带有实验/测试/旧版信号</li>" : "",
     app.secretFields.length
@@ -71,7 +83,8 @@ function appDetail(app) {
         <li>子表 ${app.subtableCount} 个；附件字段 ${app.attachmentCount} 个</li>
         ${app.audit.views !== null ? `<li>后台审计：视图 ${app.audit.views}、图表 ${app.audit.graphs}、App 权限规则 ${app.audit.appPermissionRules}、记录权限规则 ${app.audit.recordPermissionRules}、字段权限规则 ${app.audit.fieldPermissionRules}</li>` : "<li>后台设置 REST 审计未启用</li>"}
         ${app.audit.views !== null ? `<li>自定义文件 ${app.audit.customizationFileCount} 个；插件 ${app.audit.pluginCount} 个；管理员备注：${app.audit.adminNotePresent ? "有" : "无"}</li>` : ""}
-        ${app.audit.views !== null ? `<li>通知规则 ${app.audit.notificationRuleCount} 条；Action ${app.audit.actionCount} 个</li>` : ""}
+        ${app.audit.views !== null ? `<li>通知规则 ${app.audit.notificationRuleCount} 条</li>` : ""}
+        ${appActions}
         ${process}
         ${relationships}
         ${flags}

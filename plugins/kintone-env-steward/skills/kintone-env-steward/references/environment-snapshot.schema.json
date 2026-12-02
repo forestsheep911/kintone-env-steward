@@ -103,7 +103,17 @@
           "layout": { "type": ["object", "null"] },
           "process": { "type": ["object", "null"] },
           "general": { "type": ["object", "null"] },
-          "audit": { "type": "object" }
+          "audit": {
+            "type": "object",
+            "properties": {
+              "actions": {
+                "anyOf": [
+                  { "$ref": "#/$defs/appActionAudit" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -140,6 +150,46 @@
           "error": { "type": "string" }
         }
       }
+    }
+  },
+  "$defs": {
+    "appActionAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "revision": { "type": "string", "pattern": "^[0-9]+$" },
+        "details": {
+          "description": "Absent from older snapshots that retain only the count.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "destination_app_id", "condition_configured", "mappings"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+              "name": { "type": "string", "minLength": 1 },
+              "destination_app_id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+              "condition_configured": { "type": "boolean" },
+              "mappings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["source_type", "source_field", "destination_field"],
+                  "properties": {
+                    "source_type": { "enum": ["FIELD", "RECORD_URL"] },
+                    "source_field": { "type": ["string", "null"], "minLength": 1 },
+                    "destination_field": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dependentRequired": { "details": ["revision"] }
     }
   }
 }

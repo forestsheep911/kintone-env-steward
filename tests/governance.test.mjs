@@ -55,6 +55,58 @@ test("REST summaries distinguish empty settings from unrecognized responses", ()
   assert.equal(summarize("record_permissions", { rights: [] }).rule_count, 0);
 });
 
+test("App Action audit records same-tenant targets and field mappings without retaining filters or people", () => {
+  const action = {
+    id: "14",
+    name: "Start fulfillment",
+    destApp: { app: "2", code: "Internal" },
+    mappings: [
+      { srcType: "FIELD", srcField: "request_id", destField: "source_id" },
+      { srcType: "RECORD_URL", destField: "request_link" },
+    ],
+    filterCond: 'reviewer in ("private-login")',
+    entities: [{ type: "USER", code: "private-login" }],
+  };
+  const summary = summarize("actions", { actions: { transfer: action }, revision: "7" });
+  assert.deepEqual(summary, {
+    count: 1,
+    revision: "7",
+    details: [{
+      id: "14", name: "Start fulfillment", destination_app_id: "2", condition_configured: true,
+      mappings: [
+        { source_type: "FIELD", source_field: "request_id", destination_field: "source_id" },
+        { source_type: "RECORD_URL", source_field: null, destination_field: "request_link" },
+      ],
+    }],
+  });
+  const s = fixture();
+  s.assets.apps.push({ appId: "2", name: "Fulfillment" });
+  s.configurations["1"].audit.actions = summary;
+  s.configurations["1"].fields = { properties: { request_id: { code: "request_id", label: "Request number", type: "SINGLE_LINE_TEXT" } } };
+  s.configurations["2"] = { fields: { properties: { source_id: { code: "source_id", label: "Origin request", type: "SINGLE_LINE_TEXT" } } } };
+  const [handoff] = buildReportModel(s).apps[0].audit.appActions;
+  assert.equal(handoff.destination_app_name, "Fulfillment");
+  assert.equal(handoff.mappings[0].source_field_label, "Request number");
+  assert.equal(handoff.mappings[0].destination_field_label, "Origin request");
+  assert.deepEqual(buildReportModel(s).apps[0].relationships, [
+    { kind: "action", code: "14", label: "Start fulfillment", relatedApp: "2" },
+  ]);
+  assert.deepEqual(buildReportModel(s).systemClusters.candidates[0].app_ids, ["1", "2"]);
+  summary.details[0].destination_app_id = "1";
+  assert.deepEqual(buildReportModel(s).apps[0].relationships, []);
+  assert.equal(buildReportModel(s).apps[0].audit.appActions[0].destination_app_name, "Fixture");
+  summary.details[0].destination_app_id = "2";
+  s.assets.apps.pop();
+  assert.equal(buildReportModel(s).apps[0].audit.appActions[0].destination_app_name, null);
+  assert.equal(buildReportModel(s).apps[0].audit.appActions[0].mappings[0].destination_field_label, null);
+  s.configurations["1"].audit.actions = { count: 1 };
+  assert.equal(buildReportModel(s).apps[0].audit.appActions, null);
+  assert.equal(buildReportModel(s).apps[0].audit.actionCount, 1);
+  assert.deepEqual(summarize("actions", { actions: {}, revision: "7" }), { count: 0, revision: "7", details: [] });
+  action.mappings[0].srcField = undefined;
+  assert.throws(() => summarize("actions", { actions: { transfer: action }, revision: "7" }), /Unrecognized/);
+});
+
 test("notification finding requires all three collected counts", () => {
   const s = fixture();
   assert.equal(has(s, "GOV-OPS-002"), false);

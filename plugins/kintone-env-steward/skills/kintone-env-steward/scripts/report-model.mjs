@@ -62,10 +62,20 @@ export function buildReportModel(snapshot, { businessSystemMap = null } = {}) {
   const deploymentByApp = new Map(
     (snapshot.deployment?.apps ?? []).map(({ app, status }) => [String(app), status]),
   );
+  const appNames = new Map(snapshot.assets.apps.map(({ appId, name }) => [String(appId), name]));
+  const fieldsByApp = new Map(snapshot.assets.apps.map(({ appId }) => [
+    String(appId),
+    flattenFields(snapshot.configurations?.[appId]?.fields?.properties),
+  ]));
+  const labelsByApp = new Map([...fieldsByApp].map(([appId, fields]) => [
+    appId,
+    new Map(fields.map(({ code, label }) => [code, label])),
+  ]));
 
   const apps = snapshot.assets.apps.map((asset) => {
+    const appId = String(asset.appId);
     const configuration = snapshot.configurations?.[asset.appId] ?? {};
-    const fields = flattenFields(configuration.fields?.properties);
+    const fields = fieldsByApp.get(appId);
     const customFields = fields.filter(({ type }) => !SYSTEM_FIELD_TYPES.has(type));
     const typeCounts = Object.fromEntries(
       Object.entries(
@@ -91,6 +101,15 @@ export function buildReportModel(snapshot, { businessSystemMap = null } = {}) {
         label,
         relatedApp: String(referenceTable.relatedApp.app),
       }));
+    const appActions = configuration.audit?.actions?.details;
+    const actionLinks = (appActions ?? [])
+      .filter(({ destination_app_id }) => destination_app_id !== appId)
+      .map(({ id, name, destination_app_id }) => ({
+        kind: "action",
+        code: id,
+        label: name,
+        relatedApp: destination_app_id,
+      }));
     const secretFields = fields
       .filter(({ code, label }) => SECRET_PATTERN.test(`${code} ${label}`))
       .map(({ code, label, type }) => ({ code, label, type }));
@@ -111,7 +130,7 @@ export function buildReportModel(snapshot, { businessSystemMap = null } = {}) {
         .map(({ code, label, type }) => ({ code, label, type })),
       subtableCount: fields.filter(({ type }) => type === "SUBTABLE").length,
       attachmentCount: fields.filter(({ type }) => type === "FILE").length,
-      relationships: [...lookups, ...references],
+      relationships: [...lookups, ...references, ...actionLinks],
       process: {
         enabled: Boolean(configuration.process?.enable),
         states: configuration.process?.enable
@@ -140,6 +159,15 @@ export function buildReportModel(snapshot, { businessSystemMap = null } = {}) {
         fieldPermissionRules: configuration.audit?.field_permissions?.rule_count ?? null,
         pluginCount: configuration.audit?.plugins?.count ?? null,
         actionCount: configuration.audit?.actions?.count ?? null,
+        appActions: appActions?.map((action) => ({
+          ...action,
+          destination_app_name: appNames.get(action.destination_app_id) ?? null,
+          mappings: action.mappings.map((mapping) => ({
+            ...mapping,
+            source_field_label: labelsByApp.get(appId).get(mapping.source_field) ?? null,
+            destination_field_label: labelsByApp.get(action.destination_app_id)?.get(mapping.destination_field) ?? null,
+          })),
+        })) ?? null,
         notificationRuleCount: knownSum(["general_notifications", "per_record_notifications", "reminder_notifications"].map((key) => configuration.audit?.[key]?.rule_count)),
         customizationFileCount: knownSum(["desktop", "mobile"].flatMap((device) => [configuration.audit?.customization?.[device]?.js_count, configuration.audit?.customization?.[device]?.css_count])),
         adminNotePresent: configuration.audit?.admin_notes?.present ?? null,
