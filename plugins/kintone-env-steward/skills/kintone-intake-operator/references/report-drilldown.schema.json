@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/intake/report-drilldown/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "expected", "browser_observed"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "expected": { "$ref": "#/$defs/report" },
+    "browser_observed": { "$ref": "#/$defs/report" }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report_url", "published_revision", "groups"],
+      "properties": {
+        "report_url": { "type": "string", "pattern": "^https://[^/?#@\\s\\\\]+/k/[1-9][0-9]*/report\\?report=[1-9][0-9]*$" },
+        "published_revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "bucket", "total", "record_keys"],
+      "properties": {
+        "role": { "$ref": "#/$defs/text" },
+        "bucket": { "$ref": "#/$defs/text" },
+        "total": { "type": "number" },
+        "record_keys": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } }
+      }
+    }
+  }
+}
