@@ -64,6 +64,8 @@ v0.2 可以表示普通行、原生明细表和字段组。使用 [v0.2 Schema](
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-inspection.synthetic.json packing
 ```
 
+#45 在新的私有 Space 10 / App 10 使用同一份蓝图的编译输出来发布表单。保存蓝图摘要、编译结果，以及绑定 App 和修订的字段及布局请求。发布后从正式 API 回读，对照 #44 核实必填、唯一、列顺序、字段宽度和分组默认收起的状态。普通账号从 390×844 的原生移动网页重跑必填提示、两行录入和从电脑补备注。电脑补写后核对原记录 ID、两条明细 ID、行序和值。这次实测覆盖字段与表单布局的重建，列表、权限和 Space 说明按各自的交付步骤配置。[工单 #44](https://2water.cybozu.com/k/617/show#record=44) · [工单 #45](https://2water.cybozu.com/k/617/show#record=45)
+
 离线编译器仅生成表单配置。v0.1 变更计划仍是离线契约，其目标位置约束沿用原定义。编译结果没有环境、App ID、预览修订或部署动作。
 
 ## 变更计划 v0.1
