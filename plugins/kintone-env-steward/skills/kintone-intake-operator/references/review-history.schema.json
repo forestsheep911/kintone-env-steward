@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "2water locally verified review history",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "orders"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "verified_send_revisions", "reviews"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+          "verified_send_revisions": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/revision"},
+            "uniqueItems": true
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_revision", "written_revision", "send_revision", "binding", "result", "report_sha256"],
+              "properties": {
+                "source_revision": {"$ref": "#/$defs/revision"},
+                "written_revision": {"$ref": "#/$defs/revision"},
+                "send_revision": {
+                  "anyOf": [{"$ref": "#/$defs/revision"}, {"type": "null"}]
+                },
+                "binding": {"enum": ["exact_first_observed", "exact_later_observed", "first_observed_wait_reason_only", "later_observed_wait_reason_only", "intervening_updates", "no_prior_verified_send"]},
+                "result": {"enum": ["passed", "failed", "partial"]},
+                "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "revision": {"type": "integer", "minimum": 1}
+  }
+}
