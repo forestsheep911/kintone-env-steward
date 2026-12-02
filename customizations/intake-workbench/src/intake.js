@@ -111,14 +111,21 @@ export function currentDelivery(request) {
 
 export function formalDeliveryNotes(request) {
   const text = request.deliveryNotes;
-  if (request.deliveryUrl && ['待验收', '已交付'].includes(request.status)) {
-    const marker = [...text.matchAll(/^正式交付(?:说明)?(?:[：:]|[ \t]*\r?$)/gm)].at(-1);
-    if (marker) {
-      const sections = notesAfterMarker(text, marker);
-      if (sections.notes) return sections;
-    }
-  }
-  return { notes: text, history: '' };
+  const original = { notes: text, history: '' };
+  if (!request.deliveryUrl || !['待验收', '已交付'].includes(request.status)) return original;
+
+  const marker = [...text.matchAll(/^正式交付(?:说明)?(?:[：:]|[ \t]*\r?$)/gm)].at(-1);
+  const marked = marker && notesAfterMarker(text, marker);
+  const sections = marked?.notes ? marked : original;
+  const reviewMarker = /(?:^|\r?\n[ \t]*\r?\n)(?=独立复验通过[：:][ \t]*\S)/.exec(sections.notes);
+  if (!reviewMarker) return sections;
+
+  const reviewStart = reviewMarker.index + reviewMarker[0].length;
+  return {
+    notes: sections.notes.slice(0, reviewStart).trimEnd(),
+    history: sections.history,
+    review: sections.notes.slice(reviewStart),
+  };
 }
 
 function recordsUrl(kintone) {

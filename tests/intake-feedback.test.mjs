@@ -177,3 +177,26 @@ test('formal delivery notes distinguish the current summary from retained trial 
   assert.deepEqual(formalDeliveryNotes({ ...reviewing, deliveryNotes: notes }), { notes, history: '' });
   assert.deepEqual(formalDeliveryNotes({ ...reviewing, deliveryUrl: '' }), { notes: reviewing.deliveryNotes, history: '' });
 });
+
+test('independent review is displayed apart from delivery and leaves formal acceptance pending', () => {
+  const history = '制作中等待普通角色账号。\r\n\r\n独立复验通过：这是上次发布。';
+  const notes = '私有 Space 首页包含各角色的入口。';
+  const review = '独立复验通过：普通账号读到样本。\r\n\r\n独立复验通过：复查同一记录。';
+  const reviewing = normalize({
+    ...source, 状态: { value: '待验收' }, acceptance_status: { value: '待确认' },
+    delivery_notes: { value: `${history}\r\n\r\n正式交付：${notes}\r\n\r\n${review}` },
+  });
+  assert.deepEqual(formalDeliveryNotes(reviewing), { notes, history, review });
+  assert.deepEqual(formalDeliveryNotes({ ...reviewing, deliveryNotes: `${notes}\n\n${review}` }), { notes, history: '', review });
+  assert.equal(displayedStatus(reviewing), '待验收');
+  assert.equal(reviewing.acceptance, '待确认');
+  assert.equal(nextStep(reviewing).title, '登记客户答复并处理验收');
+});
+
+test('an incidental mention of independent review stays in the original delivery notes', () => {
+  const notes = '本单用「独立复验通过：」作为示例。\n独立复验通过：这一行属于同一段记录。';
+  const reviewing = normalize({ ...source, 状态: { value: '待验收' }, delivery_notes: { value: notes } });
+  assert.deepEqual(formalDeliveryNotes(reviewing), { notes, history: '' });
+  const draft = `${notes}\n\n独立复验通过：先在试用环境测试。`;
+  assert.deepEqual(formalDeliveryNotes({ ...reviewing, status: '制作中', deliveryNotes: draft }), { notes: draft, history: '' });
+});

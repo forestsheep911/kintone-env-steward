@@ -76,8 +76,8 @@ function Delivery({ request, latest, onSelect }) {
   const { t, valueLabel } = useLocale();
   const entry = currentDelivery(request);
   const progress = entry && entry.kind !== 'review' ? entry : null;
-  const { notes, history } = progress ?? formalDeliveryNotes(request);
-  const hasCurrentNotes = Boolean(progress || history);
+  const { notes, history, review } = progress ?? formalDeliveryNotes(request);
+  const hasCurrentNotes = Boolean(progress || history || review);
   const entryLabels = { workspace: 'openWorkspace', trial: 'openTrial', review: 'openReviewDelivery' };
   return (
     <Section title={t('deliveryAndAcceptance')} icon="link">
@@ -88,6 +88,7 @@ function Delivery({ request, latest, onSelect }) {
             {t(entryLabels[entry.kind])}
           </Button>}
         {hasCurrentNotes && notes && <TextBlock title={t(progress ? 'currentProgress' : 'deliveryNotes')} content={notes} />}
+        {review && <TextBlock title={t('independentReview')} content={review} />}
         {history &&
           <Box component="details" sx={{ color: 'text.secondary' }}>
             <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>{t('previousProgress')}</Typography>
