@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.kintone-env-steward/schemas/app-action-preview-input.v0.1.json",
+  "title": "App Action request preview input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target", "readback", "action"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "space_id", "source_app_id", "destination_app_id"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/origin" },
+        "space_id": { "$ref": "#/$defs/id" },
+        "source_app_id": { "$ref": "#/$defs/id" },
+        "destination_app_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "readback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "space", "source", "destination"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/origin" },
+        "space": {
+          "type": "object",
+          "required": ["id", "isPrivate", "isGuest", "attachedApps"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "isPrivate": { "const": true },
+            "isGuest": { "const": false },
+            "attachedApps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["appId"],
+                "properties": { "appId": { "$ref": "#/$defs/id" } }
+              }
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["app", "draft_form", "draft_actions"],
+          "properties": {
+            "app": { "$ref": "#/$defs/app" },
+            "draft_form": { "$ref": "#/$defs/form" },
+            "draft_actions": {
+              "type": "object",
+              "required": ["revision", "actions"],
+              "properties": {
+                "revision": { "$ref": "#/$defs/id" },
+                "actions": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["name", "index"],
+                    "properties": {
+                      "name": { "$ref": "#/$defs/name" },
+                      "index": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["app", "published_form"],
+          "properties": {
+            "app": { "$ref": "#/$defs/app" },
+            "published_form": { "$ref": "#/$defs/form" }
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mappings", "entities", "condition"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "mappings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["srcType", "srcField", "destField"],
+                "properties": {
+                  "srcType": { "const": "FIELD" },
+                  "srcField": { "$ref": "#/$defs/nonblank" },
+                  "destField": { "$ref": "#/$defs/nonblank" }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["srcType", "destField"],
+                "properties": {
+                  "srcType": { "const": "RECORD_URL" },
+                  "destField": { "$ref": "#/$defs/nonblank" }
+                }
+              }
+            ]
+          }
+        },
+        "entities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "code"],
+            "properties": {
+              "type": { "enum": ["USER", "GROUP", "ORGANIZATION"] },
+              "code": { "$ref": "#/$defs/nonblank" }
+            }
+          }
+        },
+        "condition": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field", "options"],
+              "properties": {
+                "field": { "type": "string", "pattern": "^[\\p{L}\\p{N}\\p{M}_]+$" },
+                "options": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/nonblank" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "name": { "type": "string", "pattern": "\\S", "maxLength": 32 },
+    "nonblank": { "type": "string", "pattern": "\\S" },
+    "origin": { "type": "string", "pattern": "^https://" },
+    "app": {
+      "type": "object",
+      "required": ["appId", "spaceId"],
+      "properties": {
+        "appId": { "$ref": "#/$defs/id" },
+        "spaceId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "form": {
+      "type": "object",
+      "required": ["revision", "properties"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/id" },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["code", "type"],
+            "properties": {
+              "code": { "$ref": "#/$defs/nonblank" },
+              "type": { "$ref": "#/$defs/nonblank" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

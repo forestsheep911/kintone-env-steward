@@ -145,6 +145,10 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 通过 API 管理应用动作时，从源 App 的 `preview/app/actions` 读取现有动作、顺序和修订，核对源字段、目标 App 和目标字段代码后预览整个集合。更新用 `PUT /k/v1/preview/app/actions.json`，遗漏的动作会被删除。保留现有动作和顺序，避免覆盖其他草稿；发布后读回正式设置，再按角色实测按钮和目标表单。#27 的已发布动作经官方 API 读回，包含目标 App、四项映射、可用对象和放行筛选。[更新动作设置](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-action-settings/)
 
+用 `node tools/prepare-app-action.mjs <输入.json>` 为同一非公开普通 Space 内的两个 App 生成离线预览。输入按 Schema 放入 Space 和 App 信息、源 App 同一修订的草稿字段与动作、目标 App 的正式字段，以及拟配置的动作。支持普通单行和多行文本的同类型映射、记录链接、下拉或单选条件，以及显式指定可用对象。现有同名动作沿用原顺序，其他动作只带名称和顺序保留。完全匹配时输出 `already_matches`。有差异时输出绑定修订的请求。预览不连接目标环境。[输入 Schema](../plugins/kintone-env-steward/skills/kintone-env-steward/references/app-action-preview-input.schema.json) · [支持的原生字段组合](https://jp.kintone.help/k/en/app/appaction/copy_appaction)
+
+提交前重新读取源草稿修订和目标字段版本，核对输入摘要。发出请求后，回读源 App 完整草稿动作以确认其他动作仍在，按授权发布后再比较正式读回。归档改动前的源动作集合。恢复已有动作时从当前草稿保留其他名称和顺序，并还原被改动作的原配置。恢复新建动作时从当前集合仅移除本次新增名称。回退也使用最新修订并作回读。
+
 ### 同一业务编号只登记一次
 
 业务编号在同一 App 唯一时，用必填单行文本启用「禁止重复」。Kintone 将该字段限制为最多 64 字符。给已有台账启用时，先检查历史空值、重复值和超长编号，并确认处理范围。提交响应不明时，先用原业务编号读回应用，核对内容与预期是否一致。[原生单行文本设置](https://jp.kintone.help/k/en/app/form/form_parts/text_single-line) · [历史重复值](https://jp.kintone.help/k/en/trouble_shooting/app_qa/check_duplicate)
