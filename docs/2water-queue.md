@@ -197,6 +197,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 适用于维护期间暂停普通用户访问，指定维护人员仍需从原生界面查看数据的场景。开工前写明维护人员名单，以及哪些业务账号和接口需要停用。用同一个 Space 入口和样本记录，在开启前、维护中、恢复后分别验证普通角色与指定维护人员。需要核对 REST 时，写清认证方式和接口。恢复后重新打开设置确认开关已关闭，再对照样本记录和权限。
 
+维护开关在「设置 → 操作管理 → 应用的维护模式」。中国区开发环境的提示说明保存立即生效，无需更新应用。该环境公开列出的 REST API 及通用设置的读取、写入 Schema 均未列出维护模式。App 页面的 `kintone.app.isMaintenanceMode()` 可读取当前状态。做只读复查时直接重开原生设置核对开关和名单，然后取消关闭对话框。[公开 REST API 列表](https://kintone.dev/en/docs/kintone/rest-api/apis/get-apis/) · [检查维护状态的 JavaScript API](https://kintone.dev/en/docs/kintone/js-api/app/is-maintenance-mode/)
+
 中国区开发环境的 #43 在制作和独立复验两轮中均观察到，普通角色的列表和直达详情显示维护提示，密码认证的单条记录 GET 返回 `HTTP 403 / GAIA_NO02`。唯一指定的维护人员 Administrator 仍可在原生详情和同一 GET 中读取记录。关闭维护模式后，普通角色恢复访问，两条样本的记录 ID、内容、修订号和应用权限与开启前一致。[工单 #43](https://2water.cybozu.com/k/617/show#record=43)
 
 该租户的设置提示写明，普通用户在维护期间也不能通过 API 操作数据，指定维护人员仍可查看或更新数据。中国站日文帮助和日本站英文帮助均写明维护期间无法通过 API 操作记录。两轮试跑实测的是密码认证的单条记录 GET。指定维护人同时是系统管理员，无法从该试跑判断单独指定维护人是否会得到相同结果。原单要求两个身份的 GET 都不能读取，当前结果未达标。若保留维护人员读取符合业务需要，可在原单确认这一范围。若业务要求所有相关读取都停止，须在原单明确身份和接口，再核对该环境的可用设置。[Kintone 中国站帮助](https://cn.kintone.help/k/ja/app/manage/app_maintenance) · [Kintone 日本站帮助](https://jp.kintone.help/k/en/app/manage/app_maintenance) · [工单 #43](https://2water.cybozu.com/k/617/show#record=43)
