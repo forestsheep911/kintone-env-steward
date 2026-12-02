@@ -7,6 +7,7 @@ const fieldTypes = {
   number: 'NUMBER',
   textarea: 'MULTI_LINE_TEXT',
   dropdown: 'DROP_DOWN',
+  date: 'DATE',
   table: 'SUBTABLE',
   group: 'GROUP',
 };
@@ -57,6 +58,23 @@ function compileForm(app, version) {
   return { properties: Object.fromEntries(properties), layout };
 }
 
+function compileViews(app) {
+  const { fields, views } = app;
+  return Object.fromEntries(views.map(({ name, columns, filter, sort }, index) => [
+    name,
+    {
+      type: 'LIST',
+      name,
+      index: String(index),
+      fields: columns.map((ref) => fields[ref].code),
+      filterCond: filter
+        ? fields[filter.field].code + ' in (' + filter.values.map((value) => JSON.stringify(value)).join(', ') + ')'
+        : '',
+      sort: sort.map(({ field, direction }) => fields[field].code + ' ' + direction).join(', '),
+    },
+  ]));
+}
+
 function main(args) {
   const usage = 'Usage: node tools/compile-blueprint-form.mjs <local-blueprint.json> <logical-app-id>';
   if (args.length === 1 && args[0] === '--help') {
@@ -85,7 +103,10 @@ function main(args) {
     console.error('The requested App is not defined in the blueprint.');
     return 1;
   }
-  console.log(JSON.stringify(compileForm(apps[args[1]], version), null, 2));
+  const app = apps[args[1]];
+  const result = compileForm(app, version);
+  if (app.views) result.views = compileViews(app);
+  console.log(JSON.stringify(result, null, 2));
   return 0;
 }
 

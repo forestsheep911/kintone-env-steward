@@ -443,3 +443,76 @@ test('a v0.1 draft binds a v0.2 form and each of its acceptance references', () 
   }));
   assert.deepEqual(validateChangePlan(draft, packing, source), []);
 });
+
+const handoverPath = fixturePath('handover-views');
+const handover = JSON.parse(readFileSync(handoverPath));
+const handoverApp = (blueprint) => blueprint.apps.handover;
+
+test('compiler preserves the three native views, filter values and sort directions', () => {
+  const result = compile(handoverPath, 'handover');
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.properties.due.type, 'DATE');
+  assert.deepEqual(output.views, {
+    '现场｜待分派': {
+      type: 'LIST', name: '现场｜待分派', index: '0',
+      fields: ['item_no', 'subject', 'priority', 'stage'],
+      filterCond: 'stage in ("待分派")', sort: 'priority desc, item_no asc',
+    },
+    '库房｜待发放': {
+      type: 'LIST', name: '库房｜待发放', index: '1',
+      fields: ['item_no', 'subject', 'due', 'stage'],
+      filterCond: 'stage in ("待发放")', sort: 'due asc, item_no asc',
+    },
+    '全部记录': {
+      type: 'LIST', name: '全部记录', index: '2',
+      fields: ['item_no', 'subject', 'stage', 'scope'],
+      filterCond: '', sort: 'item_no asc',
+    },
+  });
+});
+
+test('compiler escapes literal Kintone query values without changing dropdown labels', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'view-filters-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'blueprint.json');
+  const b = copy(handover);
+  const special = '引号"及\\反斜线';
+  handoverApp(b).fields.stage.options.push(special);
+  handoverApp(b).views[0].filter.values.push(special);
+  writeFileSync(path, JSON.stringify(b));
+  const result = compile(path, 'handover');
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.properties.stage.options[special].label, special);
+  assert.equal(output.views['现场｜待分派'].filterCond, 'stage in ("待分派", "引号\\"及\\\\反斜线")');
+});
+
+test('blueprint validates view names, field references, dropdown values and sort rules', () => {
+  const invalid = [
+    [(app) => { app.views[1].name = app.views[0].name; }, /duplicate view name/],
+    [(app) => { app.views[0].columns[0] = 'absent'; }, /view columns/],
+    [(app) => { app.views[0].filter.field = 'priority'; }, /drop-down field/],
+    [(app) => { app.views[0].filter.values.push('不存在'); }, /drop-down field/],
+    [(app) => { app.views[0].sort[0].field = 'stage'; }, /date field/],
+    [(app) => { app.views[0].sort[0].field = 'number'; }, /repeated sort field/],
+    [(app) => { app.views[0].sort[0].direction = 'other'; }, /enum/],
+    [(app) => { app.views[0].filterCond = 'scope in ("共用")'; }, /additionalProperties/],
+  ];
+  for (const [change, diagnostic] of invalid) {
+    const b = copy(handover);
+    change(handoverApp(b));
+    assert.match(validateBlueprint(b).join('\n'), diagnostic);
+  }
+  const nested = copy(packing);
+  packingApp(nested).views = [{ name: '错误的明细列表', columns: ['part'], sort: [{ field: 'batch', direction: 'asc' }] }];
+  assert.match(validateBlueprint(nested).join('\n'), /outside tables/);
+});
+
+test('v0.1 plan requires coverage before accepting a blueprint with views', () => {
+  const p = copy(plan);
+  const source = bound(p, handover);
+  p.steps[0].blueprint_app = 'handover';
+  p.verification.acceptance = [{ blueprint_app: 'handover', criterion: 'role_entry' }];
+  assert.match(validateChangePlan(p, handover, source).join('\n'), /does not cover view configuration/);
+});

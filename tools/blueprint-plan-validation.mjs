@@ -57,6 +57,39 @@ function validateAppLayout(app, prefix, version, errors) {
   }
 }
 
+function validateAppViews(app, prefix, errors) {
+  if (!app.views) return;
+  const tableFields = new Set(app.layout.filter((row) => row.type === 'table')
+    .flatMap((row) => row.fields.map(({ field }) => field)));
+  const names = new Set();
+  const sortableTypes = new Set(['text', 'number', 'date']);
+  function field(ref) {
+    return Object.hasOwn(app.fields, ref) && !tableFields.has(ref) ? app.fields[ref] : null;
+  }
+  for (const [index, view] of app.views.entries()) {
+    const path = prefix + '/views/' + index;
+    if (names.has(view.name)) errors.push(path + ': duplicate view name.');
+    names.add(view.name);
+    if (view.columns.some((ref) => !field(ref) || field(ref).type === 'group')) {
+      errors.push(path + '/columns: view columns must reference non-group fields outside tables.');
+    }
+    const sortFields = new Set();
+    for (const rule of view.sort) {
+      if (!sortableTypes.has(field(rule.field)?.type)) {
+        errors.push(path + '/sort: text, number or date field outside a table required.');
+      }
+      if (sortFields.has(rule.field)) errors.push(path + '/sort: repeated sort field.');
+      sortFields.add(rule.field);
+    }
+    if (view.filter) {
+      const selector = field(view.filter.field);
+      if (selector?.type !== 'dropdown' || view.filter.values.some((value) => !selector.options.includes(value))) {
+        errors.push(path + '/filter: values must be options of a drop-down field outside a table.');
+      }
+    }
+  }
+}
+
 export function validateBlueprint(blueprint) {
   const version = blueprint?.schema_version;
   const validate = schemas.get(version === '0.2' ? 'blueprint-0.2' : 'blueprint');
@@ -70,6 +103,7 @@ export function validateBlueprint(blueprint) {
       codes.add(field.code);
     }
     validateAppLayout(app, prefix, version, errors);
+    validateAppViews(app, prefix, errors);
   }
   return errors;
 }
@@ -88,6 +122,10 @@ export function validateChangePlan(plan, blueprint, blueprintBytes) {
   const validate = schemas.get('change-plan');
   if (!validate(plan)) errors.push(...schemaDiagnostics(validate.errors));
   if (errors.length) return errors;
+  if (Object.values(blueprint.apps).some((app) => app.views)) {
+    errors.push('/blueprint: change plan v0.1 does not cover view configuration steps.');
+    return errors;
+  }
 
   if (plan.blueprint.blueprint_id !== blueprint.blueprint_id) errors.push('/blueprint/blueprint_id: supplied blueprint identity mismatch.');
   if (plan.blueprint.sha256 !== blueprintSha256(blueprintBytes)) errors.push('/blueprint/sha256: supplied blueprint byte digest mismatch.');

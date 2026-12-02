@@ -1,7 +1,7 @@
 # 蓝图与变更计划的离线契约
 
 蓝图描述系统需要哪些 App、字段、布局和业务验收条件。变更计划描述在哪个环境、
-按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单配置。工具不访问 kintone，
+按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单和列表配置。工具不访问 kintone，
 不生成计划，也不执行操作。插件 v0.0.17 的运行能力仍只读。
 
 ```mermaid
@@ -66,7 +66,19 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-insp
 
 #45 在新的私有 Space 10 / App 10 使用同一份蓝图的编译输出来发布表单。保存蓝图摘要、编译结果，以及绑定 App 和修订的字段及布局请求。发布后从正式 API 回读，对照 #44 核实必填、唯一、列顺序、字段宽度和分组默认收起的状态。普通账号从 390×844 的原生移动网页重跑必填提示、两行录入和从电脑补备注。电脑补写后核对原记录 ID、两条明细 ID、行序和值。这次实测覆盖字段与表单布局的重建，列表、权限和 Space 说明按各自的交付步骤配置。[工单 #44](https://2water.cybozu.com/k/617/show#record=44) · [工单 #45](https://2water.cybozu.com/k/617/show#record=45)
 
-离线编译器仅生成表单配置。v0.1 变更计划仍是离线契约，其目标位置约束沿用原定义。编译结果没有环境、App ID、预览修订或部署动作。
+## 蓝图 v0.2 的原生列表
+
+可在 App 中选择声明 `views`，列表按数组顺序排列。每个列表声明名称、有序的列，以及至少一项排序规则。列和排序字段引用蓝图内的字段逻辑标识。排序支持单行文本、数值和日期。可选筛选引用同一 App 的一个下拉字段及其一个或多个选项。日期可用 `date` 字段类型声明。
+
+包含列表的蓝图会在编译结果中额外生成 `views`。列表筛选决定用户打开该视图时看到的记录。角色能访问哪些记录由独立的权限配置决定。[原生列表设置](https://cn.kintone.help/k/en/app/view/whatsview)
+
+```sh
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/handover-views.synthetic.json handover
+```
+
+以 #46 的已发布 App 11 为参照，离线编译结果与回读的三个列表逐项一致，涵盖列表顺序、列顺序、筛选和排序。此次对照只读，尚未用该结果发布列表。更新已有 App 时，发送给 API 的 `views` 是替换集合，遗漏的列表可能被删除。[工单 #46](https://2water.cybozu.com/k/617/show#record=46) · [更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
+
+编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤仅覆盖新建 App、字段、布局和部署，因此校验器会拒绝包含列表的蓝图。
 
 ## 变更计划 v0.1
 
