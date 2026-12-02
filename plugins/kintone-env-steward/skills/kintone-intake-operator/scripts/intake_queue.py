@@ -23,8 +23,13 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 STATE_DIRECTORY = Path("outputs/kintone-env-steward/2water-queue")
 SOURCE = "https://2water.cybozu.com"
 DEVELOPMENT = "https://ndxlpzp2vhiq.cybozu.com"
+DEFAULT_DEVELOPMENT = "https://jarvisneighborwhocanlendahand.cybozu.cn"
 VAULT = "kv-boccaro-shared-e9219"
-SECRETS = {SOURCE: "kintone-2water-login", DEVELOPMENT: "kintone-steward-dev-login"}
+DELIVERY_SECRETS = {
+    DEVELOPMENT: "kintone-steward-dev-login",
+    DEFAULT_DEVELOPMENT: "kintone-steward-cn-dev-login",
+}
+SECRETS = {SOURCE: "kintone-2water-login", **DELIVERY_SECRETS}
 PREFIX = "2water.cybozu.com/617/"
 WAITING, MAKING, REVIEW, DONE = "待交接", "制作中", "待验收", "已交付"
 WAIT_REASON = "queue_wait_reason"
@@ -75,6 +80,13 @@ def https_url(value):
     url = urlsplit(value)
     require(url.scheme == "https" and url.netloc == url.hostname, "Expected plain HTTPS URL")
     return url
+
+
+def delivery_origin(value):
+    url = https_url(value)
+    origin = f"{url.scheme}://{url.netloc}"
+    require(origin in DELIVERY_SECRETS, "Target is outside the known development environments")
+    return origin
 
 
 def save_json(path, value):
@@ -185,8 +197,9 @@ class Kintone:
         require(record["$id"] == record_id, "Unexpected source record identity")
         return record
 
-    def space(self, space):
-        result = self.request(DEVELOPMENT, "space", {"id": positive_id(space)})
+    def space(self, space, origin=DEVELOPMENT):
+        require(origin in DELIVERY_SECRETS, "Space read requires a known development environment")
+        result = self.request(origin, "space", {"id": positive_id(space)})
         require(str(result["id"]) == space, "Unexpected delivery Space identity")
         return {"id": space, "name": result["name"], "private": result["isPrivate"],
                 "guest": result["isGuest"], "thread": result["defaultThread"],
@@ -218,7 +231,7 @@ def missing_handoff(record):
     if record["target_url"]:
         try:
             target = https_url(record["target_url"])
-            if target.hostname != urlsplit(DEVELOPMENT).hostname:
+            if f"{target.scheme}://{target.netloc}" not in DELIVERY_SECRETS:
                 missing.append("指定环境的独立凭据引用及已验证写入路径")
         except (ValueError, QueueError):
             missing.append("有效的 HTTPS 目标环境地址")
@@ -309,7 +322,8 @@ class Worker:
         plan = json.loads(content)
         require(plan.get("record_key") == PREFIX + record["$id"] and
                 plan.get("source_revision") == record["$revision"] and
-                plan.get("target_origin") == DEVELOPMENT and "target_space" in plan and
+                plan.get("target_origin") == target["origin"] == delivery_origin(record["target_url"]) and
+                "target_space" in plan and
                 plan["target_space"] == target["space"] and
                 (target["space"] is not None or plan.get("new_space_name") == target["new_space_name"]),
                 "Preview must match current record revision, target and Space")
@@ -333,19 +347,20 @@ class Worker:
         declared = re.match(r"^/?space/([1-9][0-9]*)(?:/|$)", fragment)
         target_app = re.fullmatch(r"/k/([1-9][0-9]*)/?", urlsplit(record["target_url"]).path)
         space_id = message.get("space")
-        target = {"origin": DEVELOPMENT, "space": space_id}
+        origin = delivery_origin(record["target_url"])
+        target = {"origin": origin, "space": space_id}
         if space_id is None:
             name = message["new_space_name"]
             require(not (declared or target_app) and name.endswith(f" [2water 617-{record['$id']}]"),
                     "Use the authorized new Space scope with the stable source ticket suffix")
             target["new_space_name"] = name
-            self.api.request(DEVELOPMENT, "apps", {"limit": 1})
+            self.api.request(origin, "apps", {"limit": 1})
             space = None
         else:
-            space = self.api.space(space_id)
+            space = self.api.space(space_id, origin)
         require(not declared or declared[1] == space_id, "Target URL refers to another Space")
         if target_app:
-            existing = self.api.request(DEVELOPMENT, "app", {"id": target_app[1]})
+            existing = self.api.request(origin, "app", {"id": target_app[1]})
             require(str(existing["appId"]) == target_app[1] and str(existing["spaceId"]) == space_id,
                     "The target URL App does not belong to the declared Space")
         evidence = self.preview(message, record, target)
@@ -359,9 +374,9 @@ class Worker:
 
     def verify_parking_target(self, record, ticket, *, allow_unbound=False):
         target = ticket["target"]
-        require(target["origin"] == DEVELOPMENT, "Target is outside the development environment")
-        url = https_url(record["target_url"] or "")
-        require(url.netloc == urlsplit(DEVELOPMENT).netloc, "Source target URL is outside the bound environment")
+        origin = target["origin"]
+        require(delivery_origin(record["target_url"] or "") == origin, "Source target URL is outside the bound environment")
+        url = https_url(record["target_url"])
         declared = re.fullmatch(r"/?space/([1-9][0-9]*)/?", url.fragment) if url.path in {"/k", "/k/"} else None
         app = re.fullmatch(r"/k/(?:m/)?([1-9][0-9]*)(?:/?|/show)", url.path)
         require(declared or app or (url.path in {"", "/", "/k", "/k/"} and not url.fragment),
@@ -377,8 +392,8 @@ class Worker:
             return
         require(not declared or declared[1] == target["space"], "Source target URL refers to another Space")
         if app:
-            self.delivery_identity(f"{DEVELOPMENT}/k/{app[1]}/", ticket)
-        space = self.api.space(target["space"])
+            self.delivery_identity(f"{origin}/k/{app[1]}/", ticket)
+        space = self.api.space(target["space"], origin)
         if name := target.get("new_space_name"):
             require(space["name"] == name and space["private"] and not space["guest"] and
                     space["app_creation"] == "ADMIN" and space["thread"],
@@ -512,12 +527,12 @@ class Worker:
         prior = ticket["steps"].get(name)
         require(prior is None or prior["state"] == "absent", "Step already exists; inspect its persisted result")
         target = ticket["target"]
+        evidence = self.preview(message, record, target)
         if target["space"] is None:
             require(name == "create-space" or name.startswith(("intake-start-", "intake-note-")),
                     "Bind and verify the new Space before dependent writes")
         else:
-            self.api.space(target["space"])
-        evidence = self.preview(message, record, target)
+            self.api.space(target["space"], target["origin"])
         require(evidence["sha256"] == message["preview_sha256"], "Preview content changed")
         if prior:
             require(evidence["sha256"] != prior["preview"]["sha256"], "A retry needs a fresh preview")
@@ -535,7 +550,9 @@ class Worker:
         require(message["result"] in {"applied", "absent"}, "Record actual application or proven absence")
         evidence, _ = self.evidence(record["$id"], message["evidence"])
         if message["step"] == "create-space" and message["result"] == "applied":
-            space = self.api.space(message["space"])
+            origin = ticket["target"]["origin"]
+            require(delivery_origin(record["target_url"]) == origin, "Source target URL is outside the bound environment")
+            space = self.api.space(message["space"], origin)
             require(space["name"] == ticket["target"]["new_space_name"] and space["private"] and
                     not space["guest"] and space["app_creation"] == "ADMIN" and space["thread"],
                     "Readback does not match the designated private Space")
@@ -558,6 +575,8 @@ class Worker:
 
     def run_tool(self, message, write=False):
         ticket = self.current(message)
+        origin = ticket["target"]["origin"]
+        require(origin in DELIVERY_SECRETS, "Deployer requires a known development environment")
         argv = message["argv"]
         require(isinstance(argv, list) and len(argv) >= 2 and all(isinstance(value, str) for value in argv),
                 "Provide a tool name, mode and literal CLI arguments")
@@ -565,18 +584,18 @@ class Worker:
         require(tool in DEPLOYERS and mode in DEPLOYERS[tool][int(write)], "Unsupported deployer or mode")
         require(len(argv) % 2 == 0, "Expected named deployer arguments")
         options = dict(zip(argv[2::2], argv[3::2]))
-        require(len(options) * 2 == len(argv) - 2 and options["--origin"] == DEVELOPMENT and
+        require(len(options) * 2 == len(argv) - 2 and options["--origin"] == origin and
                 options["--environment"] == "customer-source" and
                 Path(options["--workspace"]).expanduser().resolve() == self.workspace,
                 "Deployer must use the queue project and exact delivery environment")
         binding = json.loads((self.workspace / options["--bindings"]).read_text())
-        require(binding["origin"] == DEVELOPMENT and binding["environment_id"] == "customer-source" and
+        require(binding["origin"] == origin and binding["environment_id"] == "customer-source" and
                 str(binding["systems"][options["--system"]]["space_id"]) == ticket["target"]["space"],
                 "Deployer binding must match the reserved delivery Space")
-        user, password, _ = self.api.login(DEVELOPMENT)
+        user, password, _ = self.api.login(origin)
         env = {key: value for key, value in os.environ.items()
                if not key.startswith(("KINTONE_", "STEWARD_DEV_"))}
-        env.update(KINTONE_BASE_URL=DEVELOPMENT, STEWARD_DEV_USERNAME=user, STEWARD_DEV_PASSWORD=password)
+        env.update(KINTONE_BASE_URL=origin, STEWARD_DEV_USERNAME=user, STEWARD_DEV_PASSWORD=password)
         if write:
             record = self.fresh(message)
             require(record["状态"] == MAKING, "Source must be in 制作中 for deployment")
@@ -680,16 +699,18 @@ class Worker:
 
     def delivery_identity(self, value, ticket, *, space_only=False):
         target = https_url(value)
-        require(target.hostname == urlsplit(DEVELOPMENT).hostname, "Delivery URL points outside the authorized target")
+        origin = ticket["target"]["origin"]
+        require(origin in DELIVERY_SECRETS and target.netloc == urlsplit(origin).netloc,
+                "Delivery URL points outside the authorized target")
         space = re.fullmatch(r"/?space/([1-9][0-9]*)(?:/)?", target.fragment)
         if target.path in ("/k", "/k/") and space:
             require(space[1] == ticket["target"]["space"], "Delivery URL points to another Space")
-            self.api.space(space[1])
+            self.api.space(space[1], origin)
             return
         require(not space_only, "Use the authorized Space URL")
         app = re.fullmatch(r"/k/([1-9][0-9]*)/?", target.path)
         require(app, "Deliver a real application or Space URL on the authorized target")
-        result = self.api.request(DEVELOPMENT, "app", {"id": app[1]})
+        result = self.api.request(origin, "app", {"id": app[1]})
         require(str(result["appId"]) == app[1] and str(result["spaceId"]) == ticket["target"]["space"],
                 "Delivery App does not belong to the authorized Space")
 
@@ -730,13 +751,14 @@ class Worker:
     def target_read(self, message):
         ticket = self.current(message)
         app = positive_id(message["app"])
-        self.delivery_identity(f"{DEVELOPMENT}/k/{app}/", ticket)
+        origin = ticket["target"]["origin"]
+        self.delivery_identity(f"{origin}/k/{app}/", ticket)
         endpoint = message["endpoint"]
         require(endpoint in {"app/form/fields", "app/status", "record"}, "Unsupported scoped read")
         params = {"app": app}
         if endpoint == "record":
             params["id"] = positive_id(message["record"])
-        return self.api.request(DEVELOPMENT, endpoint, params)
+        return self.api.request(origin, endpoint, params)
 
     def dispatch(self, message):
         op = message["op"]
@@ -754,7 +776,7 @@ class Worker:
                 "limit": 10, "offset": int(message.get("offset", 0)),
             })
         if op == "space":
-            return self.api.space(message["space"])
+            return self.api.space(message["space"], message.get("origin", DEVELOPMENT))
         if op == "target-read":
             return self.target_read(message)
         if op in {"inspect", "run"}:

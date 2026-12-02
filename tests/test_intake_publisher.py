@@ -26,7 +26,7 @@ class Source:
         return "operator", "fake-password", "fake-header"
 
     def request(self, origin, endpoint, params=None, body=None, *, method=None):
-        if origin == publisher.DEVELOPMENT:
+        if origin in publisher.DELIVERY_SECRETS:
             assert endpoint == "apps" and body is None
             return {"apps": []}
         assert origin == publisher.SOURCE and (params or body)["app"] == 617
@@ -65,6 +65,18 @@ class PublishTest(unittest.TestCase):
 
     def begin(self):
         return publisher.preview(self.api, self.draft, self.path)["sha256"]
+
+    def test_default_preview_uses_china_development_environment(self):
+        self.begin()
+        saved = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["target_origin"], publisher.DEFAULT_DEVELOPMENT)
+        self.assertEqual(saved["record"]["target_url"], publisher.DEFAULT_DEVELOPMENT + "/")
+
+    def test_publish_preserves_explicit_known_target_from_preview(self):
+        target = next(origin for origin in publisher.DELIVERY_SECRETS if origin != publisher.DEFAULT_DEVELOPMENT)
+        digest = publisher.preview(self.api, self.draft, self.path, target)["sha256"]
+        publisher.publish(self.api, self.path, digest, self.state)
+        self.assertEqual(self.api.rows[0]["target_url"]["value"], target + "/")
 
     def test_reconciles_created_record_after_response_loss_and_does_not_repost(self):
         digest = self.begin()

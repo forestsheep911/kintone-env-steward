@@ -18,6 +18,7 @@ class Source:
             "$id": "33", "$revision": "6", "状态": review.REVIEW, "acceptance_status": "待确认",
             "request_title": "【虚构试跑】展位安排", "order_kind": "原始需求",
             "delivery_url": review.DEVELOPMENT + "/k/#/space/51",
+            "target_url": review.DEVELOPMENT + "/",
             "delivery_notes": "接单方已完成自测。\n",
             "acceptance_owner": [{"code": "reviewer"}],
         }
@@ -35,8 +36,9 @@ class Source:
         assert origin == review.SOURCE
         return ("reviewer", "synthetic-password", "synthetic-header")
 
-    def space(self, space_id):
+    def space(self, space_id, origin=review.DEVELOPMENT):
         assert space_id == "51"
+        assert origin == review.DEVELOPMENT
         return {"name": "展位安排 [2water 617-33]", "private": True, "guest": False}
 
     def request(self, origin, endpoint, *, body):

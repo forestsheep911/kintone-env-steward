@@ -11,7 +11,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / (
     "plugins/kintone-env-steward/skills/kintone-intake-operator/scripts"
 )
 sys.path.insert(0, str(SCRIPTS))
-from intake_queue import (DEVELOPMENT, Kintone, QueueError, SOURCE, WAITING,
+from intake_queue import (DEFAULT_DEVELOPMENT, DELIVERY_SECRETS, Kintone, QueueError, SOURCE, WAITING,
                           emit, missing_handoff, normalize, now, positive_id,
                           require, resolve_workspace, save_json)
 
@@ -34,17 +34,18 @@ def find_title(api, title):
     return rows
 
 
-def describe_order(api, draft):
+def describe_order(api, draft, target_origin=DEFAULT_DEVELOPMENT):
     require(isinstance(draft, dict) and draft.keys() == DRAFT_FIELDS and
             all(isinstance(value, str) and value.strip() for value in draft.values()),
             "Provide a title, business request and acceptance criteria")
     title = draft["request_title"]
     require(title.startswith("【虚构试跑】") and title.removeprefix("【虚构试跑】").strip(),
             "Use a unique synthetic trial title starting with 【虚构试跑】")
+    require(target_origin in DELIVERY_SECRETS, "Choose a known development target")
     api.source()
     form = api.request(SOURCE, "app/form/fields", {"app": 617})
     actor = api.login(SOURCE)[0]
-    values = {**draft, "customer_name": "虚构客户", "target_url": DEVELOPMENT + "/",
+    values = {**draft, "customer_name": "虚构客户", "target_url": target_origin + "/",
               "access_handoff": "已核验", "order_kind": "原始需求"}
     for code, value in values.items():
         definition = form["properties"][code]
@@ -57,16 +58,16 @@ def describe_order(api, draft):
             require(value in options, f"{code} is not allowed by the current field options")
     for role in ROLES:
         require(form["properties"][role]["type"] == "USER_SELECT", "Source role field changed")
-    api.request(DEVELOPMENT, "apps", {"limit": 1})
+    api.request(target_origin, "apps", {"limit": 1})
     return {
         "schema_version": "1.0", "source_origin": SOURCE, "source_app": 617, "source_space": 16,
-        "source_form_revision": form["revision"], "target_origin": DEVELOPMENT,
+        "source_form_revision": form["revision"], "target_origin": target_origin,
         "record": values, "role_code_sha256": role_hash(actor),
     }, actor
 
 
-def preview(api, draft, path):
-    description, _ = describe_order(api, draft)
+def preview(api, draft, path, target_origin=DEFAULT_DEVELOPMENT):
+    description, _ = describe_order(api, draft, target_origin)
     require(not find_title(api, draft["request_title"]), "A record with this title already exists")
     require(not path.exists(), "Choose a new path for the preview")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +95,7 @@ def publish(api, saved_preview, digest, state):
     require(hashlib.sha256(raw).hexdigest() == digest, "Preview digest does not match")
     saved = json.loads(raw)
     values = saved["record"]
-    description, actor = describe_order(api, {field: values[field] for field in DRAFT_FIELDS})
+    description, actor = describe_order(api, {field: values[field] for field in DRAFT_FIELDS}, saved["target_origin"])
     require(description == saved, "Preview does not match the current source form and roles")
     title = values["request_title"]
     attempt_name = hashlib.sha256(title.encode()).hexdigest()
@@ -145,6 +146,7 @@ def main():
     build = commands.add_parser("preview")
     build.add_argument("draft", type=Path)
     build.add_argument("--out", type=Path, required=True)
+    build.add_argument("--target-origin", choices=tuple(DELIVERY_SECRETS), default=DEFAULT_DEVELOPMENT)
     execute = commands.add_parser("publish")
     execute.add_argument("preview", type=Path)
     execute.add_argument("--sha256", required=True)
@@ -155,7 +157,7 @@ def main():
         if args.mode == "preview":
             out = args.out.expanduser().resolve()
             require(out.is_relative_to(state.resolve()), "Write the preview under the active intake review output")
-            result = preview(api, json.loads(args.draft.read_text(encoding="utf-8")), out)
+            result = preview(api, json.loads(args.draft.read_text(encoding="utf-8")), out, args.target_origin)
         else:
             result = publish(api, args.preview, args.sha256, state)
         emit(result, api)

@@ -12,7 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / (
 )
 sys.path.insert(0, str(SCRIPTS))
 from intake_queue import (DEVELOPMENT, Kintone, PREFIX, QueueError, REVIEW, SOURCE,
-                          emit, now, positive_id, require, resolve_workspace, save_json)
+                          delivery_origin, emit, now, positive_id, require, resolve_workspace, save_json)
 
 
 OUTCOMES = {"passed": "通过", "failed": "未通过", "partial": "部分通过"}
@@ -39,10 +39,11 @@ def read_source(api, record_id):
 
 def verify_space(api, record_id, delivery_url):
     url = urlsplit(delivery_url or "")
-    require(f"{url.scheme}://{url.netloc}" == DEVELOPMENT and url.path in {"/k", "/k/"} and
+    origin = delivery_origin(delivery_url or "")
+    require(url.path in {"/k", "/k/"} and
             not url.query and url.fragment.startswith("/space/"), "Expected the formal delivery Space link")
     space_id = positive_id(url.fragment.removeprefix("/space/"))
-    space = api.space(space_id)
+    space = api.space(space_id, origin)
     require(space["private"] and not space["guest"] and
             space["name"].endswith(f" [2water 617-{record_id}]"), "Unexpected development delivery Space")
 
@@ -55,6 +56,8 @@ def describe(api, record_id, report, evidence_digest):
     require(report["result"] in OUTCOMES and isinstance(report["notes"], str) and report["notes"].strip() and
             isinstance(report["checks"], list) and bool(report["checks"]),
             "Record the review result, notes and performed checks")
+    require(delivery_origin(record["delivery_url"]) == delivery_origin(record["target_url"]),
+            "Delivery URL points outside the order's authorized environment")
     verify_space(api, record_id, record["delivery_url"])
     prefix = "独立复验" + OUTCOMES[report["result"]] + "："
     return {

@@ -58,6 +58,7 @@ class Tenant:
         self.lose_reply = False
         self.space_name = "开发测试"
         self.space_private = True
+        self.space_reads = []
 
     def records(self):
         return [copy.deepcopy(row) for row in self.rows.values() if row["状态"] != queue.DONE]
@@ -65,7 +66,8 @@ class Tenant:
     def record(self, id_):
         return copy.deepcopy(self.rows[id_])
 
-    def space(self, id_):
+    def space(self, id_, origin=queue.DEVELOPMENT):
+        self.space_reads.append((origin, id_))
         return {"id": id_, "name": self.space_name, "private": self.space_private, "guest": False,
                 "app_creation": "ADMIN", "thread": "12"}
 
@@ -110,17 +112,28 @@ class IntakeQueueTest(unittest.TestCase):
         (directory / name).write_bytes(data)
         return hashlib.sha256(data).hexdigest()
 
-    def plan_args(self, id_="9", space="36", new_name=None):
+    def plan_args(self, id_="9", space="36", new_name=None, target_origin=queue.DEVELOPMENT):
         revision = self.tenant.record(id_)["$revision"]
         name = f"preview-{revision}.json"
         digest = self.evidence(id_, name, {
-            "record_key": queue.PREFIX + id_, "source_revision": revision, "target_origin": queue.DEVELOPMENT,
+            "record_key": queue.PREFIX + id_, "source_revision": revision, "target_origin": target_origin,
             "target_space": space, "authorization": "recorded owner approval", "changes": ["new test app"],
             "verification": ["run acceptance"], "recovery": ["verify persisted App IDs"],
             "new_space_name": new_name,
         })
         return {"id": id_, "revision": revision, "space": space, "preview": name,
                 "preview_sha256": digest, "new_space_name": new_name}
+
+    def test_new_target_reservation_and_delivery_bind_the_exact_origin(self):
+        target = queue.DEFAULT_DEVELOPMENT
+        path = "/k/#/space/36"
+        self.tenant.rows["9"]["target_url"] = target + path
+        order = self.worker.reserve(self.plan_args(target_origin=target))["ticket"]
+        self.assertEqual(order["target"], {"origin": target, "space": "36"})
+        self.worker.delivery_identity(target + path, order, space_only=True)
+        with self.assertRaisesRegex(queue.QueueError, "authorized target"):
+            self.worker.delivery_identity(queue.DEVELOPMENT + path, order, space_only=True)
+        self.assertEqual(self.tenant.space_reads, [(target, "36"), (target, "36")])
 
     def test_readonly_discovery_sort_pending_and_second_run(self):
         first_pass = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
