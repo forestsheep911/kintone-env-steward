@@ -41,6 +41,18 @@ export const deliveryPresets = [
     acceptance: '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。用普通账号进入交付应用。',
   },
   {
+    key: 'roleSpecificLists',
+    label: ['各岗位从自己的待办列表开始', '担当ごとに専用の作業一覧から始める', 'Give each role its own work list'],
+    useCase: [
+      '适合共用一个 App、查找条件和优先顺序不同的岗位。',
+      '同じアプリを使いながら、担当ごとに確認条件や優先順が異なる業務に。',
+      'For teams that share an app and need different filters and sort orders.',
+    ],
+    choices: { permissions: 'role' },
+    defaults: 'Space 首页链接各岗位的原生待办和全部记录。按岗位配置列与排序，按记录的可见范围单独授权。全部记录入口保留已完成项。',
+    acceptance: '用两个普通账号分别实点岗位入口，核对列顺序、排序和可见记录。切换列表后，能从全部记录打开已完成的共用记录，直接打开对方的私有记录时被拒绝。',
+  },
+  {
     key: 'permissionAwareReport',
     label: ['报表汇总与下钻遵守查看权限', '集計と明細に閲覧権限を反映', 'Apply viewing permissions to report totals and drilldowns'],
     useCase: [
