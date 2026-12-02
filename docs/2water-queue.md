@@ -235,6 +235,12 @@ API 复验使用实际查记录的账号，以 `lang=user` 读取对应视图的
 
 现场必须直接按千克录入时，先在目标租户试设小数下限。#24 的设置页拒绝 0.10 千克下限，原生页面实际保存了 0.09 千克。若考虑改用克录入、千克显示，先确认现场设备和操作者能按克读数，并按原单核对既有记录及关联列表。保留千克输入时，逐一明确表单、接口和导入等实际写入途径的下限校验。[工单 #24](https://2water.cybozu.com/k/617/show#record=24)
 
+### 核对采购明细的金额舍入
+
+先确认数量的计量单位和最小值、单价输入允许几位小数，以及行小计和整单在哪一步舍入。验收准备至少两行乘积超过两位小数的样本，逐项比较输入值、行小计和整单金额。表单展示单独核对；保存后按同一记录 ID 回读各行计算值和总额，再用该记录测试改行和删行。[Kintone 显示小数位与计算舍入](https://jp.kintone.help/k/ja/app/form/autocalc/function/rounding)
+
+#23 的整数数量基准样本得出 37.00、36.00 和 73.00。另在原生草稿输入两行 1.6 × 0.01，各行显示 0.01，整单显示 0.03。若业务约定每行先四舍五入到分再相加，行公式可用 `ROUND(数量字段代码*单价字段代码,2)`，整单再求和。同一组样本的预期是 0.02、0.02 和 0.04。该口径须先由原单确认，公式和保存后的结果须在目标 App 验证。[工单 #23](https://2water.cybozu.com/k/617/show#record=23) · [Kintone ROUND 函数](https://jp.kintone.help/k/ja/app/form/autocalc/function/round_function)
+
 ### 按上海业务日查明细和汇总
 
 适用于跨班巡查、值班交接等按上海自然日核对记录的场景。原生「现场时间」保留实际时刻，在单行文本字段自动计算 `DATE_FORMAT(现场时间的字段代码, "YYYY-MM-dd", "Asia/Shanghai")`，列表按指定业务日筛选，图表按业务日和需要的业务维度分组。原生时间栏按账号时区显示，在入口说明中同时写清现场时间和报表业务日的口径。[日期计算](https://jp.kintone.help/k/ja/app/form/autocalc/function/date_format) · [原生日期时间字段](https://jp.kintone.help/k/ja/app/form/form_parts/date_and_time)
