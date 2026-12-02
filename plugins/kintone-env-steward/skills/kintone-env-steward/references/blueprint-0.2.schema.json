@@ -50,6 +50,12 @@
           "maxItems": 1000,
           "items": { "$ref": "#/$defs/view" }
         },
+        "reports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/report" }
+        },
         "acceptance": {
           "type": "object",
           "minProperties": 1,
@@ -78,20 +84,7 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/logicalId" }
         },
-        "filter": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["field", "values"],
-          "properties": {
-            "field": { "$ref": "#/$defs/logicalId" },
-            "values": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": { "type": "string", "pattern": "^[^\\u0000-\\u001f]+$" }
-            }
-          }
-        },
+        "filter": { "$ref": "#/$defs/dropdownFilter" },
         "sort": {
           "type": "array",
           "minItems": 1,
@@ -103,6 +96,58 @@
               "field": { "$ref": "#/$defs/logicalId" },
               "direction": { "enum": ["asc", "desc"] }
             }
+          }
+        }
+      }
+    },
+    "dropdownFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "values"],
+      "properties": {
+        "field": { "$ref": "#/$defs/logicalId" },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[^\\u0000-\\u001f]+$" }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "group_by", "aggregate", "sort"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text", "type": "string", "maxLength": 64 },
+        "group_by": { "$ref": "#/$defs/logicalId" },
+        "aggregate": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": { "type": { "const": "count" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "field"],
+              "properties": {
+                "type": { "const": "sum" },
+                "field": { "$ref": "#/$defs/logicalId" }
+              }
+            }
+          ]
+        },
+        "filter": { "$ref": "#/$defs/dropdownFilter" },
+        "sort": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "direction"],
+          "properties": {
+            "by": { "enum": ["group", "total"] },
+            "direction": { "enum": ["asc", "desc"] }
           }
         }
       }

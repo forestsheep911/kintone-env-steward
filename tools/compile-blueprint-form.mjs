@@ -58,6 +58,12 @@ function compileForm(app, version) {
   return { properties: Object.fromEntries(properties), layout };
 }
 
+function compileFilter(filter, fields) {
+  if (!filter) return '';
+  const values = filter.values.map((value) => JSON.stringify(value)).join(', ');
+  return fields[filter.field].code + ' in (' + values + ')';
+}
+
 function compileViews(app) {
   const { fields, views } = app;
   return Object.fromEntries(views.map(({ name, columns, filter, sort }, index) => [
@@ -67,10 +73,28 @@ function compileViews(app) {
       name,
       index: String(index),
       fields: columns.map((ref) => fields[ref].code),
-      filterCond: filter
-        ? fields[filter.field].code + ' in (' + filter.values.map((value) => JSON.stringify(value)).join(', ') + ')'
-        : '',
+      filterCond: compileFilter(filter, fields),
       sort: sort.map(({ field, direction }) => fields[field].code + ' ' + direction).join(', '),
+    },
+  ]));
+}
+
+function compileReports(app) {
+  const { fields, reports } = app;
+  return Object.fromEntries(reports.map(({ name, group_by: groupBy, aggregate, filter, sort }, index) => [
+    name,
+    {
+      chartType: 'COLUMN',
+      chartMode: 'NORMAL',
+      name,
+      index: String(index),
+      groups: [{ code: fields[groupBy].code }],
+      aggregations: [aggregate.type === 'count' ? { type: 'COUNT' } : {
+        type: 'SUM', code: fields[aggregate.field].code,
+      }],
+      filterCond: compileFilter(filter, fields),
+      sorts: [{ by: sort.by === 'group' ? 'GROUP1' : 'TOTAL', order: sort.direction.toUpperCase() }],
+      periodicReport: null,
     },
   ]));
 }
@@ -106,6 +130,7 @@ function main(args) {
   const app = apps[args[1]];
   const result = compileForm(app, version);
   if (app.views) result.views = compileViews(app);
+  if (app.reports) result.reports = compileReports(app);
   console.log(JSON.stringify(result, null, 2));
   return 0;
 }

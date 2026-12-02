@@ -1,7 +1,7 @@
 # 蓝图与变更计划的离线契约
 
 蓝图描述系统需要哪些 App、字段、布局和业务验收条件。变更计划描述在哪个环境、
-按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单和列表配置。工具不访问 kintone，
+按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单、列表和图表配置。工具不访问 kintone，
 不生成计划，也不执行操作。插件 v0.0.17 的运行能力仍只读。
 
 ```mermaid
@@ -80,7 +80,20 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/handover-vie
 
 #48 沿用 #46 的七条样本和两个普通角色，在新私有 Space 13 / App 16 把编译的字段、布局和三份列表直接绑定最新预览修订，通过官方 API 写入配置。首次在应用管理页启用。随后在同一 App 原样写入三份列表，通过官方部署 API 发布到修订 9，回读三份列表的 ID、配置、权限和记录修订一致。独立复验中，两个角色各自的入口、切换后的列与行序、共用和本岗记录以及对方的直达拒绝均与 #46 一致。[工单 #48](https://2water.cybozu.com/k/617/show#record=48) · [发布应用设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/deploy-app-settings/)
 
-编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤仅覆盖新建 App、字段、布局和部署，因此校验器会拒绝包含列表的蓝图。
+## 蓝图 v0.2 的原生图表
+
+可按显示顺序声明 App 的 `reports`。每个图表按一个下拉字段分组，统计记录数，或对一个数值字段求和。可按下拉选项筛选，再按分组值或汇总值排序。编译生成标准柱状图，定期报表处于关闭状态。应用和记录权限由各环境另行配置。
+
+```sh
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-reports.synthetic.json materials
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-reports.synthetic.json inspection
+```
+
+#40 的「有效物料按展区」按数量求和，独立复验中管理员的 A、B 区为 102、11，普通查看者为 5、11。#41 的「展区待跟进数量」按条数统计，移动网页保存最终让 B 区从 1 增到 2，A 区保持 2。离线产物与两份已发布图表的官方回读逐项一致，并核对了 #41 的两个业务列表。新编译器的部署和复跑仍待隔离试验。[工单 #40](https://2water.cybozu.com/k/617/show#record=40) · [工单 #41](https://2water.cybozu.com/k/617/show#record=41)
+
+更新已有 App 时，图表 API 会按请求的完整图表集合替换，遗漏的图表会被删除。[更新图表设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
+
+编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤覆盖新建 App、字段、布局和部署。校验器会对包含列表或图表的蓝图报告缺少相应步骤。#48 的列表配置通过工单流程单独绑定目标、提交请求并回读发布结果。
 
 ## 变更计划 v0.1
 

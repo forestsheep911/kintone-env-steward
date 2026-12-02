@@ -516,3 +516,94 @@ test('v0.1 plan requires coverage before accepting a blueprint with views', () =
   p.verification.acceptance = [{ blueprint_app: 'handover', criterion: 'role_entry' }];
   assert.match(validateChangePlan(p, handover, source).join('\n'), /does not cover view configuration/);
 });
+
+const reportsPath = fixturePath('exhibition-reports');
+const reportsBlueprint = JSON.parse(readFileSync(reportsPath));
+
+test('compiler emits the native sum and count reports alongside existing form and view output', () => {
+  const materials = compile(reportsPath, 'materials');
+  assert.equal(materials.status, 0, materials.stderr);
+  assert.deepEqual(JSON.parse(materials.stdout).reports, {
+    '有效物料按展区': {
+      chartType: 'COLUMN', chartMode: 'NORMAL', name: '有效物料按展区', index: '0',
+      groups: [{ code: 'zone' }], aggregations: [{ type: 'SUM', code: 'quantity' }],
+      filterCond: 'item_status in ("有效")', sorts: [{ by: 'GROUP1', order: 'ASC' }],
+      periodicReport: null,
+    },
+  });
+
+  const inspection = compile(reportsPath, 'inspection');
+  assert.equal(inspection.status, 0, inspection.stderr);
+  const output = JSON.parse(inspection.stdout);
+  assert.equal(output.views['待跟进'].filterCond, 'result in ("待跟进")');
+  assert.deepEqual(output.reports, {
+    '展区待跟进数量': {
+      chartType: 'COLUMN', chartMode: 'NORMAL', name: '展区待跟进数量', index: '0',
+      groups: [{ code: 'zone' }], aggregations: [{ type: 'COUNT' }],
+      filterCond: 'result in ("待跟进")', sorts: [{ by: 'GROUP1', order: 'ASC' }],
+      periodicReport: null,
+    },
+  });
+  assert.equal(Object.hasOwn(JSON.parse(compile(handoverPath, 'handover').stdout), 'reports'), false);
+});
+
+test('reports preserve declarations in order and allow sorting totals without a filter', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'blueprint-reports-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'blueprint.json');
+  const blueprint = copy(reportsBlueprint);
+  blueprint.apps.materials.reports.push({
+    name: '总数', group_by: 'zone', aggregate: { type: 'count' },
+    sort: { by: 'total', direction: 'desc' },
+  });
+  writeFileSync(path, JSON.stringify(blueprint));
+  const result = compile(path, 'materials');
+  assert.equal(result.status, 0, result.stderr);
+  const { reports } = JSON.parse(result.stdout);
+  assert.equal(reports['有效物料按展区'].index, '0');
+  assert.equal(reports['总数'].index, '1');
+  assert.equal(reports['总数'].filterCond, '');
+  assert.deepEqual(reports['总数'].sorts, [{ by: 'TOTAL', order: 'DESC' }]);
+});
+
+test('blueprint rejects invalid report field references, chart names and arbitrary queries', () => {
+  const invalid = [
+    [(report) => { report.group_by = 'quantity'; }, /group_by/],
+    [(report) => { report.aggregate.field = 'zone'; }, /sum requires a number field/],
+    [(report) => { report.aggregate.field = 'missing'; }, /sum requires a number field/],
+    [(report) => { report.aggregate = { type: 'count', field: 'quantity' }; }, /oneOf/],
+    [(report) => { report.filter.values.push('未知'); }, /drop-down field/],
+    [(report) => { report.filterCond = 'user = "admin"'; }, /additionalProperties/],
+    [(report) => { report.sort.by = 'group3'; }, /enum/],
+    [(report) => { report.name = 'A'.repeat(65); }, /maxLength/],
+  ];
+  for (const [change, diagnostic] of invalid) {
+    const blueprint = copy(reportsBlueprint);
+    change(blueprint.apps.materials.reports[0]);
+    assert.match(validateBlueprint(blueprint).join('\n'), diagnostic);
+  }
+
+  const blueprint = copy(reportsBlueprint);
+  const app = blueprint.apps.materials;
+  app.reports.push(copy(app.reports[0]));
+  assert.match(validateBlueprint(blueprint).join('\n'), /duplicate report name/);
+
+  const nested = copy(packing);
+  packingApp(nested).reports = [{
+    name: '无效的明细字段', group_by: 'part',
+    aggregate: { type: 'sum', field: 'quantity' }, sort: { by: 'group', direction: 'asc' },
+  }];
+  const errors = validateBlueprint(nested).join('\n');
+  assert.match(errors, /group_by: a drop-down field outside a table/);
+  assert.match(errors, /aggregate: sum requires a number field outside a table/);
+});
+
+test('v0.1 plan requires coverage before accepting a blueprint with reports', () => {
+  const blueprint = copy(reportsBlueprint);
+  delete blueprint.apps.inspection;
+  const draft = copy(plan);
+  const source = bound(draft, blueprint);
+  draft.steps[0].blueprint_app = 'materials';
+  draft.verification.acceptance = [{ blueprint_app: 'materials', criterion: 'verify_totals' }];
+  assert.match(validateChangePlan(draft, blueprint, source).join('\n'), /does not cover report configuration/);
+});

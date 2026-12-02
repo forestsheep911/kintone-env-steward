@@ -57,8 +57,9 @@ function validateAppLayout(app, prefix, version, errors) {
   }
 }
 
-function validateAppViews(app, prefix, errors) {
-  if (!app.views) return;
+function validateAppViewsAndReports(app, prefix, errors) {
+  const { views = [], reports = [] } = app;
+  if (!views.length && !reports.length) return;
   const tableFields = new Set(app.layout.filter((row) => row.type === 'table')
     .flatMap((row) => row.fields.map(({ field }) => field)));
   const names = new Set();
@@ -66,7 +67,14 @@ function validateAppViews(app, prefix, errors) {
   function field(ref) {
     return Object.hasOwn(app.fields, ref) && !tableFields.has(ref) ? app.fields[ref] : null;
   }
-  for (const [index, view] of app.views.entries()) {
+  function validateFilter(filter, path) {
+    if (!filter) return;
+    const selector = field(filter.field);
+    if (selector?.type !== 'dropdown' || filter.values.some((value) => !selector.options.includes(value))) {
+      errors.push(path + '/filter: values must be options of a drop-down field outside a table.');
+    }
+  }
+  for (const [index, view] of views.entries()) {
     const path = prefix + '/views/' + index;
     if (names.has(view.name)) errors.push(path + ': duplicate view name.');
     names.add(view.name);
@@ -81,12 +89,21 @@ function validateAppViews(app, prefix, errors) {
       if (sortFields.has(rule.field)) errors.push(path + '/sort: repeated sort field.');
       sortFields.add(rule.field);
     }
-    if (view.filter) {
-      const selector = field(view.filter.field);
-      if (selector?.type !== 'dropdown' || view.filter.values.some((value) => !selector.options.includes(value))) {
-        errors.push(path + '/filter: values must be options of a drop-down field outside a table.');
-      }
+    validateFilter(view.filter, path);
+  }
+
+  const reportNames = new Set();
+  for (const [index, report] of reports.entries()) {
+    const path = prefix + '/reports/' + index;
+    if (reportNames.has(report.name)) errors.push(path + ': duplicate report name.');
+    reportNames.add(report.name);
+    if (field(report.group_by)?.type !== 'dropdown') {
+      errors.push(path + '/group_by: a drop-down field outside a table is required.');
     }
+    if (report.aggregate.type === 'sum' && field(report.aggregate.field)?.type !== 'number') {
+      errors.push(path + '/aggregate: sum requires a number field outside a table.');
+    }
+    validateFilter(report.filter, path);
   }
 }
 
@@ -103,7 +120,7 @@ export function validateBlueprint(blueprint) {
       codes.add(field.code);
     }
     validateAppLayout(app, prefix, version, errors);
-    validateAppViews(app, prefix, errors);
+    validateAppViewsAndReports(app, prefix, errors);
   }
   return errors;
 }
@@ -122,10 +139,14 @@ export function validateChangePlan(plan, blueprint, blueprintBytes) {
   const validate = schemas.get('change-plan');
   if (!validate(plan)) errors.push(...schemaDiagnostics(validate.errors));
   if (errors.length) return errors;
-  if (Object.values(blueprint.apps).some((app) => app.views)) {
+  const apps = Object.values(blueprint.apps);
+  if (apps.some((app) => app.views)) {
     errors.push('/blueprint: change plan v0.1 does not cover view configuration steps.');
-    return errors;
   }
+  if (apps.some((app) => app.reports)) {
+    errors.push('/blueprint: change plan v0.1 does not cover report configuration steps.');
+  }
+  if (errors.length) return errors;
 
   if (plan.blueprint.blueprint_id !== blueprint.blueprint_id) errors.push('/blueprint/blueprint_id: supplied blueprint identity mismatch.');
   if (plan.blueprint.sha256 !== blueprintSha256(blueprintBytes)) errors.push('/blueprint/sha256: supplied blueprint byte digest mismatch.');
