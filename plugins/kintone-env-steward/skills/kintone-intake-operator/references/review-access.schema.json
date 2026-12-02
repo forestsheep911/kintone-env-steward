@@ -27,7 +27,8 @@
       "required": ["space_membership", "space_admin"],
       "properties": {
         "space_membership": { "enum": ["not_specified", "not_reported", "direct", "inherited"] },
-        "space_admin": { "type": ["boolean", "null"] }
+        "space_admin": { "type": ["boolean", "null"] },
+        "directory_status": { "enum": ["enabled", "disabled", "not_found", "unavailable"] }
       }
     },
     "app_rules": {

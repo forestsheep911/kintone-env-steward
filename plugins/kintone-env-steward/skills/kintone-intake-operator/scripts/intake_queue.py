@@ -148,7 +148,14 @@ class Kintone:
         return message
 
     def request(self, origin, endpoint, params=None, body=None, *, method=None):
-        path = f"{origin}/k/v1/{endpoint}.json"
+        return self._request(origin, "/k/v1", endpoint, params, body, method=method)
+
+    def lookup_user(self, origin, code):
+        require(origin in DELIVERY_SECRETS, "User lookup requires the bound delivery environment")
+        return self._request(origin, "/v1", "users", {"codes[0]": code})["users"]
+
+    def _request(self, origin, namespace, endpoint, params=None, body=None, *, method=None):
+        path = f"{origin}{namespace}/{endpoint}.json"
         if params:
             path += "?" + urlencode(params)
         headers = {"X-Cybozu-Authorization": self.login(origin)[2], "Accept": "application/json"}
@@ -760,8 +767,10 @@ class Worker:
             params["id"] = positive_id(message["record"])
         return self.api.request(origin, endpoint, params)
 
-    def review_access(self, record_id, app, reviewer):
+    def review_access(self, record_id, app, reviewer, *, check_directory=False):
         record_id, app = positive_id(record_id), positive_id(app)
+        require(not check_directory or isinstance(reviewer, str) and reviewer.strip(),
+                "Directory lookup requires an exact target login name")
         key = PREFIX + record_id
         ticket = self.tickets.get(key)
         require(ticket and ticket.get("target", {}).get("space"), "The order has no bound delivery Space")
@@ -783,6 +792,19 @@ class Worker:
             member = next((item for item in members if item["entity"] == {"type": "USER", "code": reviewer}), None)
             membership = "not_reported" if member is None else ("inherited" if member["isImplicit"] else "direct")
 
+        reviewer_access = {"space_membership": membership, "space_admin": member["isAdmin"] if member else None}
+        if check_directory:
+            reviewer_access["directory_status"] = "unavailable"
+            try:
+                users = self.api.lookup_user(origin, reviewer)
+            except (QueueError, KeyError, TypeError):
+                users = None
+            if users == []:
+                reviewer_access["directory_status"] = "not_found"
+            elif (isinstance(users, list) and len(users) == 1 and isinstance(users[0], dict) and
+                  users[0].get("code") == reviewer and isinstance(users[0].get("valid"), bool)):
+                reviewer_access["directory_status"] = "enabled" if users[0]["valid"] else "disabled"
+
         def permissions_for(entity_type, code):
             entity = {"type": entity_type, "code": code}
             rule = next((item for item in acl["rights"] if item["entity"] == entity), None)
@@ -798,7 +820,7 @@ class Worker:
             "source_revision": positive_id(record["$revision"]),
             "target": {"origin": origin, "space": space_id, "app": app, "app_revision": positive_id(acl["revision"])},
             "space_members": len(members),
-            "reviewer": {"space_membership": membership, "space_admin": member["isAdmin"] if member else None},
+            "reviewer": reviewer_access,
             "app_rules": {"reviewer": permissions_for("USER", reviewer) if reviewer is not None else None,
                           "everyone": permissions_for("GROUP", "everyone")},
             "browser_verification_required": True,
@@ -871,12 +893,15 @@ def main(*, default_workspace=None):
     parser.add_argument("--id", help="Source order ID for review-access")
     parser.add_argument("--app", help="App ID in the bound delivery Space for review-access")
     parser.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
+    parser.add_argument("--check-directory", action="store_true", help="Check the exact reviewer login in the target user directory")
     args = parser.parse_args()
     if args.mode == "review-access":
         if not args.id or not args.app or (args.reviewer is not None and not args.reviewer.strip()):
             parser.error("review-access requires --id and --app; --reviewer, if provided, must be nonblank")
-    elif any(value is not None for value in (args.id, args.app, args.reviewer)):
-        parser.error("--id, --app and --reviewer apply only to review-access")
+        if args.check_directory and args.reviewer is None:
+            parser.error("--check-directory requires --reviewer")
+    elif args.check_directory or any(value is not None for value in (args.id, args.app, args.reviewer)):
+        parser.error("--id, --app, --reviewer and --check-directory apply only to review-access")
     api = Kintone()
     try:
         workspace = resolve_workspace(args.workspace)
@@ -885,7 +910,7 @@ def main(*, default_workspace=None):
             session(api, state, workspace=workspace)
         else:
             worker = Worker(api, state, workspace=workspace)
-            result = (worker.review_access(args.id, args.app, args.reviewer)
+            result = (worker.review_access(args.id, args.app, args.reviewer, check_directory=args.check_directory)
                       if args.mode == "review-access" else worker.scan())
             emit(result, api)
     except QueueError as error:

@@ -37,6 +37,14 @@ class CredentialSelectionTest(unittest.TestCase):
                     queue.Kintone().login(queue.SOURCE)
                 self.assertEqual(run.call_args.kwargs["env"]["AZURE_CONFIG_DIR"], expected)
 
+    def test_directory_request_uses_only_the_bound_delivery_origin_and_exact_code(self):
+        api = queue.Kintone()
+        with patch.object(api, "_request", return_value={"users": []}) as request:
+            self.assertEqual(api.lookup_user(queue.DEVELOPMENT, "test@example.com"), [])
+            with self.assertRaisesRegex(queue.QueueError, "bound delivery environment"):
+                api.lookup_user(queue.SOURCE, "test@example.com")
+        request.assert_called_once_with(queue.DEVELOPMENT, "/v1", "users", {"codes[0]": "test@example.com"})
+
 
 def record(id_, created="2026-11-26T00:00:00Z", **changes):
     row = {
@@ -173,6 +181,36 @@ class IntakeQueueTest(unittest.TestCase):
         self.assertEqual((self.state / "queue.json").read_bytes(), queue_before)
         self.assertIsNone(reader.selected)
         self.assertFalse(self.tenant.writes)
+
+    def test_review_access_directory_check_keeps_account_status_separate_from_membership(self):
+        self.worker.reserve(self.plan_args())
+        cases = (
+            ([{"code": "reviewer", "valid": True}], "enabled"),
+            ([{"code": "reviewer", "valid": False}], "disabled"),
+            ([], "not_found"),
+            ([{"code": "another-user", "valid": True}], "unavailable"),
+            (queue.QueueError("Directory request not permitted"), "unavailable"),
+        )
+        expected_responses = (
+            {"appId": "33", "spaceId": "36"},
+            {"members": []},
+            {"revision": "4", "rights": []},
+        )
+        before = (self.state / "queue.json").read_bytes()
+        for response, expected in cases:
+            with self.subTest(expected=expected, response=response):
+                with (
+                    patch.object(self.tenant, "request", side_effect=expected_responses),
+                    patch.object(self.tenant, "lookup_user", side_effect=[response], create=True) as lookup,
+                ):
+                    evidence = self.worker.review_access("9", "33", "reviewer", check_directory=True)
+                lookup.assert_called_once_with(queue.DEVELOPMENT, "reviewer")
+                self.assertEqual(evidence["reviewer"], {"directory_status": expected,
+                                 "space_membership": "not_reported", "space_admin": None})
+                self.assertNotIn("another-user", json.dumps(evidence))
+        with self.assertRaisesRegex(queue.QueueError, "exact target login name"):
+            self.worker.review_access("9", "33", None, check_directory=True)
+        self.assertEqual((self.state / "queue.json").read_bytes(), before)
 
     def test_review_access_refuses_other_spaces_before_reading_members_or_rules(self):
         self.worker.reserve(self.plan_args())
