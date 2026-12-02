@@ -76,7 +76,9 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-insp
 node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/handover-views.synthetic.json handover
 ```
 
-以 #46 的已发布 App 11 为参照，离线编译结果与回读的三个列表逐项一致，涵盖列表顺序、列顺序、筛选和排序。此次对照只读，尚未用该结果发布列表。更新已有 App 时，发送给 API 的 `views` 是替换集合，遗漏的列表可能被删除。[工单 #46](https://2water.cybozu.com/k/617/show#record=46) · [更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
+以 #46 的已发布 App 11 为参照，离线编译结果与回读的三个列表逐项一致，涵盖列表顺序、列顺序、筛选和排序。此次对照为只读。更新已有 App 时，发送给 API 的 `views` 是替换集合，遗漏的列表可能被删除。[工单 #46](https://2water.cybozu.com/k/617/show#record=46) · [更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
+
+#48 沿用 #46 的七条样本和两个普通角色，在新私有 Space 13 / App 16 把编译的字段、布局和三份列表直接绑定最新预览修订，通过官方 API 写入配置。首次在应用管理页启用。随后在同一 App 原样写入三份列表，通过官方部署 API 发布到修订 9，回读三份列表的 ID、配置、权限和记录修订一致。独立复验中，两个角色各自的入口、切换后的列与行序、共用和本岗记录以及对方的直达拒绝均与 #46 一致。[工单 #48](https://2water.cybozu.com/k/617/show#record=48) · [发布应用设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/deploy-app-settings/)
 
 编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤仅覆盖新建 App、字段、布局和部署，因此校验器会拒绝包含列表的蓝图。
 
