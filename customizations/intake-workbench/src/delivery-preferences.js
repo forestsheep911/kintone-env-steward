@@ -64,6 +64,18 @@ export const deliveryPresets = [
     acceptance: '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
   },
   {
+    key: 'nativeGroupedForm',
+    label: ['手机填多行明细，电脑补备注', 'モバイルで明細を入力し、PCで補足を追記', 'Enter line items on mobile, add notes on desktop'],
+    useCase: [
+      '适合现场逐项检查，回到电脑后核对明细、补写交接信息。',
+      '現場で項目ごとに点検し、PCで明細の確認や引き継ぎ事項の追記を行う業務に。',
+      'For checking items on site, then reviewing details and adding handover notes on a desktop.',
+    ],
+    choices: { mobile: 'native' },
+    defaults: '必填的基本信息放在最前，两项在电脑端同行。用独立的原生表格逐行填明细，选填内容放在末尾的默认收起分组。Space 首页提供手机录入和电脑核对入口。',
+    acceptance: '用普通账号从约定的手机入口实测必填提示、加行和保存。电脑列表打开同一记录，核对两行顺序和值，展开分组补写备注。提交后确认记录 ID、原明细和行顺序一致，并读回已发布布局。',
+  },
+  {
     key: 'nativeAppLocalization',
     label: ['中日英共用同一应用', '中・日・英で同じアプリを使う', 'Share one app in Chinese, Japanese, and English'],
     useCase: [
