@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/blueprint/0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "blueprint_id", "description", "apps"],
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "blueprint_id": { "$ref": "#/$defs/logicalId" },
+    "description": { "$ref": "#/$defs/text" },
+    "apps": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/logicalId" },
+      "additionalProperties": { "$ref": "#/$defs/app" }
+    }
+  },
+  "$defs": {
+    "text": { "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.1#/$defs/text" },
+    "logicalId": { "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.1#/$defs/logicalId" },
+    "code": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
+    "pixels": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "purpose", "fields", "layout", "acceptance"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "purpose": { "$ref": "#/$defs/text" },
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/logicalId" },
+          "additionalProperties": { "$ref": "#/$defs/field" }
+        },
+        "layout": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/row" },
+              { "$ref": "#/$defs/table" },
+              { "$ref": "#/$defs/group" }
+            ]
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/logicalId" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterion", "method"],
+            "properties": {
+              "criterion": { "$ref": "#/$defs/text" },
+              "method": { "const": "manual-synthetic-scenario" }
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "label"],
+      "properties": {
+        "type": { "enum": ["text", "number", "textarea", "dropdown", "table", "group"] },
+        "code": { "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/text" },
+        "required": { "type": "boolean" },
+        "unique": { "type": "boolean" },
+        "open_by_default": { "type": "boolean" },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["table", "group"] } } },
+          "then": { "properties": { "required": false } },
+          "else": { "required": ["required"], "properties": { "required": true } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "dropdown" } } },
+          "then": { "required": ["options"], "properties": { "options": true } },
+          "else": { "properties": { "options": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "group" } } },
+          "then": { "required": ["open_by_default"], "properties": { "open_by_default": true } },
+          "else": { "properties": { "open_by_default": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "text" } } },
+          "else": { "properties": { "unique": false } }
+        }
+      ]
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field"],
+      "properties": {
+        "field": { "$ref": "#/$defs/logicalId" },
+        "width": { "$ref": "#/$defs/pixels" },
+        "inner_height": { "$ref": "#/$defs/pixels" }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "fields"],
+      "properties": {
+        "type": { "const": "row" },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/placement" } }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "field", "fields"],
+      "properties": {
+        "type": { "const": "table" },
+        "field": { "$ref": "#/$defs/logicalId" },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/placement" } }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "field", "layout"],
+      "properties": {
+        "type": { "const": "group" },
+        "field": { "$ref": "#/$defs/logicalId" },
+        "layout": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/row" } }
+      }
+    }
+  }
+}

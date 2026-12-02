@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs';
+import { validateBlueprint } from './blueprint-plan-validation.mjs';
+import { parseStrictJson } from './strict-json.mjs';
+
+const fieldTypes = {
+  text: 'SINGLE_LINE_TEXT',
+  number: 'NUMBER',
+  textarea: 'MULTI_LINE_TEXT',
+  dropdown: 'DROP_DOWN',
+  table: 'SUBTABLE',
+  group: 'GROUP',
+};
+
+function compileScalar(field) {
+  const { type, code, label, required, unique, options } = field;
+  return {
+    type: fieldTypes[type], code, label, required,
+    ...(unique === undefined ? {} : { unique }),
+    ...(options ? { options: Object.fromEntries(options.map((choice, index) => (
+      [choice, { label: choice, index: String(index) }]
+    ))) } : {}),
+  };
+}
+
+function compileForm(app, version) {
+  const properties = new Map();
+
+  function compilePlacement(placement, target) {
+    const { field, width, inner_height: innerHeight } = placement;
+    const definition = compileScalar(app.fields[field]);
+    target.set(definition.code, definition);
+    const size = {};
+    if (width !== undefined) size.width = String(width);
+    if (innerHeight !== undefined) size.innerHeight = String(innerHeight);
+    return { type: definition.type, code: definition.code, ...(Object.keys(size).length ? { size } : {}) };
+  }
+
+  function compileRow(row) {
+    const placements = version === '0.1' ? row.fields.map((field) => ({ field })) : row.fields;
+    return { type: 'ROW', fields: placements.map((placement) => compilePlacement(placement, properties)) };
+  }
+
+  const layout = app.layout.map((row) => {
+    if (version === '0.1' || row.type === 'row') return compileRow(row);
+    const field = app.fields[row.field];
+    const { code, label } = field;
+    const type = fieldTypes[field.type];
+    if (row.type === 'group') {
+      properties.set(code, { type, code, label, openGroup: field.open_by_default });
+      return { type, code, layout: row.layout.map(compileRow) };
+    }
+    const columns = new Map();
+    const fields = row.fields.map((placement) => compilePlacement(placement, columns));
+    properties.set(code, { type, code, label, fields: Object.fromEntries(columns) });
+    return { type, code, fields };
+  });
+  return { properties: Object.fromEntries(properties), layout };
+}
+
+function main(args) {
+  const usage = 'Usage: node tools/compile-blueprint-form.mjs <local-blueprint.json> <logical-app-id>';
+  if (args.length === 1 && args[0] === '--help') {
+    console.log(usage);
+    return 0;
+  }
+  if (args.length !== 2 || args[0].startsWith('-')) {
+    console.error(usage);
+    return 2;
+  }
+  let bytes;
+  try {
+    bytes = readFileSync(args[0]);
+  } catch {
+    console.error('Unable to read local blueprint.');
+    return 2;
+  }
+  const parsed = parseStrictJson(bytes);
+  const errors = parsed.errors.length ? parsed.errors : validateBlueprint(parsed.value);
+  if (errors.length) {
+    errors.forEach((error) => console.error(error));
+    return 1;
+  }
+  const { apps, schema_version: version } = parsed.value;
+  if (!Object.hasOwn(apps, args[1])) {
+    console.error('The requested App is not defined in the blueprint.');
+    return 1;
+  }
+  console.log(JSON.stringify(compileForm(apps[args[1]], version), null, 2));
+  return 0;
+}
+
+process.exitCode = main(process.argv.slice(2));

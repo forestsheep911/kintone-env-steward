@@ -4,33 +4,72 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { schemaDiagnostics } from './strict-json.mjs';
 
 const ajv = new Ajv2020({ strict: true, allErrors: true });
-const schemas = new Map(['blueprint', 'change-plan'].map((name) => [name, ajv.compile(JSON.parse(readFileSync(new URL(`../plugins/kintone-env-steward/skills/kintone-env-steward/references/${name}.schema.json`, import.meta.url), 'utf8')))]));
+const schemas = new Map(['blueprint', 'blueprint-0.2', 'change-plan'].map((name) => {
+  const base = '../plugins/kintone-env-steward/skills/kintone-env-steward/references/';
+  const url = new URL(base + name + '.schema.json', import.meta.url);
+  return [name, ajv.compile(JSON.parse(readFileSync(url, 'utf8')))];
+}));
 const phases = ['create_app', 'add_fields', 'apply_layout', 'deploy_app'];
 
 export function blueprintSha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+function validateAppLayout(app, prefix, version, errors) {
+  const placed = new Set();
+
+  function place(ref) {
+    if (placed.has(ref)) errors.push(prefix + '/layout: repeated field reference.');
+    placed.add(ref);
+    if (Object.hasOwn(app.fields, ref)) return app.fields[ref];
+    errors.push(prefix + '/layout: unknown local field reference.');
+  }
+
+  function placeScalar({ field, inner_height: height }) {
+    const definition = place(field);
+    if (!definition) return;
+    if (definition.type === 'table' || definition.type === 'group') {
+      errors.push(prefix + '/layout: containers require their own layout section.');
+    }
+    if (height !== undefined && definition.type !== 'textarea') {
+      errors.push(prefix + '/layout: inner height requires a textarea.');
+    }
+  }
+
+  for (const row of app.layout) {
+    if (version === '0.1') {
+      row.fields.forEach(place);
+      continue;
+    }
+    if (row.type === 'row') {
+      row.fields.forEach(placeScalar);
+      continue;
+    }
+    const container = place(row.field);
+    if (container && container.type !== row.type) {
+      errors.push(prefix + '/layout: field type must match its container section.');
+    }
+    if (row.type === 'table') row.fields.forEach(placeScalar);
+    if (row.type === 'group') row.layout.forEach(({ fields }) => fields.forEach(placeScalar));
+  }
+  if (Object.keys(app.fields).some((field) => !placed.has(field))) {
+    errors.push(prefix + '/layout: every declared field must appear exactly once.');
+  }
+}
+
 export function validateBlueprint(blueprint) {
-  const validate = schemas.get('blueprint');
+  const version = blueprint?.schema_version;
+  const validate = schemas.get(version === '0.2' ? 'blueprint-0.2' : 'blueprint');
   if (!validate(blueprint)) return schemaDiagnostics(validate.errors, { apps: 1, fields: 1, acceptance: 1 });
   const errors = [];
   for (const [appIndex, app] of Object.values(blueprint.apps).entries()) {
-    const prefix = `/apps/[${appIndex}]`;
+    const prefix = '/apps/[' + appIndex + ']';
     const codes = new Set();
     for (const field of Object.values(app.fields)) {
-      if (codes.has(field.code)) errors.push(`${prefix}: duplicate field code.`);
+      if (codes.has(field.code)) errors.push(prefix + ': duplicate field code.');
       codes.add(field.code);
     }
-    const placed = new Set();
-    for (const row of app.layout) {
-      for (const field of row.fields) {
-        if (!Object.hasOwn(app.fields, field)) errors.push(`${prefix}/layout: unknown local field reference.`);
-        if (placed.has(field)) errors.push(`${prefix}/layout: repeated field reference.`);
-        placed.add(field);
-      }
-    }
-    if (Object.keys(app.fields).some((field) => !placed.has(field))) errors.push(`${prefix}/layout: every declared field must appear exactly once.`);
+    validateAppLayout(app, prefix, version, errors);
   }
   return errors;
 }

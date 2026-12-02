@@ -356,3 +356,90 @@ test('real plan CLI verifies byte binding and leaves inert baseline references u
   assert.equal(result.status, 1);
   assert.match(result.stderr, /byte digest mismatch/);
 }));
+
+const packingPath = fixturePath('packing-inspection');
+const packing = JSON.parse(readFileSync(packingPath));
+const packingApp = (b) => b.apps.packing;
+const compile = (...args) => spawnSync(process.execPath, [join(root, 'tools/compile-blueprint-form.mjs'), ...args], { encoding: 'utf8', cwd: tmpdir() });
+
+test('v0.2 compiles the packing form in order with no target IDs', () => {
+  assert.deepEqual(validateBlueprint(packing), []);
+  const result = compile(packingPath, 'packing');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    properties: {
+      batch: { type: 'SINGLE_LINE_TEXT', code: 'batch', label: '包装批次', required: true, unique: true },
+      zone: { type: 'SINGLE_LINE_TEXT', code: 'zone', label: '展区', required: true },
+      details: {
+        type: 'SUBTABLE', code: 'details', label: '检查明细', fields: {
+          part: { type: 'SINGLE_LINE_TEXT', code: 'part', label: '检查部位', required: true },
+          result: {
+            type: 'DROP_DOWN', code: 'result', label: '结果', required: true,
+            options: { 合格: { label: '合格', index: '0' }, 需跟进: { label: '需跟进', index: '1' } },
+          },
+        },
+      },
+      supplement: { type: 'GROUP', code: 'supplement', label: '补充信息', openGroup: false },
+      memo: { type: 'MULTI_LINE_TEXT', code: 'memo', label: '交接备注', required: false },
+    },
+    layout: [
+      { type: 'ROW', fields: [
+        { type: 'SINGLE_LINE_TEXT', code: 'batch', size: { width: '220' } },
+        { type: 'SINGLE_LINE_TEXT', code: 'zone', size: { width: '220' } },
+      ] },
+      { type: 'SUBTABLE', code: 'details', fields: [
+        { type: 'SINGLE_LINE_TEXT', code: 'part', size: { width: '180' } },
+        { type: 'DROP_DOWN', code: 'result', size: { width: '150' } },
+      ] },
+      { type: 'GROUP', code: 'supplement', layout: [{ type: 'ROW', fields: [
+        { type: 'MULTI_LINE_TEXT', code: 'memo', size: { width: '360', innerHeight: '100' } },
+      ] }] },
+    ],
+  });
+});
+
+test('compiler still accepts v0.1 flat rows and rejects an absent App', () => {
+  const result = compile(fixturePath('blueprint'), 'contacts');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).layout, [{ type: 'ROW', fields: [
+    { type: 'SINGLE_LINE_TEXT', code: 'ContactName' },
+    { type: 'NUMBER', code: 'Amount' },
+  ] }]);
+  const missing = compile(packingPath, 'missing');
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stdout, '');
+});
+
+test('v0.2 rejects misbound, repeated and missing nested fields and invalid field settings', () => {
+  const invalid = [
+    [(a) => { a.layout[1].field = 'batch'; }, /field type must match/],
+    [(a) => { a.layout[2].layout[0].fields.push({ field: 'part' }); }, /repeated field reference/],
+    [(a) => { a.layout[1].fields.push({ field: 'outside' }); }, /unknown local field reference/],
+    [(a) => { a.layout[1].fields.pop(); }, /every declared field/],
+    [(a) => { a.layout[0].fields.push({ field: 'details' }); }, /containers require/],
+    [(a) => { a.layout[2].layout[0].fields[0].field = 'supplement'; }, /containers require/],
+    [(a) => { a.layout[2].layout.push(a.layout[1]); }, /const/],
+    [(a) => { a.layout[0].fields[1].inner_height = 100; }, /inner height requires/],
+    [(a) => { a.fields.part.code = 'memo'; }, /duplicate field code/],
+    [(a) => { a.fields.outcome.options.push('合格'); }, /uniqueItems/],
+    [(a) => { delete a.fields.outcome.options; }, /required/],
+    [(a) => { a.fields.outcome.unique = true; }, /false schema/],
+    [(a) => { delete a.fields.supplement.open_by_default; }, /required/],
+  ];
+  for (const [alter, diagnostic] of invalid) {
+    const blueprint = copy(packing);
+    alter(packingApp(blueprint));
+    assert.match(validateBlueprint(blueprint).join('\n'), diagnostic);
+  }
+});
+
+test('a v0.1 draft binds a v0.2 form and each of its acceptance references', () => {
+  const source = readFileSync(packingPath);
+  const draft = copy(plan);
+  draft.blueprint = { blueprint_id: packing.blueprint_id, sha256: blueprintSha256(source) };
+  draft.steps[0].blueprint_app = 'packing';
+  draft.verification.acceptance = Object.keys(packingApp(packing).acceptance).map((criterion) => ({
+    blueprint_app: 'packing', criterion,
+  }));
+  assert.deepEqual(validateChangePlan(draft, packing, source), []);
+});

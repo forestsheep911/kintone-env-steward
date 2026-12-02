@@ -1,7 +1,7 @@
 # 蓝图与变更计划的离线契约
 
 蓝图描述系统需要哪些 App、字段、布局和业务验收条件。变更计划描述在哪个环境、
-按什么步骤新建这些 App。v0.1 的开发工具检查两份文件是否一致，不访问 kintone，
+按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单配置。工具不访问 kintone，
 不生成计划，也不执行操作。插件 v0.0.17 的运行能力仍只读。
 
 ```mermaid
@@ -51,6 +51,20 @@ Schema 的定位不依赖工作目录。
 
 所有对象禁止额外属性，映射不能为空，说明文字不能仅含空白。蓝图没有环境域名、
 物理 App ID、空间 ID、跨 App 引用或任意 API 请求体。
+
+## 蓝图 v0.2 的原生表单
+
+v0.2 可以表示普通行、原生明细表和字段组。使用 [v0.2 Schema](../plugins/kintone-env-steward/skills/kintone-env-steward/references/blueprint-0.2.schema.json)，旧版文件仍使用原 v0.1 Schema。可参考 [展品包装检查示例](../tests/fixtures/blueprint-plan/packing-inspection.synthetic.json)。
+
+- 布局用有序的 `row`、`table` 和 `group` 三种段。普通行和表格列使用字段逻辑标识。组内可以排普通行。每个字段及容器只能放置一次，字段代码全 App 唯一。
+- 文本、数值和多行文本可设必填，单行文本可设唯一。下拉选项按声明顺序生成。字段组可指定是否默认展开。字段可声明宽度，多行文本还可声明内容高度。
+- 使用下列命令为指定的逻辑 App 生成原生字段 `properties` 与 `layout`。两种蓝图版本都支持。结果只包含配置，执行方需另外确认环境、App ID 和当前预览修订后再提交。发布后回读正式字段与布局，并从实际用户入口验证行为。[新增表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/add-form-fields/) · [更新表单布局](https://kintone.dev/en/docs/kintone/rest-api/apps/form/update-form-layout/)
+
+```sh
+node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/packing-inspection.synthetic.json packing
+```
+
+离线编译器仅生成表单配置。v0.1 变更计划仍是离线契约，其目标位置约束沿用原定义。编译结果没有环境、App ID、预览修订或部署动作。
 
 ## 变更计划 v0.1
 
