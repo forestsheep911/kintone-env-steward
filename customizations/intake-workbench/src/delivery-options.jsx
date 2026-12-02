@@ -11,6 +11,11 @@ import {
   resolveDeliveryPreferences,
 } from './delivery-preferences.js';
 
+const presetDetailLabels = {
+  defaults: ['默认做法', '標準の設定', 'Default approach'],
+  acceptance: ['复验标准', '検証項目', 'Acceptance checks'],
+};
+
 function DeliveryOptions({ draft, language }) {
   const [preferences, setPreferences] = useState(() => draft.values);
   const languageIndex = languages.findIndex(({ id }) => id === language);
@@ -48,7 +53,7 @@ function DeliveryOptions({ draft, language }) {
             <Typography component="legend" variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
               {['按业务场景选择预设', '業務に合うプリセット', 'Presets by business scenario'][languageIndex]}
             </Typography>
-            {deliveryPresets.map(({ key, label, useCase, choices }) => (
+            {deliveryPresets.map(({ key, label, useCase, choices, defaults, acceptance }) => (
               <Box
                 component="label" key={key} sx={{
                   display: 'flex', alignItems: 'flex-start', gap: 1, minHeight: 44, py: 0.5,
@@ -75,6 +80,18 @@ function DeliveryOptions({ draft, language }) {
                   >
                     {useCase[languageIndex]}
                   </Typography>
+                  {preferences.presets.includes(key) && (
+                    <Box component="span" sx={{ display: 'grid', gap: 0.5, mt: 0.75, mb: 0.5 }}>
+                      <Typography component="span" variant="body2">
+                        <Box component="strong" sx={{ mr: 0.75 }}>{presetDetailLabels.defaults[languageIndex]}</Box>
+                        {defaults[languageIndex]}
+                      </Typography>
+                      <Typography component="span" variant="body2">
+                        <Box component="strong" sx={{ mr: 0.75 }}>{presetDetailLabels.acceptance[languageIndex]}</Box>
+                        {acceptance[languageIndex]}
+                      </Typography>
+                    </Box>
+                  )}
                 </Box>
               </Box>
             ))}

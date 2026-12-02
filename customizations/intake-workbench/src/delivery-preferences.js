@@ -15,8 +15,16 @@ export const deliveryPresets = [
       '引き継ぎや承認記録の保管に。承認後も閲覧できます。',
       'Keep handover and approval records readable after sign-off.',
     ],
-    defaults: '用原生流程划分可更正阶段和最终状态。到达最终状态后，指定普通角色只能查看。',
-    acceptance: '用同一条记录验证复核前可以更正，复核后仍可查阅。用当前修订尝试写入被拒后，回读状态、修订和内容。',
+    defaults: [
+      '用原生流程划分可更正阶段和最终状态。到达最终状态后，指定普通角色只能查看。',
+      'プロセス管理で修正可能な段階と最終状態を分けます。最終状態では指定された一般ユーザーは閲覧のみ可能です。',
+      'Use the native workflow to separate editable and final states. The designated regular role has read-only access in the final state.',
+    ],
+    acceptance: [
+      '用同一条记录验证复核前可以更正，复核后仍可查阅。用当前修订尝试写入被拒后，回读状态、修订和内容。',
+      '同じレコードで、承認前は修正でき、承認後は閲覧できることを確認します。現行リビジョンで更新が拒否された後、状態、リビジョン、内容を確認します。',
+      'Verify that the same record is editable before approval and readable after it. After an update using the current revision is rejected, check the status, revision, and content.',
+    ],
   },
   {
     key: 'organizationAccess',
@@ -26,8 +34,16 @@ export const deliveryPresets = [
       '店舗・部門・エリアが同じアプリを使う場合に。',
       'For stores, departments, or areas that share one app.',
     ],
-    defaults: '按记录所属区域配置原生记录权限，用组织授予本区查阅，用静态组授予临时跨区只读。',
-    acceptance: '用两个普通账号验证各只看本区，跨区直读被拒。主管入组后能跨区查阅、编辑被拒，退组后权限收回，应用配置与样本修订一致。',
+    defaults: [
+      '按记录所属区域配置原生记录权限，用组织授予本区查阅，用静态组授予临时跨区只读。',
+      'レコードの所属エリアごとにアクセス権を設定し、組織には担当エリアの閲覧権限、静的グループには一時的なエリア横断の閲覧権限を付与します。',
+      'Set record access by area. Grant local read access through departments and temporary cross-area read access through a static group.',
+    ],
+    acceptance: [
+      '用两个普通账号验证各只看本区，跨区直读被拒。主管入组后能跨区查阅、编辑被拒，退组后权限收回，应用配置与样本修订一致。',
+      '一般ユーザー2名で担当外のレコードへの直接アクセスが拒否されることを確認します。責任者はグループ参加中のみ他エリアを閲覧でき、編集はできません。アプリ設定とサンプルのリビジョンも確認します。',
+      'Use two regular accounts to check local visibility and denied direct access across areas. Verify that the supervisor can read across areas while in the group, cannot edit, and loses access after removal. Compare the app settings and sample revisions with the baseline.',
+    ],
   },
   {
     key: 'csvOnboarding',
@@ -37,8 +53,16 @@ export const deliveryPresets = [
       'イベントや店舗で一般ユーザーをまとめて登録する場合に。',
       'For onboarding a group of regular users for a store or event.',
     ],
-    defaults: '用共通管理的用户 CSV，按登录名回读实际开户结果后仅补缺项，另外核对 Kintone 服务和空间成员身份。',
-    acceptance: '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。用普通账号进入交付应用。',
+    defaults: [
+      '用共通管理的用户 CSV，按登录名回读实际开户结果后仅补缺项，另外核对 Kintone 服务和空间成员身份。',
+      '共通管理のユーザーCSVを使います。ログイン名で登録結果を確認し、不足分だけ登録します。kintoneの利用設定とスペースの所属も確認します。',
+      'Use the Administration user CSV. Check the actual results by login name, then add any missing accounts. Check Kintone service access and Space membership.',
+    ],
+    acceptance: [
+      '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。用普通账号进入交付应用。',
+      '書式エラーを含むテスト用CSVで、失敗の状態と登録済みのユーザーを確認します。補完後にログイン名の重複や不足がないことを確認し、一般ユーザーで納品アプリを開きます。',
+      'Try a synthetic batch with a format error and check the failure status and actual accounts. After retrying the missing rows, verify all login names are unique and accounted for. Open the delivered app as a regular user.',
+    ],
   },
   {
     key: 'roleSpecificLists',
@@ -49,8 +73,16 @@ export const deliveryPresets = [
       'For teams that share an app and need different filters and sort orders.',
     ],
     choices: { permissions: 'role' },
-    defaults: 'Space 首页链接各岗位的原生待办和全部记录。按岗位配置列与排序，按记录的可见范围单独授权。全部记录入口保留已完成项。',
-    acceptance: '用两个普通账号分别实点岗位入口，核对列顺序、排序和可见记录。切换列表后，能从全部记录打开已完成的共用记录，直接打开对方的私有记录时被拒绝。',
+    defaults: [
+      'Space 首页链接各岗位的原生待办和全部记录。按岗位配置列与排序，按记录的可见范围单独授权。全部记录入口保留已完成项。',
+      'スペースのトップに担当別の作業一覧と全レコードへのリンクを置きます。担当ごとに列と並び順を設定し、レコードの公開範囲に合わせて権限を設定します。全レコードでは完了済みの項目も閲覧できます。',
+      'Link each role’s native work list and the All Records view from the Space home. Configure columns and sorting for each role, and grant access by record visibility. Completed items remain in All Records.',
+    ],
+    acceptance: [
+      '用两个普通账号分别登录，在列表和详情页核对当前账号。实点各岗位入口，核对列顺序、排序和可见记录。用全部记录打开已完成的共用记录，并验证对方私有记录的直达链接被拒。',
+      '一般ユーザー2名で個別にログインし、一覧と詳細で現在のユーザーを確認します。各担当の一覧で列、並び順、表示レコードを確認します。全レコードで完了済みの共有レコードを開き、他担当の非公開レコードへの直接アクセスが拒否されることを確認します。',
+      'Sign in separately as each regular user and check the active account on list and detail pages. Open each role’s view and verify its columns, sort order, and visible records. Open a completed shared record in All Records and verify that a direct link to the other role’s private record is denied.',
+    ],
   },
   {
     key: 'nativeAppTemplate',
@@ -61,8 +93,16 @@ export const deliveryPresets = [
       'For reusing a standalone app built with native features at a new site or project.',
     ],
     choices: { code: 'native' },
-    defaults: '从授权的已发布 App 导出单应用模板，核对 ZIP 后在新私有 Space 导入。检查表单、列表和初始权限，再为新角色配置权限。',
-    acceptance: '对照源 App 核对字段、布局和列表，确认新 App 启用时没有源记录。发布新权限后，用普通账号从 Space 打开一条可访问的记录，并验证受限记录的直达链接被拒绝。',
+    defaults: [
+      '从授权的已发布 App 导出单应用模板。原 ZIP 放入本单的受控证据目录，在新私有 Space 导入同一份文件。检查表单、列表和初始权限，再为新角色配置权限。',
+      '許可された公開済みアプリから、単一アプリのテンプレートを出力します。元のZIPは依頼ごとのアクセス管理された保存先に置き、新しい非公開スペースに同じファイルを読み込みます。フォーム、一覧、初期権限を確認してから、新しい役割の権限を設定します。',
+      'Export a single-app template from an authorized published app. Store the original ZIP in the order’s restricted evidence folder and import that same file into a new private Space. Check the form, views, and initial access before configuring the new roles.',
+    ],
+    acceptance: [
+      '从交接路径重新打开 ZIP 并核对 SHA-256。对照源 App 核对字段、布局和列表，确认新 App 初始为零条记录。发布新权限后，用普通账号从 Space 打开可访问的记录，并验证受限记录的直达链接被拒。',
+      '引き継ぎ先からZIPを開き直し、SHA-256を確認します。元のアプリとフィールド、レイアウト、一覧を比較し、新しいアプリの初期レコード数が0件であることを確認します。権限反映後は、一般ユーザーでスペースから閲覧可能なレコードを開き、制限対象への直接アクセスが拒否されることを確認します。',
+      'Reopen the ZIP from the handoff location and verify its SHA-256. Compare fields, layout, and views with the source app and confirm the new app starts with zero records. After publishing permissions, open an allowed record from the Space as a regular user and verify that direct access to a restricted record is denied.',
+    ],
   },
   {
     key: 'permissionAwareReport',
@@ -72,8 +112,17 @@ export const deliveryPresets = [
       '同じグラフを複数の役割が使い、集計値から明細を確認する場合に。',
       'For a shared report that opens the underlying records for each role.',
     ],
-    defaults: '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
-    acceptance: '管理员和普通查看者分别以浏览器核对汇总值和点击图表得到的实际记录编号。分别验证一条可读但被筛掉的记录，以及一条满足报表条件但没有读取权限的记录。',
+    choices: { permissions: 'role' },
+    defaults: [
+      '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
+      '同じ標準の棒グラフを公開します。グラフの集計条件で業務データを絞り込み、レコードのアクセス権で役割ごとの閲覧範囲を設定します。',
+      'Publish one native bar chart. Filter business data in the report and limit each role’s visibility through record permissions.',
+    ],
+    acceptance: [
+      '管理员和普通查看者分别以浏览器核对汇总值和点击图表得到的实际记录编号。分别验证一条可读但被筛掉的记录，以及一条满足报表条件但没有读取权限的记录。',
+      '管理者と一般の閲覧者がそれぞれブラウザーで集計値と、グラフから開いた明細のレコード番号を確認します。閲覧可能で集計条件の対象外のレコードと、集計条件に該当する閲覧権限のないレコードも確認します。',
+      'As an administrator and a regular viewer, check the totals and the actual record IDs opened by clicking the chart. Check one readable record excluded by the report filter and one matching record excluded by permissions.',
+    ],
   },
   {
     key: 'nativeMobileIntake',
@@ -84,8 +133,16 @@ export const deliveryPresets = [
       'For recording items on-site, then finding open items and checking totals on a desktop.',
     ],
     choices: { mobile: 'native' },
-    defaults: '用原生手机表单录入，电脑从待跟进列表查找并按业务维度核对报表。Space 首页提供两个端的使用入口。',
-    acceptance: '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
+    defaults: [
+      '用原生手机表单录入，电脑从待跟进列表查找并按业务维度核对报表。Space 首页提供两个端的使用入口。',
+      '標準のモバイルフォームで登録し、PCの対応待ち一覧でレコードを探して、グラフの内訳を確認します。スペースのトップに両方の入口を置きます。',
+      'Enter records on the native mobile form. Find open records and check grouped totals on desktop. Link to both entry points from the Space home.',
+    ],
+    acceptance: [
+      '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
+      '一般ユーザーで合意したモバイル入口から1件保存します。モバイルとPCの一覧で同じレコード番号を開き、グラフの該当するグループが1件だけ増えたことを確認します。実際に使った端末と入口を記録します。',
+      'Save one record as a regular user through the agreed mobile entry point. Open the same record ID from the mobile and desktop lists and confirm its report group increases by exactly one. Record the device and entry point used.',
+    ],
   },
   {
     key: 'nativeGroupedForm',
@@ -96,8 +153,16 @@ export const deliveryPresets = [
       'For checking items on site, then reviewing details and adding handover notes on a desktop.',
     ],
     choices: { mobile: 'native' },
-    defaults: '必填的基本信息放在最前，两项在电脑端同行。用独立的原生表格逐行填明细，选填内容放在末尾的默认收起分组。Space 首页提供手机录入和电脑核对入口。',
-    acceptance: '用普通账号从约定的手机入口实测必填提示、加行和保存。电脑列表打开同一记录，核对两行顺序和值，展开分组补写备注。提交后确认记录 ID、原明细和行顺序一致，并读回已发布布局。',
+    defaults: [
+      '必填的基本信息放在最前，两项在电脑端同行。用独立的原生表格逐行填明细，选填内容放在末尾的默认收起分组。Space 首页提供手机录入和电脑核对入口。',
+      '先頭に基本の必須項目を置き、PCでは2項目を横に並べます。明細には標準テーブルを使い、任意項目は末尾の初期状態で閉じたグループにまとめます。スペースのトップにモバイル入力とPC確認の入口を置きます。',
+      'Put required basic fields first, with two side by side on desktop. Use a native table for line items and a collapsed group at the end for optional details. Link to mobile entry and desktop review from the Space home.',
+    ],
+    acceptance: [
+      '用普通账号从约定的手机入口实测必填提示、加行和保存，记录实际设备和入口。电脑列表打开同一记录，核对两行顺序和值，展开分组补写备注。提交后确认记录 ID、原明细和行顺序一致，并读回已发布布局。',
+      '一般ユーザーで合意したモバイル入口から、必須項目の警告、行追加、保存を確認し、端末と入口を記録します。PCの一覧で同じレコードを開いて2行の並びと値を確認し、グループを開いて備考を追記します。保存後にレコード番号、明細、行順、公開済みレイアウトを確認します。',
+      'As a regular user, check the required-field message, adding a row, and saving through the agreed mobile entry point. Record the device and entry point. Open the same record on desktop, check both rows and their order, then add a note in the group. Verify the record ID, line items, row order, and published layout after saving.',
+    ],
   },
   {
     key: 'nativeAppLocalization',
@@ -107,8 +172,16 @@ export const deliveryPresets = [
       '表示言語が異なる担当者も、それぞれの言語で同じ一覧に登録・引き継ぎができます。',
       'Colleagues can enter and hand off records in one list using their preferred language.',
     ],
-    defaults: '用 Kintone 原生多语言设置翻译应用名、字段、下拉选项和列表名。用户用个人显示语言切换，Space 首页说明入口。',
-    acceptance: '由两个普通账号分别用日语和英语保存记录。切换中、日、英，从同一个筛选列表打开同一记录 ID，核对待处理名单、完成项和原始备注。',
+    defaults: [
+      '用 Kintone 原生多语言设置翻译应用名、字段、下拉选项和列表名。用户用个人显示语言切换，Space 首页说明入口。',
+      'kintone標準の多言語化でアプリ名、フィールド、選択肢、一覧名を翻訳します。利用者は個人設定の表示言語を切り替えます。スペースのトップに手順を案内します。',
+      'Use Kintone’s native localization for app names, fields, dropdown options, and view names. Users change their personal display language. Add directions to the Space home.',
+    ],
+    acceptance: [
+      '由两个普通账号分别用日语和英语保存记录。切换中、日、英，从同一个筛选列表打开同一记录 ID，核对待处理名单、完成项和原始备注。',
+      '一般ユーザー2名が日本語と英語でそれぞれレコードを保存します。中国語、日本語、英語に切り替えて同じ絞り込み一覧から同じレコード番号を開き、対応待ち一覧、完了済みの項目、元の備考を確認します。',
+      'Have two regular users save records in Japanese and English. Switch between Chinese, Japanese, and English, open the same record ID from the same filtered view, and verify the open items, completed items, and original note.',
+    ],
   },
 ];
 
@@ -204,8 +277,8 @@ export function formatDeliveryPreferences(input) {
     .filter(({ key }) => values.presets.includes(key))
     .flatMap(({ label, defaults, acceptance }) => [
       `交付预设：${label[0]}`,
-      `默认做法：${defaults}`,
-      `复验标准：${acceptance}`,
+      `默认做法：${defaults[0]}`,
+      `复验标准：${acceptance[0]}`,
     ]);
   return [
     '【交付偏好 v1】',

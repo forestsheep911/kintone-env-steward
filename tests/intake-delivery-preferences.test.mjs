@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  attachDeliveryPreferences, formatDeliveryPreferences, resolveDeliveryPreferences,
+  attachDeliveryPreferences, deliveryPresets, formatDeliveryPreferences, resolveDeliveryPreferences,
 } from '../customizations/intake-workbench/src/delivery-preferences.js';
 
 test('mobile preferences can differ from desktop without emitting contradictory choices', () => {
@@ -82,6 +82,31 @@ test('only selected verified presets add defaults and acceptance checks to the r
 
   const description = attachDeliveryPreferences('展区物料汇总', section);
   assert.equal(attachDeliveryPreferences(description, empty, section), `展区物料汇总\n\n${empty}`);
+});
+
+test('shows the same preset instructions that are included in the request', () => {
+  for (const { key, defaults, acceptance } of deliveryPresets) {
+    const section = formatDeliveryPreferences({ presets: [key] });
+    for (const texts of [defaults, acceptance]) {
+      assert.equal(texts.length, 3, key);
+      assert.equal(new Set(texts).size, 3, key);
+      assert.ok(texts.every((text) => typeof text === 'string' && text.trim()), key);
+    }
+    assert.ok(section.includes(`默认做法：${defaults[0]}`), key);
+    assert.ok(section.includes(`复验标准：${acceptance[0]}`), key);
+  }
+});
+
+test('expects independent sign-ins and original ZIP handoff in the corresponding presets', () => {
+  const section = formatDeliveryPreferences({ presets: ['roleSpecificLists', 'nativeAppTemplate'] });
+  assert.match(section, /分别登录，在列表和详情页核对当前账号/);
+  assert.match(section, /从交接路径重新打开 ZIP 并核对 SHA-256/);
+});
+
+test('omits the record-restricted report preset when app-only permissions are selected', () => {
+  const presets = ['permissionAwareReport'];
+  assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /报表汇总与下钻遵守查看权限/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets, permissions: 'app' }), /报表汇总与下钻遵守查看权限/);
 });
 
 test('keeps the original description and replaces an already appended section on retry', () => {
