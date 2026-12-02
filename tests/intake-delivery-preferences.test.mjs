@@ -137,6 +137,8 @@ test('only selected verified presets add defaults and acceptance checks to the r
   const section = formatDeliveryPreferences({ presets: choices, testing: 'roles' });
   assert.match(section, /交付预设：复核通过后锁定内容\n默认做法：[^\n]+\n复验标准：[^\n]+/);
   assert.match(section, /交付预设：报表汇总与下钻遵守查看权限\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.match(section, /逐组核对汇总值，并点击每组查看实际记录编号/);
+  assert.match(section, /符合报表条件但在默认列表范围外的样本，确认下钻仍能找到它/);
   assert.equal(section.match(/交付预设：/g).length, 2);
   assert.match(section, /测试深度：增加角色和例外场景/);
   assert.doesNotMatch(section, /下次登录强制改密/);

@@ -155,13 +155,13 @@ export const deliveryPresets = [
     choices: { permissions: 'role' },
     defaults: [
       '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
-      '同じ標準の棒グラフを公開します。グラフの集計条件で業務データを絞り込み、レコードのアクセス権で役割ごとの閲覧範囲を設定します。',
-      'Publish one native bar chart. Filter business data in the report and limit each role’s visibility through record permissions.',
+      '同じ標準の縦棒グラフを公開します。グラフの集計条件で業務データを絞り込み、レコードのアクセス権で役割ごとの閲覧範囲を設定します。',
+      'Publish one native column chart. Filter business data in the report and limit each role’s visibility through record permissions.',
     ],
     acceptance: [
-      '管理员和普通查看者分别以浏览器核对汇总值和点击图表得到的实际记录编号。分别验证一条可读但被筛掉的记录，以及一条满足报表条件但没有读取权限的记录。',
-      '管理者と一般の閲覧者がそれぞれブラウザーで集計値と、グラフから開いた明細のレコード番号を確認します。閲覧可能で集計条件の対象外のレコードと、集計条件に該当する閲覧権限のないレコードも確認します。',
-      'As an administrator and a regular viewer, check the totals and the actual record IDs opened by clicking the chart. Check one readable record excluded by the report filter and one matching record excluded by permissions.',
+      '管理员和普通查看者分别从交付 Space 打开报表，逐组核对汇总值，并点击每组查看实际记录编号。验证一条可读但被报表筛掉的记录，以及一条符合条件但无权读取的记录。默认列表有自定义筛选时，加入一条符合报表条件但在默认列表范围外的样本，确认下钻仍能找到它。',
+      '管理者と一般の閲覧者がそれぞれ納品スペースからグラフを開き、グループごとに集計値と、クリックして開いた明細のレコード番号を確認します。閲覧可能で集計条件の対象外のレコードと、集計条件に該当する閲覧権限のないレコードも確認します。初期表示の一覧に独自の絞り込みがある場合は、グラフの条件に該当し、その一覧では表示されないサンプルを用意し、明細から開けることを確認します。',
+      'Open the report from the delivery Space as an administrator and a regular viewer. Check each group’s total and click each group to verify its record IDs. Include one readable record excluded by the report filter and one matching record excluded by permissions. If the default list applies a custom filter, include a sample that matches the report but falls outside the default list, and check that the drilldown includes it.',
     ],
   },
   {
