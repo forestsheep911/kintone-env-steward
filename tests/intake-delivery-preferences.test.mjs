@@ -109,6 +109,25 @@ test('omits the record-restricted report preset when app-only permissions are se
   assert.doesNotMatch(formatDeliveryPreferences({ presets, permissions: 'app' }), /报表汇总与下钻遵守查看权限/);
 });
 
+test('offers explicit app structure without changing requests that leave it automatic', () => {
+  const automatic = formatDeliveryPreferences();
+  assert.doesNotMatch(automatic, /应用结构/);
+  assert.equal(formatDeliveryPreferences({ appStructure: 'three' }), automatic);
+  assert.match(formatDeliveryPreferences({ appStructure: 'single' }), /应用结构：集中在一个 App/);
+  assert.match(formatDeliveryPreferences({ appStructure: 'multiple' }), /应用结构：多个 App 分工/);
+});
+
+test('keeps the shared catalog preset compatible with the selected app structure', () => {
+  const presets = ['sharedCatalog', 'roleSpecificLists'];
+  const multiple = formatDeliveryPreferences({ presets, appStructure: 'multiple' });
+  assert.match(multiple, /交付预设：共用资料目录，登记时按编号带出/);
+  assert.match(multiple, /旧单保留已带出的值/);
+  assert.match(multiple, /不存在的编号时保存被拒/);
+  const single = formatDeliveryPreferences({ presets, appStructure: 'single' });
+  assert.doesNotMatch(single, /共用资料目录|旧单主动重取/);
+  assert.match(single, /各岗位从自己的待办列表开始/);
+});
+
 test('keeps the original description and replaces an already appended section on retry', () => {
   const original = '审批采购申请\n\n说明正文\n';
   const first = formatDeliveryPreferences();

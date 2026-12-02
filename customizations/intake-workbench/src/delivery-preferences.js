@@ -85,6 +85,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'sharedCatalog',
+    label: ['共用资料目录，登记时按编号带出', '共通のマスターを番号で参照して登録', 'Fill in records from a shared catalog'],
+    useCase: [
+      '适合器材、商品或门店资料由专人维护，登记时反复使用。',
+      '備品、商品、店舗などのマスターを担当者が管理し、登録時に繰り返し使う業務に。',
+      'For equipment, products, or sites whose catalog details are maintained centrally and reused when creating records.',
+    ],
+    choices: { appStructure: 'multiple' },
+    defaults: [
+      '在同一个交付 Space 放资料目录和业务登记两个 App。目录按唯一编号维护，登记单用原生 Lookup 带出所需资料。Space 首页说明两个 App 各自的用途和入口。',
+      '同じ納品スペースにマスターアプリと登録アプリを置きます。マスターを一意の番号で管理し、登録時に標準のルックアップで必要な項目を取得します。スペースのトップに各アプリの用途と入口を案内します。',
+      'Put the catalog and entry apps in the same delivery Space. Give catalog items unique codes and use a native Lookup to copy the details needed for data entry. Explain each app and link to it on the Space home.',
+    ],
+    acceptance: [
+      '更新目录后，旧单保留已带出的值。新单取到更新后的值，旧单主动重取后沿用同一记录 ID。输入不存在的编号时保存被拒。',
+      'マスターを更新した後、既存レコードに取得済みの値が残ることを確認します。新規レコードでは更新後の値を取得でき、既存レコードで再取得してもレコード番号は維持されます。存在しない番号での保存は拒否されることを確認します。',
+      'After changing the catalog, verify that existing entries retain the copied values. A new entry retrieves the updated values, and refreshing an existing entry keeps its record ID. Verify that an unknown code prevents saving.',
+    ],
+  },
+  {
     key: 'nativeAppTemplate',
     label: ['复用现有应用的表单和列表', '既存アプリのフォームと一覧を再利用', 'Reuse an existing app’s form and views'],
     useCase: [
@@ -186,6 +206,11 @@ export const deliveryPresets = [
 ];
 
 export const deliveryOptions = [
+  { key: 'appStructure', label: ['应用结构', 'アプリの構成', 'App structure'], options: {
+    auto,
+    single: ['集中在一个 App', '1つのアプリにまとめる', 'Use one app'],
+    multiple: ['多个 App 分工', '複数のアプリで役割を分ける', 'Use separate apps'],
+  } },
   { key: 'workflow', label: ['流程', 'プロセス', 'Workflow'], options: {
     auto,
     status: ['只跟踪状态', 'ステータスの記録のみ', 'Track status only'],
