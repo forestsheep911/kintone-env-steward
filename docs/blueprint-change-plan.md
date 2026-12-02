@@ -97,6 +97,18 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/exhibition-r
 
 编译结果没有环境、App ID、预览修订或部署动作。v0.1 变更计划的步骤覆盖新建 App、字段、布局和部署。校验器会对包含列表或图表的蓝图报告缺少相应步骤。#48 的列表配置通过工单流程单独绑定目标、提交请求并回读发布结果。
 
+## 离线核对发布回读
+
+制作和复验可用同一条命令核对编译产物与正式 API 的回读。回读文件按端点保存完整响应，表单使用 `app/form/fields` 和 `app/form/layout`。蓝图声明列表或图表时，也要分别带上 `app/views` 或 `app/reports`。参与核对的回读必须来自同一个已核实的 App，且使用同一正式修订。
+
+```sh
+node tools/compare-blueprint-readback.mjs compiled.json published-readback.json
+```
+
+命令核对蓝图声明的字段属性、选项、完整布局及已声明的列表和图表集合。读取到 Kintone 系统字段和实际生成的列表或图表 ID 时，应用配置仍按蓝图内容对照。如果蓝图没有声明列宽，回读里的宽度会记在 `unspecified_widths`，明确声明的尺寸仍逐项核对。遗漏或附加的业务字段、列表、图表以及实质差异会在 `differences` 中报告。退出码 0 为吻合，1 为回读缺项或不吻合，2 为输入或调用错误。
+
+已用 #45、#48、#49 留存的正式回读分别核对表单、列表和图表。App 归属、部署状态、权限和业务操作由独立证据确认。需要核对现存列表或图表 ID 是否保持一致时，另存发布前后的 ID 回读。[工单 #45](https://2water.cybozu.com/k/617/show#record=45) · [工单 #48](https://2water.cybozu.com/k/617/show#record=48) · [工单 #49](https://2water.cybozu.com/k/617/show#record=49)
+
 ## 变更计划 v0.1
 
 结构由 [change-plan.schema.json](../plugins/kintone-env-steward/skills/kintone-env-steward/references/change-plan.schema.json)
