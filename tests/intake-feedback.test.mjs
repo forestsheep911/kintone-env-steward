@@ -200,3 +200,20 @@ test('an incidental mention of independent review stays in the original delivery
   const draft = `${notes}\n\n独立复验通过：先在试用环境测试。`;
   assert.deepEqual(formalDeliveryNotes({ ...reviewing, status: '制作中', deliveryNotes: draft }), { notes: draft, history: '' });
 });
+
+test('shows failed and partial independent reviews before a later pass without confirming acceptance', () => {
+  const notes = '交付 Space 提供普通登记员入口。';
+  const history = '早期试用记录。';
+  const partial = '独立复验部分通过：普通登记员已保存，报表下钻待验。';
+  const failed = '独立复验未通过：报表遗漏已保存的记录。';
+  const passed = '独立复验通过：修正筛选后可从报表打开记录。';
+  const reviewing = normalize({
+    ...source, 状态: { value: '待验收' }, acceptance_status: { value: '待确认' },
+  });
+  for (const review of [partial, failed, [partial, failed, passed].join('\n\n')]) {
+    const order = { ...reviewing, deliveryNotes: `${history}\n\n正式交付：${notes}\n\n${review}` };
+    assert.deepEqual(formalDeliveryNotes(order), { notes, history, review });
+    assert.equal(order.acceptance, '待确认');
+    assert.equal(displayedStatus(order), '待验收');
+  }
+});

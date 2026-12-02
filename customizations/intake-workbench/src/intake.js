@@ -117,7 +117,7 @@ export function formalDeliveryNotes(request) {
   const marker = [...text.matchAll(/^正式交付(?:说明)?(?:[：:]|[ \t]*\r?$)/gm)].at(-1);
   const marked = marker && notesAfterMarker(text, marker);
   const sections = marked?.notes ? marked : original;
-  const reviewMarker = /(?:^|\r?\n[ \t]*\r?\n)(?=独立复验通过[：:][ \t]*\S)/.exec(sections.notes);
+  const reviewMarker = /(?:^|\r?\n[ \t]*\r?\n)(?=独立复验(?:通过|未通过|部分通过)[：:][ \t]*\S)/.exec(sections.notes);
   if (!reviewMarker) return sections;
 
   const reviewStart = reviewMarker.index + reviewMarker[0].length;
