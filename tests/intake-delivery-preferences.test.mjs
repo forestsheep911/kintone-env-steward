@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  attachDeliveryPreferences, deliveryPresets, formatDeliveryPreferences, resolveDeliveryPreferences,
+  attachDeliveryPreferences, changeDeliveryOption, deliveryPresets, formatDeliveryPreferences,
+  resolveDeliveryPreferences, resolveDeliveryPresetChoices,
 } from '../customizations/intake-workbench/src/delivery-preferences.js';
 
 test('mobile preferences can differ from desktop without emitting contradictory choices', () => {
@@ -19,6 +20,35 @@ test('mobile preferences can differ from desktop without emitting contradictory 
   assert.deepEqual(explicitOverride.presets, []);
   assert.equal(resolveDeliveryPreferences({ code: 'native', mobile: 'dedicated' }).mobile, 'auto');
   assert.equal(resolveDeliveryPreferences({ code: 'native', mobile: 'native' }).mobile, 'native');
+});
+
+test('cancelling presets restores manual options and removes their defaults from the saved request', () => {
+  const explicit = { appStructure: 'single', ui: 'page', library: 'mui' };
+  const selected = ['nativeMobileIntake', 'nativeGroupedForm', 'sharedCatalog', 'nativeAppTemplate'];
+  const withPresets = resolveDeliveryPresetChoices(explicit, selected);
+  assert.equal(withPresets.appStructure, 'multiple');
+  assert.equal(withPresets.mobile, 'native');
+  assert.equal(withPresets.library, 'auto');
+  assert.equal(resolveDeliveryPresetChoices(explicit, ['nativeGroupedForm']).mobile, 'native');
+  const cancelled = resolveDeliveryPresetChoices(explicit, []);
+  assert.equal(cancelled.mobile, 'auto');
+  assert.equal(cancelled.appStructure, 'single');
+  assert.equal(cancelled.library, 'mui');
+  const request = formatDeliveryPreferences(cancelled);
+  assert.doesNotMatch(request, /交付预设|手机端界面|多个 App/);
+  assert.match(request, /MUI/);
+});
+
+test('a manual change clears conflicting presets while keeping unrelated defaults', () => {
+  const selected = ['roleSpecificLists', 'permissionAwareReport', 'nativeMobileIntake'];
+  const changed = changeDeliveryOption({}, selected, 'permissions', 'app');
+  assert.equal(changed.values.permissions, 'app');
+  assert.deepEqual(changed.values.presets, ['nativeMobileIntake']);
+  assert.equal(changed.values.mobile, 'native');
+  const cancelled = changeDeliveryOption(changed.explicit, changed.values.presets, 'mobile', 'auto');
+  assert.deepEqual(cancelled.values.presets, []);
+  assert.equal(cancelled.values.mobile, 'auto');
+  assert.equal(cancelled.values.permissions, 'app');
 });
 
 test('automatically assesses unspecified choices and commits to a basic workflow check', () => {

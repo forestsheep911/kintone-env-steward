@@ -370,6 +370,26 @@ export function resolveDeliveryPreferences(input = {}) {
   return values;
 }
 
+export function resolveDeliveryPresetChoices(explicit, selectedPresets) {
+  const values = { ...explicit, presets: selectedPresets };
+  for (const key of selectedPresets) {
+    Object.assign(values, deliveryPresets.find((preset) => preset.key === key)?.choices);
+  }
+  return resolveDeliveryPreferences(values);
+}
+
+export function changeDeliveryOption(explicit, selectedPresets, key, value) {
+  const nextExplicit = resolveDeliveryPreferences({ ...explicit, [key]: value });
+  const compatible = selectedPresets.filter((presetKey) => {
+    const presetValue = deliveryPresets.find((preset) => preset.key === presetKey)?.choices?.[key];
+    return presetValue === undefined || presetValue === value;
+  });
+  return {
+    explicit: nextExplicit,
+    values: resolveDeliveryPresetChoices(nextExplicit, compatible),
+  };
+}
+
 export function formatDeliveryPreferences(input) {
   const values = resolveDeliveryPreferences(input);
   const choices = deliveryOptions

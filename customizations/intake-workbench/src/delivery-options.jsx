@@ -7,8 +7,8 @@ import { theme } from './design.jsx';
 import { appId } from './intake.js';
 import { languages, readLanguage } from './locale.jsx';
 import {
-  attachDeliveryPreferences, deliveryOptionLabels, deliveryOptions, deliveryPresets, formatDeliveryPreferences,
-  resolveDeliveryPreferences,
+  attachDeliveryPreferences, changeDeliveryOption, deliveryOptionLabels, deliveryOptions, deliveryPresets,
+  formatDeliveryPreferences, resolveDeliveryPreferences, resolveDeliveryPresetChoices,
 } from './delivery-preferences.js';
 
 const presetDetailLabels = {
@@ -20,19 +20,21 @@ function DeliveryOptions({ draft, language }) {
   const [preferences, setPreferences] = useState(() => draft.values);
   const languageIndex = languages.findIndex(({ id }) => id === language);
 
-  function choose(changes) {
-    const values = resolveDeliveryPreferences({ ...draft.values, ...changes });
+  function setValues(values) {
     draft.values = values;
     setPreferences(values);
   }
 
-  function togglePreset({ key, choices }, checked) {
+  function chooseOption(key, value) {
+    const next = changeDeliveryOption(draft.explicit, draft.values.presets, key, value);
+    draft.explicit = next.explicit;
+    setValues(next.values);
+  }
+
+  function togglePreset(key, checked) {
     const current = draft.values.presets;
-    if (checked) {
-      choose({ ...choices, presets: [...current, key] });
-    } else {
-      choose({ presets: current.filter((item) => item !== key) });
-    }
+    const selected = checked ? [...current, key] : current.filter((item) => item !== key);
+    setValues(resolveDeliveryPresetChoices(draft.explicit, selected));
   }
 
   return (
@@ -53,7 +55,7 @@ function DeliveryOptions({ draft, language }) {
             <Typography component="legend" variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
               {['按业务场景选择预设', '業務に合うプリセット', 'Presets by business scenario'][languageIndex]}
             </Typography>
-            {deliveryPresets.map(({ key, label, useCase, choices, defaults, acceptance }) => (
+            {deliveryPresets.map(({ key, label, useCase, defaults, acceptance }) => (
               <Box
                 component="label" key={key} sx={{
                   display: 'flex', alignItems: 'flex-start', gap: 1, minHeight: 44, py: 0.5,
@@ -62,7 +64,7 @@ function DeliveryOptions({ draft, language }) {
               >
                 <Box
                   component="input" type="checkbox" checked={preferences.presets.includes(key)}
-                  onChange={(event) => togglePreset({ key, choices }, event.target.checked)}
+                  onChange={(event) => togglePreset(key, event.target.checked)}
                   aria-labelledby={`steward-intake-preset-${key}-label`}
                   aria-describedby={`steward-intake-preset-${key}-description`}
                   sx={{ flex: 'none', m: '4px 0 0', width: 16, height: 16, accentColor: theme.palette.primary.main }}
@@ -108,7 +110,7 @@ function DeliveryOptions({ draft, language }) {
                   </Typography>
                 )}
                 <Box
-                  component="select" id={`steward-intake-option-${key}`} value={preferences[key]} onChange={(event) => choose({ [key]: event.target.value })}
+                  component="select" id={`steward-intake-option-${key}`} value={preferences[key]} onChange={(event) => chooseOption(key, event.target.value)}
                   aria-describedby={description ? `steward-intake-option-${key}-description` : undefined}
                   sx={{
                     boxSizing: 'border-box', width: '100%', minHeight: 40, px: 1,
@@ -157,7 +159,7 @@ export function registerDeliveryOptions(kintone) {
       root = createRoot(mount);
       createRoots.set(header, root);
     }
-    const draft = { values: resolveDeliveryPreferences(), previousSection: '' };
+    const draft = { explicit: {}, values: resolveDeliveryPreferences(), previousSection: '' };
     drafts.set(mobile, draft);
     root.render(<DeliveryOptions key={++draftId} draft={draft} language={readLanguage()} />);
     return event;
