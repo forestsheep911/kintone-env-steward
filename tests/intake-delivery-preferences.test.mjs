@@ -117,6 +117,15 @@ test('includes the observed mobile-to-report checks in the selected preset', () 
   assert.match(acceptance[2], /other groups stay unchanged, and clicking the bar reveals the new record/);
 });
 
+test('offers the verified maintenance workflow and makes API checks explicit', () => {
+  const section = formatDeliveryPreferences({ presets: ['nativeMaintenanceWindow'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /原生维护模式/);
+  assert.match(section, /目标租户实测后再承诺停用范围/);
+  assert.match(section, /普通用户的列表和直达详情显示维护提示/);
+  assert.match(section, /指定人员仍可在浏览器打开记录/);
+  assert.match(section, /关闭后用原入口验证普通访问恢复，核对样本记录及权限未变/);
+});
+
 test('omits the record-restricted report preset when app-only permissions are selected', () => {
   const presets = ['permissionAwareReport'];
   assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /报表汇总与下钻遵守查看权限/);

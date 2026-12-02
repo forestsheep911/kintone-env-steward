@@ -203,6 +203,25 @@ export const deliveryPresets = [
       'Have two regular users save records in Japanese and English. Switch between Chinese, Japanese, and English, open the same record ID from the same filtered view, and verify the open items, completed items, and original note.',
     ],
   },
+  {
+    key: 'nativeMaintenanceWindow',
+    label: ['维护期间暂停普通用户访问', 'メンテナンス中は一般ユーザーの利用を停止', 'Pause regular user access during maintenance'],
+    useCase: [
+      '适合停用普通用户入口期间，指定人员仍需在浏览器里核对记录的场景。',
+      '一般ユーザーの利用を一時停止し、指定した作業者がブラウザーでレコードを確認する場合に。',
+      'For a maintenance window when regular users are paused and designated staff still need to check records in the browser.',
+    ],
+    defaults: [
+      '使用应用的原生维护模式，指定维护人员并保留恢复入口。需要停用记录 API 时，先明确身份、认证方式和接口，在目标租户实测后再承诺停用范围。',
+      '標準のメンテナンスモードを使用し、作業者を指定して解除できる入口を確保します。レコードAPIの停止が必要な場合は、対象の利用者、認証方式、APIを明確にし、対象環境で確認した範囲を合意します。',
+      'Use native app maintenance mode, name the maintainers, and keep a way to turn it off. If record API access must stop, identify the accounts, authentication methods, and endpoints. Confirm which calls are blocked in the target environment before committing to that scope.',
+    ],
+    acceptance: [
+      '用同一记录验证开启前普通用户可访问。维护中普通用户的列表和直达详情显示维护提示，指定人员仍可在浏览器打开记录。若约定了 API 停用，逐项记录实际响应。关闭后用原入口验证普通访问恢复，核对样本记录及权限未变。',
+      '同じレコードで、開始前は一般ユーザーがアクセスできることを確認します。作業中は一般ユーザーの一覧と詳細の直リンクにメンテナンス表示が出て、指定作業者はブラウザーでレコードを開けることを確認します。APIの停止を合意した場合は各実行結果を記録します。解除後は同じ入口から一般ユーザーが利用でき、サンプルと権限に変更がないことを確認します。',
+      'Verify regular access to the same record before maintenance. During maintenance, check that the list and direct record link show a maintenance notice to a regular user and that designated staff can open the record in the browser. Record the response for each agreed API check. Turn maintenance off, verify regular access from the original entry point, and compare the sample and permissions with the baseline.',
+    ],
+  },
 ];
 
 export const deliveryOptions = [
