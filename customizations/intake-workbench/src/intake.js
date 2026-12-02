@@ -74,7 +74,9 @@ export function normalize(record) {
 }
 
 export function displayedStatus(request) {
-  return request.waitReason && ['制作中', '待验收'].includes(request.status) ? parkedStatus : request.status;
+  const waitingInProduction = request.status === '制作中';
+  const waitingWithoutDelivery = request.status === '待验收' && !request.deliveryUrl;
+  return request.waitReason && (waitingInProduction || waitingWithoutDelivery) ? parkedStatus : request.status;
 }
 
 function notesAfterMarker(text, marker) {
@@ -260,10 +262,12 @@ export function nextStep(request) {
     }
     case '制作中':
       return { title: '补齐交付信息并提交验收', people: request.requestOwners, role: '制作负责人', hints: [] };
-    case '待验收':
+    case '待验收': {
+      const hints = request.waitReason ? [request.waitReason] : [];
       return request.acceptance === '需补充'
-        ? { title: '记录需补做内容并退回', people: request.acceptanceOwners, role: '验收跟进人', hints: [] }
-        : { title: '登记客户答复并处理验收', people: request.acceptanceOwners, role: '验收跟进人', hints: [] };
+        ? { title: '记录需补做内容并退回', people: request.acceptanceOwners, role: '验收跟进人', hints }
+        : { title: '登记客户答复并处理验收', people: request.acceptanceOwners, role: '验收跟进人', hints };
+    }
     case '已交付':
       return { title: '本单流程已结束', people: [], role: '', hints: [] };
     default:

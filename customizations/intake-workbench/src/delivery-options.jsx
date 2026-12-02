@@ -7,22 +7,27 @@ import { theme } from './design.jsx';
 import { appId } from './intake.js';
 import { languages, readLanguage } from './locale.jsx';
 import {
-  attachDeliveryPreferences, deliveryOptions, deliveryPresets, formatDeliveryPreferences, resolveDeliveryPreferences,
+  attachDeliveryPreferences, deliveryOptionLabels, deliveryOptions, deliveryPresets, formatDeliveryPreferences,
+  resolveDeliveryPreferences,
 } from './delivery-preferences.js';
 
 function DeliveryOptions({ draft, language }) {
   const [preferences, setPreferences] = useState(() => draft.values);
   const languageIndex = languages.findIndex(({ id }) => id === language);
 
-  function choose(key, value) {
-    const values = resolveDeliveryPreferences({ ...draft.values, [key]: value });
+  function choose(changes) {
+    const values = resolveDeliveryPreferences({ ...draft.values, ...changes });
     draft.values = values;
     setPreferences(values);
   }
 
-  function togglePreset(key, checked) {
+  function togglePreset({ key, choices }, checked) {
     const current = draft.values.presets;
-    choose('presets', checked ? [...current, key] : current.filter((item) => item !== key));
+    if (checked) {
+      choose({ ...choices, presets: [...current, key] });
+    } else {
+      choose({ presets: current.filter((item) => item !== key) });
+    }
   }
 
   return (
@@ -43,7 +48,7 @@ function DeliveryOptions({ draft, language }) {
             <Typography component="legend" variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
               {['按业务场景选择预设', '業務に合うプリセット', 'Presets by business scenario'][languageIndex]}
             </Typography>
-            {deliveryPresets.map(({ key, label, useCase }) => (
+            {deliveryPresets.map(({ key, label, useCase, choices }) => (
               <Box
                 component="label" key={key} sx={{
                   display: 'flex', alignItems: 'flex-start', gap: 1, minHeight: 44, py: 0.5,
@@ -52,7 +57,7 @@ function DeliveryOptions({ draft, language }) {
               >
                 <Box
                   component="input" type="checkbox" checked={preferences.presets.includes(key)}
-                  onChange={(event) => togglePreset(key, event.target.checked)}
+                  onChange={(event) => togglePreset({ key, choices }, event.target.checked)}
                   aria-labelledby={`steward-intake-preset-${key}-label`}
                   aria-describedby={`steward-intake-preset-${key}-description`}
                   sx={{ flex: 'none', m: '4px 0 0', width: 16, height: 16, accentColor: theme.palette.primary.main }}
@@ -86,7 +91,7 @@ function DeliveryOptions({ draft, language }) {
                   </Typography>
                 )}
                 <Box
-                  component="select" id={`steward-intake-option-${key}`} value={preferences[key]} onChange={(event) => choose(key, event.target.value)}
+                  component="select" id={`steward-intake-option-${key}`} value={preferences[key]} onChange={(event) => choose({ [key]: event.target.value })}
                   aria-describedby={description ? `steward-intake-option-${key}-description` : undefined}
                   sx={{
                     boxSizing: 'border-box', width: '100%', minHeight: 40, px: 1,
@@ -95,7 +100,8 @@ function DeliveryOptions({ draft, language }) {
                     '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 },
                   }}
                 >
-                  {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name[languageIndex]}</option>)}
+                  {Object.entries(deliveryOptionLabels(options, preferences))
+                    .map(([value, name]) => <option key={value} value={value}>{name[languageIndex]}</option>)}
                 </Box>
               </Box>
             ))}

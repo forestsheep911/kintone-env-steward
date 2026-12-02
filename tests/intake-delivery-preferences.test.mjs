@@ -4,6 +4,23 @@ import {
   attachDeliveryPreferences, formatDeliveryPreferences, resolveDeliveryPreferences,
 } from '../customizations/intake-workbench/src/delivery-preferences.js';
 
+test('mobile preferences can differ from desktop without emitting contradictory choices', () => {
+  const sameOrder = { presets: ['nativeMobileIntake'], ui: 'page', mobile: 'native' };
+  const section = formatDeliveryPreferences(sameOrder);
+  assert.match(section, /自定义界面范围：定制部分页面/);
+  assert.match(section, /手机端界面：使用原生手机画面/);
+  assert.match(section, /交付预设：手机登记，电脑跟进/);
+
+  const mobileOnly = formatDeliveryPreferences({ ui: 'native', mobile: 'dedicated' });
+  assert.match(mobileOnly, /手机端界面：定制手机专用页面/);
+
+  const explicitOverride = resolveDeliveryPreferences({ ...sameOrder, mobile: 'enhanced' });
+  assert.equal(explicitOverride.mobile, 'enhanced');
+  assert.deepEqual(explicitOverride.presets, []);
+  assert.equal(resolveDeliveryPreferences({ code: 'native', mobile: 'dedicated' }).mobile, 'auto');
+  assert.equal(resolveDeliveryPreferences({ code: 'native', mobile: 'native' }).mobile, 'native');
+});
+
 test('automatically assesses unspecified choices and commits to a basic workflow check', () => {
   const section = formatDeliveryPreferences();
   assert.match(section, /^【交付偏好 v1】\n/);

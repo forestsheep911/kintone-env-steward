@@ -156,6 +156,16 @@ test('submitted delivery exposes the formal review link before approval', () => 
   assert.equal(currentDelivery({ ...reviewing, status: '已交付' }), null);
 });
 
+test('parking a submitted delivery keeps it visible under awaiting acceptance', () => {
+  const reviewing = normalize({
+    ...source, 状态: { value: '待验收' }, queue_wait_reason: { value: '等待正式确认' },
+  });
+  assert.equal(displayedStatus(reviewing), '待验收');
+  assert.deepEqual(nextStep(reviewing).hints, ['等待正式确认']);
+  assert.equal(currentDelivery(reviewing).kind, 'review');
+  assert.equal(displayedStatus({ ...reviewing, deliveryUrl: '' }), '已挂起');
+});
+
 test('formal delivery notes distinguish the current summary from retained trial history', () => {
   const history = '试用入口（制作中） https://delivery.example.com/k/#/space/35\n到货台账尚未建成，等待复验。\n\n独立复验已通过。';
   const notes = '首页含操作说明，App 127 用于导入批次。';

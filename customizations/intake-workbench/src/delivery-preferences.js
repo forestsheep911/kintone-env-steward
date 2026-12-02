@@ -1,5 +1,10 @@
 const auto = ['按业务建议', '業務に合わせて提案', 'Recommend for the workflow'];
 const customUiScopes = ['actions', 'page', 'full'];
+const nativeMobileOptions = {
+  auto,
+  none: ['无需专门交付手机画面', 'モバイル画面の個別対応は不要', 'No specific mobile deliverables'],
+  native: ['使用原生手机画面', '標準のモバイル画面を使う', 'Use the native mobile interface'],
+};
 
 export const deliveryPresets = [
   {
@@ -46,6 +51,18 @@ export const deliveryPresets = [
     defaults: '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
     acceptance: '管理员和普通查看者分别以浏览器核对汇总值和点击图表得到的实际记录编号。分别验证一条可读但被筛掉的记录，以及一条满足报表条件但没有读取权限的记录。',
   },
+  {
+    key: 'nativeMobileIntake',
+    label: ['手机登记，电脑跟进', 'モバイルで登録し、PCで対応', 'Mobile entry, desktop follow-up'],
+    useCase: [
+      '适合在现场登记，再从电脑查找待跟进记录和核对数量。',
+      '現場で登録し、PCで対応待ちのレコードや件数を確認する業務に。',
+      'For recording items on-site, then finding open items and checking totals on a desktop.',
+    ],
+    choices: { mobile: 'native' },
+    defaults: '用原生手机表单录入，电脑从待跟进列表查找并按业务维度核对报表。Space 首页提供两个端的使用入口。',
+    acceptance: '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
+  },
 ];
 
 export const deliveryOptions = [
@@ -72,6 +89,13 @@ export const deliveryOptions = [
     page: ['定制部分页面', '一部のページをカスタマイズ', 'Customize selected pages'],
     full: ['完整定制业务界面', '業務画面全体をカスタマイズ', 'Customize the full workflow interface'],
   }, visible: ({ code }) => code !== 'native' },
+  { key: 'mobile', label: ['手机端界面', 'モバイル画面', 'Mobile interface'], options: ({ code }) => (
+    code === 'native' ? nativeMobileOptions : {
+      ...nativeMobileOptions,
+      enhanced: ['原生手机画面加功能', '標準のモバイル画面に機能を追加', 'Add features to the native mobile interface'],
+      dedicated: ['定制手机专用页面', 'モバイル専用画面を作る', 'Build a dedicated mobile page'],
+    }
+  ) },
   { key: 'library', label: ['界面组件库', 'UI ライブラリ', 'UI library'], options: {
     auto, mui: ['MUI', 'MUI', 'MUI'], antd: ['Ant Design', 'Ant Design', 'Ant Design'],
   }, visible: ({ code, ui }) => code !== 'native' && customUiScopes.includes(ui) },
@@ -105,15 +129,22 @@ export const deliveryOptions = [
   },
 ];
 
+export function deliveryOptionLabels(options, preferences) {
+  return typeof options === 'function' ? options(preferences) : options;
+}
+
 export function resolveDeliveryPreferences(input = {}) {
   const selected = new Set(Array.isArray(input.presets) ? input.presets : []);
-  const values = {
-    presets: deliveryPresets.filter(({ key }) => selected.has(key)).map(({ key }) => key),
-  };
+  const values = {};
   for (const { key, options, visible } of deliveryOptions) {
     const requested = input[key];
-    values[key] = (!visible || visible(values)) && Object.hasOwn(options, requested) ? requested : 'auto';
+    const labels = deliveryOptionLabels(options, values);
+    values[key] = (!visible || visible(values)) && Object.hasOwn(labels, requested) ? requested : 'auto';
   }
+  values.presets = deliveryPresets
+    .filter(({ key, choices = {} }) => selected.has(key)
+      && Object.entries(choices).every(([option, value]) => values[option] === 'auto' || values[option] === value))
+    .map(({ key }) => key);
   return values;
 }
 
@@ -121,7 +152,7 @@ export function formatDeliveryPreferences(input) {
   const values = resolveDeliveryPreferences(input);
   const choices = deliveryOptions
     .filter(({ key }) => values[key] !== 'auto')
-    .map(({ key, label, options }) => `${label[0]}：${options[values[key]][0]}`);
+    .map(({ key, label, options }) => `${label[0]}：${deliveryOptionLabels(options, values)[values[key]][0]}`);
   const presets = deliveryPresets
     .filter(({ key }) => values.presets.includes(key))
     .flatMap(({ label, defaults, acceptance }) => [
