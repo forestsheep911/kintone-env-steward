@@ -65,6 +65,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'businessCsvImport',
+    label: ['从 CSV 批量导入业务记录', 'CSVで業務レコードを一括登録', 'Import business records from CSV'],
+    useCase: [
+      '适合到货单、盘点清单等需要预览、确认和追查批次的业务。',
+      '入荷明細や棚卸一覧など、事前確認と取込履歴が必要な業務に。',
+      'For receipts, inventory counts, and other lists that need a preview and a batch history.',
+    ],
+    choices: { appStructure: 'multiple', code: 'custom' },
+    defaults: [
+      '在同一个 Space 放导入批次和业务台账，说明各自入口。桌面提供预览和确认，按原文件摘要识别批次，按业务键防止重复登记。先约定每批上限。结果不明时先回读批次和台账。',
+      '同じスペースに取込履歴と業務台帳を置き、それぞれの入口を案内します。PC画面でプレビューと確定を行います。元ファイルのハッシュで取込を識別し、業務キーで重複登録を防ぎます。1回の上限を決め、結果が不明な場合は取込履歴と台帳を照合します。',
+      'Put import batches and the business ledger in one Space and link to both. Provide preview and confirmation on desktop. Identify batches by the original file hash and prevent duplicate entries by business key. Set a batch limit and check the batch history and ledger if the result is unclear.',
+    ],
+    acceptance: [
+      '用虚构 CSV 核对预览不入账，确认后能追到批次及实际记录。从另一会话重传原文件，只返回原批次，记录 ID 和数量不变。坏行、超限或确认前发生冲突时整批不写入。已有批次与台账不一致时指出异常行并禁止确认。',
+      'テスト用CSVでプレビュー時には登録されず、確定後は取込履歴とレコードを追えることを確認します。別セッションで同じファイルを送っても同じ取込履歴が表示され、レコード番号と数量は変わりません。不正行、上限超過、確定前の競合は一括で拒否されます。既存の取込履歴と台帳が一致しない場合は該当行を示し、確定できないことを確認します。',
+      'Verify that preview writes nothing and confirmation links the batch to the actual records. Re-upload the same file in another session and verify the original batch, record IDs, and quantities. Invalid rows, a file over the limit, or a conflict before confirmation must prevent the whole batch from writing. If an existing batch and ledger disagree, show the affected lines and block confirmation.',
+    ],
+  },
+  {
     key: 'roleSpecificLists',
     label: ['各岗位从自己的待办列表开始', '担当ごとに専用の作業一覧から始める', 'Give each role its own work list'],
     useCase: [
@@ -371,11 +391,18 @@ export function resolveDeliveryPreferences(input = {}) {
 }
 
 export function resolveDeliveryPresetChoices(explicit, selectedPresets) {
-  const values = { ...explicit, presets: selectedPresets };
-  for (const key of selectedPresets) {
-    Object.assign(values, deliveryPresets.find((preset) => preset.key === key)?.choices);
+  const defaults = {};
+  const compatible = [];
+  for (const key of [...selectedPresets].reverse()) {
+    const preset = deliveryPresets.find(({ key: presetKey }) => presetKey === key);
+    if (!preset) continue;
+    const choices = preset.choices ?? {};
+    // The last selected preset takes precedence over incompatible earlier choices.
+    if (Object.entries(choices).some(([option, value]) => Object.hasOwn(defaults, option) && defaults[option] !== value)) continue;
+    Object.assign(defaults, choices);
+    compatible.push(key);
   }
-  return resolveDeliveryPreferences(values);
+  return resolveDeliveryPreferences({ ...explicit, ...defaults, presets: compatible });
 }
 
 export function changeDeliveryOption(explicit, selectedPresets, key, value) {

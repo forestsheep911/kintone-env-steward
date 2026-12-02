@@ -51,6 +51,37 @@ test('a manual change clears conflicting presets while keeping unrelated default
   assert.equal(cancelled.values.permissions, 'app');
 });
 
+test('the business CSV preset adds two apps and explicit reconciliation checks', () => {
+  const selected = resolveDeliveryPresetChoices({}, ['businessCsvImport', 'csvOnboarding']);
+  assert.equal(selected.appStructure, 'multiple');
+  assert.equal(selected.code, 'custom');
+  const request = formatDeliveryPreferences(selected);
+  assert.match(request, /交付预设：从 CSV 批量导入业务记录/);
+  assert.match(request, /预览不入账.*另一会话重传原文件.*记录 ID 和数量不变/);
+  assert.match(request, /整批不写入.*台账不一致时指出异常行并禁止确认/);
+  assert.match(request, /交付预设：按名单批量开户并补录缺项/);
+  assert.match(request, /应用结构：多个 App 分工/);
+  assert.match(request, /自定义代码：可使用自定义代码/);
+});
+
+test('a preset displaced by a conflicting selection leaves none of its own defaults', () => {
+  const explicit = { appStructure: 'single', mobile: 'native' };
+  const replaced = resolveDeliveryPresetChoices(explicit, ['businessCsvImport', 'nativeAppTemplate']);
+  assert.deepEqual(replaced.presets, ['nativeAppTemplate']);
+  assert.equal(replaced.code, 'native');
+  assert.equal(replaced.appStructure, 'single');
+  assert.equal(replaced.mobile, 'native');
+  assert.doesNotMatch(formatDeliveryPreferences(replaced), /从 CSV 批量导入业务记录|多个 App 分工/);
+
+  const chosen = resolveDeliveryPresetChoices(explicit, ['nativeAppTemplate', 'businessCsvImport']);
+  assert.deepEqual(chosen.presets, ['businessCsvImport']);
+  assert.equal(chosen.code, 'custom');
+  assert.equal(chosen.appStructure, 'multiple');
+  const manual = changeDeliveryOption(explicit, chosen.presets, 'code', 'native');
+  assert.deepEqual(manual.values.presets, []);
+  assert.equal(manual.values.appStructure, 'single');
+});
+
 test('automatically assesses unspecified choices and commits to a basic workflow check', () => {
   const section = formatDeliveryPreferences();
   assert.match(section, /^【交付偏好 v1】\n/);
