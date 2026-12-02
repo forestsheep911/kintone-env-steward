@@ -204,6 +204,44 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'uniqueBusinessNumber',
+    label: ['同一业务编号只登记一次', '同じ業務番号は一度だけ登録', 'Allow one record per business ID'],
+    useCase: [
+      '适合多人登记展品、设备或点位，业务编号在同一应用内唯一。',
+      '複数の担当者が展示品、機器、区画を登録し、同じアプリ内で業務番号を一意にする場合に。',
+      'For teams registering items, equipment, or locations where business IDs are unique within one app.',
+    ],
+    defaults: [
+      '把业务编号设为必填的单行文本，启用原生禁止重复。提交结果不明时先按原编号查询。确为另一条业务时才使用空闲编号。',
+      '業務番号を必須の文字列（1行）にし、標準の重複禁止を有効にします。登録結果が不明な場合は元の番号で検索し、別の案件に限り未使用の番号を使います。',
+      'Use a required single-line text field with native duplicate prevention. If a submission outcome is unclear, look up the original ID first. Use an unused ID for a separate business item only.',
+    ],
+    acceptance: [
+      '用同一个未使用编号发出两条在途时间重叠的新建请求，核对恰好一条成功，失败方得到重复提示。按编号回读只保留成功记录。再验证原生表单把另一条记录改成已占用编号时无法保存。',
+      '同じ未使用の番号で、応答待ち時間が重なる2件の作成リクエストを送ります。1件だけ成功し、もう一方で重複エラーになることを確認します。番号で検索して成功した1件だけが残り、別のレコードを同じ番号に変更しても標準フォームでは保存できないことを確認します。',
+      'Send two create requests with the same unused ID so their in-flight intervals overlap. Verify that exactly one succeeds, the other reports a duplicate, and lookup returns only the winning record. Check that the native form rejects changing another record to the same ID.',
+    ],
+  },
+  {
+    key: 'protectConcurrentEdits',
+    label: ['多人编辑时保护已保存的改动', '同時編集で先に保存した変更を保護', 'Protect saved changes during concurrent edits'],
+    useCase: [
+      '适合交接或共用台账中多人可能打开并修改同一条记录。',
+      '引き継ぎや共有台帳で、複数の担当者が同じレコードを開いて編集する場合に。',
+      'For handovers or shared registers where multiple people can edit the same record.',
+    ],
+    defaults: [
+      '使用原生编辑的版本保护。通过 API 更新时提交读取到的修订号。旧版本提交被拒后，打开最新版核对差异，只补写仍需保留的改动。',
+      '標準編集画面の競合チェックを使います。APIで更新する場合は読み取ったリビジョンを送信します。旧版の保存が拒否されたら最新版を開き、差分を確認して必要な変更だけ追記します。',
+      'Use the native edit form’s conflict protection. For API updates, send the revision that was read. If a stale update is rejected, open the latest version, compare the changes, and apply only the remaining edits.',
+    ],
+    acceptance: [
+      '从同一修订打开两个编辑页。先保存一方，再提交旧稿，核对旧稿被拒且第一份改动保留。打开最新版补录后核对同一记录和历史。若使用同一 App 的批量更新 API，再验证一条修订过期时整批无写入，回读后用各条新修订重试。',
+      '同じリビジョンから編集画面を2つ開き、一方を保存してから古い画面で保存します。古い変更が拒否され、先に保存した変更が残ることを確認します。最新版へ追記した後は同じレコードと履歴を確認します。同じアプリで一括更新APIを使う場合は、1件でも旧リビジョンなら全件更新されず、各レコードを読み直した後に再試行できることも確認します。',
+      'Open two editors on the same revision. Save the first, then check that saving the stale draft is rejected and the first edit remains. Apply the remaining edit to the latest revision and verify the same record and its history. If the app uses the batch update API, check that one stale revision leaves the entire request unapplied, then reread the revisions and retry.',
+    ],
+  },
+  {
     key: 'nativeMaintenanceWindow',
     label: ['维护期间暂停普通用户访问', 'メンテナンス中は一般ユーザーの利用を停止', 'Pause regular user access during maintenance'],
     useCase: [

@@ -117,6 +117,20 @@ test('includes the observed mobile-to-report checks in the selected preset', () 
   assert.match(acceptance[2], /other groups stay unchanged, and clicking the bar reveals the new record/);
 });
 
+test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
+  const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
+  assert.match(numberOnly, /在途时间重叠的新建请求/);
+  assert.match(numberOnly, /提交结果不明时先按原编号查询/);
+  assert.doesNotMatch(numberOnly, /旧稿被拒/);
+  const editOnly = formatDeliveryPreferences({ presets: ['protectConcurrentEdits'] });
+  assert.match(editOnly, /旧稿被拒且第一份改动保留/);
+  assert.match(editOnly, /若使用同一 App 的批量更新 API，再验证一条修订过期时整批无写入/);
+  assert.doesNotMatch(editOnly, /启用原生禁止重复/);
+  const both = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber', 'protectConcurrentEdits'] });
+  assert.match(both, /同一业务编号只登记一次/);
+  assert.match(both, /多人编辑时保护已保存的改动/);
+});
+
 test('offers the verified maintenance workflow and makes API checks explicit', () => {
   const section = formatDeliveryPreferences({ presets: ['nativeMaintenanceWindow'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /原生维护模式/);

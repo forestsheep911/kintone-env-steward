@@ -131,6 +131,18 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 交班确认、审批归档等场景可在原生流程里区分可更正阶段与最终状态，再按最终状态配置记录权限，让约定的普通角色可查看、不可编辑。#36 的已复核样本仍可编辑。#37 使用 `状态 in ("已复核")`，分别让登记员和复核员在复核前成功更正，再在复核后以相同账号读取和尝试编辑同一条记录。两次写入均被平台拒绝，每次回读均核对状态、修订和原文。交付说明写清仍有编辑例外的身份、已验证的入口和权限验证方式。[#36 基线](https://2water.cybozu.com/k/617/show#record=36) · [#37 独立复验](https://2water.cybozu.com/k/617/show#record=37)
 
+### 同一业务编号只登记一次
+
+业务编号在同一 App 唯一时，用必填单行文本启用「禁止重复」。Kintone 将该字段限制为最多 64 字符。给已有台账启用时，先检查历史空值、重复值和超长编号，并确认处理范围。提交响应不明时，先用原业务编号读回应用，核对内容与预期是否一致。[原生单行文本设置](https://jp.kintone.help/k/en/app/form/form_parts/text_single-line) · [历史重复值](https://jp.kintone.help/k/en/trouble_shooting/app_qa/check_duplicate)
+
+#28 先在两个浏览器草稿填同号，再依次保存。第二份被拒，另一条记录改成已占用编号时也被拒。#34 用两个 HTTPS 连接发出同号新建请求，客户端在途区间重叠约 355 毫秒。一个成功，另一条在编号字段返回重复错误，按该编号只查到成功记录。失败方属于另一条登记，改用空闲编号后保存，原记录 ID、修订和内容保持一致。同一业务重复提交、不同业务恰巧用同一编号时，交接说明分别给出核对办法。跨 App 编号或共用库存另按业务场景验证。[工单 #28](https://2water.cybozu.com/k/617/show#record=28) · [工单 #34](https://2water.cybozu.com/k/617/show#record=34)
+
+### 多人编辑时保护已保存的改动
+
+#29 从同一修订打开两个浏览器编辑页。先保存 A 的说明，再提交 B 的旧稿。旧稿被拒且输入仍留在页面，读回记录只有 A 的改动。从最新版复核并补写 B 后，同一记录保留两项改动，原生历史可查。对于 REST 更新，读取后显式传入记录修订号。省略修订号或传 `-1` 会跳过检查。[工单 #29](https://2water.cybozu.com/k/617/show#record=29) · [单条记录更新](https://kintone.dev/en/docs/kintone/rest-api/records/update-record/)
+
+如果同一 App 用一次请求批量更新，给每条带上读取到的修订号。#30 实测一条过期时整批返回 `409 / GAIA_CO02`，两条业务字段与修订都未变。重读两条并检查本次差异后，用各自最新修订重试，负责组同时改变，先前独立保存的备注仍保留。涉及多个批次或多个 App 时，另行明确一致性和恢复方式。[工单 #30](https://2water.cybozu.com/k/617/show#record=30) · [批量更新](https://kintone.dev/en/docs/kintone/rest-api/records/update-records/)
+
 ### 按组织查阅与临时跨区预设
 
 适用于同一 App 内按门店、部门或展区限制记录可见范围，另有轮班主管需要临时跨区查看的场景。用记录所属区域作为原生记录权限条件，按组织授予本区查阅，为主管配置独立的静态只读组。换班时维护该组的成员名单。更新前回读完整名单，保存后用实际账号核对权限，保留变更前名单供恢复。[原生记录权限](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-record-permissions/) · [组成员更新](https://cybozu.dev/ja/common/docs/user-api/groups/update-group-users/)
