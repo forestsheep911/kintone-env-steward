@@ -6,6 +6,8 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 发单侧可用 `tools/2water-publish.py`。草稿 JSON 提供 `request_title`、`business_request` 和 `acceptance_criteria`，标题以「【虚构试跑】」开头。工具使用 App 617 和默认开发租户，沿用现有发单身份作为制作负责人和验收跟进人。
 
+验收字段写核心结论和可观察结果，详细步骤、样本及预期值写进业务需求中的「复验约定」。发单预览按实时表单限制校验长度，App 617 当前的验收字段上限是 255 字符。
+
 1. 运行 `python3 tools/2water-publish.py --workspace <工作区> preview <草稿> --out <预览路径>`。预览路径位于该工作区的 `outputs/kintone-env-steward/intake-review-cycle/`。工具只读核对来源、实时字段配置、目标 API 可访问及完整标题是否重复，并返回预览文件的 SHA-256。
 2. 核对预览后，对已授权发出的草稿运行 `python3 tools/2water-publish.py --workspace <同一工作区> publish <预览路径> --sha256 <摘要>`。工具再核对实时字段和标题，将发起过的写入保存在本地。返回已核验的原单链接后，由发单侧按约定通知接单对话。工具保存每单预览和回读，接单仍走现有队列。
 3. 写入响应不明时，先用同一预览回读。同标题记录只有字段、角色和待交接状态均匹配时才可接续通知。仍查不到记录时，保留创建意图并核实原单，无须重新提交写请求来检查。

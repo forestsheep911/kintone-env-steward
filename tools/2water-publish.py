@@ -50,7 +50,8 @@ def describe_order(api, draft):
         definition = form["properties"][code]
         maximum = definition.get("maxLength")
         if maximum:
-            require(len(value) <= int(maximum), f"{code} exceeds its current field limit")
+            require(len(value) <= int(maximum),
+                    f"{code} exceeds its current field limit ({len(value)}/{maximum} characters)")
         options = definition.get("options")
         if options:
             require(value in options, f"{code} is not allowed by the current field options")

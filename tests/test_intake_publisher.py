@@ -110,7 +110,7 @@ class PublishTest(unittest.TestCase):
 
     def test_preview_checks_length_before_writing_anything(self):
         self.draft["acceptance_criteria"] = "长" * 256
-        with self.assertRaisesRegex(publisher.QueueError, "acceptance_criteria exceeds"):
+        with self.assertRaisesRegex(publisher.QueueError, r"acceptance_criteria exceeds.*256/255"):
             self.begin()
         self.assertFalse(self.path.exists())
         self.assertEqual(self.api.create_calls, 0)
