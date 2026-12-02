@@ -103,6 +103,20 @@ test('expects independent sign-ins and original ZIP handoff in the corresponding
   assert.match(section, /从交接路径重新打开 ZIP 并核对 SHA-256/);
 });
 
+test('includes the observed mobile-to-report checks in the selected preset', () => {
+  const section = formatDeliveryPreferences({ presets: ['nativeMobileIntake'] });
+  assert.match(section, /手机入口、待跟进列表、全部记录和分组计数报表/);
+  assert.match(section, /待跟进列表和报表使用相同的状态筛选/);
+  assert.match(section, /普通账号从登录页进入 Space/);
+  assert.match(section, /同一记录 ID/);
+  assert.match(section, /该组增加 1、其他组不变，点击柱条可找到新增记录/);
+  assert.match(section, /已完成样本只在全部记录中出现/);
+  assert.match(section, /记录实际设备和入口/);
+  const { acceptance } = deliveryPresets.find(({ key }) => key === 'nativeMobileIntake');
+  assert.match(acceptance[1], /棒をクリックすると追加したレコード/);
+  assert.match(acceptance[2], /other groups stay unchanged, and clicking the bar reveals the new record/);
+});
+
 test('omits the record-restricted report preset when app-only permissions are selected', () => {
   const presets = ['permissionAwareReport'];
   assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /报表汇总与下钻遵守查看权限/);

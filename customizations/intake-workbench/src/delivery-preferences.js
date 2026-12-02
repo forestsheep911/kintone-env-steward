@@ -154,14 +154,14 @@ export const deliveryPresets = [
     ],
     choices: { mobile: 'native' },
     defaults: [
-      '用原生手机表单录入，电脑从待跟进列表查找并按业务维度核对报表。Space 首页提供两个端的使用入口。',
-      '標準のモバイルフォームで登録し、PCの対応待ち一覧でレコードを探して、グラフの内訳を確認します。スペースのトップに両方の入口を置きます。',
-      'Enter records on the native mobile form. Find open records and check grouped totals on desktop. Link to both entry points from the Space home.',
+      '在同一 App 用原生手机表单登记。Space 首页提供手机入口、待跟进列表、全部记录和分组计数报表。待跟进列表和报表使用相同的状态筛选。',
+      '同じアプリの標準モバイルフォームで登録します。スペースのトップにモバイル入口、対応待ち一覧、全件一覧、グループ別の件数グラフを置きます。対応待ち一覧とグラフには同じ状態の絞り込みを使います。',
+      'Use the native mobile form in the same app. Link to mobile entry, open items, all records, and the grouped count chart from the Space home. Use the same status filter for open items and the chart.',
     ],
     acceptance: [
-      '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
-      '一般ユーザーで合意したモバイル入口から1件保存します。モバイルとPCの一覧で同じレコード番号を開き、グラフの該当するグループが1件だけ増えたことを確認します。実際に使った端末と入口を記録します。',
-      'Save one record as a regular user through the agreed mobile entry point. Open the same record ID from the mobile and desktop lists and confirm its report group increases by exactly one. Record the device and entry point used.',
+      '用普通账号从登录页进入 Space，从约定的手机入口保存一条待跟进记录。手机和电脑列表打开同一记录 ID。比较保存前后的报表，该组增加 1、其他组不变，点击柱条可找到新增记录。确认一条已完成样本只在全部记录中出现，记录实际设备和入口。',
+      '一般ユーザーでログイン画面からスペースに入り、合意したモバイル入口で対応待ちのレコードを1件保存します。モバイルとPCの一覧で同じレコード番号を開きます。保存の前後で該当グループだけが1件増え、棒をクリックすると追加したレコードが見つかることを確認します。完了済みのサンプル1件が全件一覧にだけ表示されることを確認し、使った端末と入口を記録します。',
+      'Sign in as a regular user and open the Space. Save one open item through the agreed mobile entry point. Open the same record ID from the mobile and desktop lists. Compare chart totals before and after. One group increases by exactly one, other groups stay unchanged, and clicking the bar reveals the new record. Check that one completed sample appears only in All records. Record the device and entry point used.',
     ],
   },
   {
