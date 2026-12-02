@@ -811,7 +811,14 @@ class IntakeQueueTest(unittest.TestCase):
         queue_state.mkdir(parents=True)
         state_file = queue_state / "queue.json"
         self.worker.reserve(self.plan_args())
-        initial = (self.state / "queue.json").read_text()
+        existing = json.loads((self.state / "queue.json").read_text())
+        existing["schema_version"] = "2.0"
+        parked = [queue.PREFIX + "10"]
+        existing["tickets"][parked[0]] = {
+            "state": "parked",
+            "parking": {"reason": "等待原单的普通账号验收"},
+        }
+        initial = json.dumps(existing)
         active = [queue.PREFIX + "9"]
         state_file.write_text(initial)
         explicit = [sys.executable, str(installed_script), "worker", "--workspace", str(alias)]
@@ -825,7 +832,9 @@ class IntakeQueueTest(unittest.TestCase):
             first.communicate('{"op":"exit"}\n', timeout=5)
         status = subprocess.run(default, input='{"op":"status"}\n', capture_output=True, text=True,
                                 check=True, timeout=5)
-        self.assertEqual(json.loads(status.stdout.splitlines()[1])["result"]["active"], active)
+        readback = json.loads(status.stdout.splitlines()[1])["result"]
+        self.assertEqual(readback["active"], active)
+        self.assertEqual(readback["parked"], parked)
         self.assertEqual(state_file.read_text(), initial)
 
     def test_packaged_entry_requires_workspace_before_creating_state(self):
