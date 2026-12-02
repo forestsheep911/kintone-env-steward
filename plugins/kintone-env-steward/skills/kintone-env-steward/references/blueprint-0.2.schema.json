@@ -158,13 +158,23 @@
       "additionalProperties": false,
       "required": ["type", "code", "label"],
       "properties": {
-        "type": { "enum": ["text", "number", "textarea", "dropdown", "date", "table", "group"] },
+        "type": { "enum": ["text", "number", "calculated", "textarea", "dropdown", "date", "table", "group"] },
         "code": { "$ref": "#/$defs/code" },
         "label": { "$ref": "#/$defs/text" },
         "required": { "type": "boolean" },
         "unique": { "type": "boolean" },
         "min_value": { "$ref": "#/$defs/numberBound" },
         "max_value": { "$ref": "#/$defs/numberBound" },
+        "calculation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "divisor", "display_scale"],
+          "properties": {
+            "input": { "$ref": "#/$defs/logicalId" },
+            "divisor": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+            "display_scale": { "type": "integer", "minimum": 0, "maximum": 10 }
+          }
+        },
         "open_by_default": { "type": "boolean" },
         "options": {
           "type": "array",
@@ -175,7 +185,7 @@
       },
       "allOf": [
         {
-          "if": { "properties": { "type": { "enum": ["table", "group"] } } },
+          "if": { "properties": { "type": { "enum": ["calculated", "table", "group"] } } },
           "then": { "properties": { "required": false } },
           "else": { "required": ["required"], "properties": { "required": true } }
         },
@@ -196,6 +206,11 @@
         {
           "if": { "properties": { "type": { "const": "number" } } },
           "else": { "properties": { "min_value": false, "max_value": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "calculated" } } },
+          "then": { "required": ["calculation"], "properties": { "calculation": true } },
+          "else": { "properties": { "calculation": false } }
         }
       ]
     },

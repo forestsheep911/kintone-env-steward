@@ -449,6 +449,64 @@ const handoverPath = fixturePath('handover-views');
 const handover = JSON.parse(readFileSync(handoverPath));
 const handoverApp = (blueprint) => blueprint.apps.handover;
 
+test('v0.2 compiles a native conversion and verifies its published display scale', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'number-conversion-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, 'blueprint.json');
+  const b = copy(handover);
+  const { fields, layout } = handoverApp(b);
+  fields.priority.min_value = '25';
+  fields.priority.code = 'actual_cm';
+  fields.converted = {
+    type: 'calculated', code: 'converted', label: '换算长度（米）',
+    calculation: { input: 'priority', divisor: 100, display_scale: 2 },
+  };
+  layout.push({ type: 'row', fields: [{ field: 'converted' }] });
+  writeFileSync(path, JSON.stringify(b));
+  const result = compile(path, 'handover');
+  assert.equal(result.status, 0, result.stderr);
+  const compiled = JSON.parse(result.stdout);
+  assert.equal(compiled.properties.actual_cm.minValue, '25');
+  assert.deepEqual(compiled.properties.converted, {
+    type: 'CALC', code: 'converted', label: '换算长度（米）',
+    expression: 'actual_cm/100', format: 'NUMBER', displayScale: '2',
+  });
+  assert.deepEqual(compiled.layout.at(-1).fields, [{ type: 'CALC', code: 'converted' }]);
+
+  const appFields = copy(compiled.properties);
+  const observed = {
+    'app/form/fields': { properties: appFields, revision: '4' },
+    'app/form/layout': { layout: compiled.layout, revision: '4' },
+  };
+  const form = { properties: compiled.properties, layout: compiled.layout };
+  assert.equal(compareBlueprintReadback(form, observed).matches, true);
+  appFields.converted.displayScale = '0';
+  assert.deepEqual(compareBlueprintReadback(form, observed).differences, ['/properties/converted/displayScale']);
+});
+
+test('v0.2 binds conversion fields to a number in their own layout scope', () => {
+  const b = copy(packing);
+  const { fields, layout } = packingApp(b);
+  fields.part.type = 'number';
+  const calculation = { input: 'part', divisor: 1000, display_scale: 2 };
+  fields.converted = { type: 'calculated', code: 'converted', label: '换算重量', calculation };
+  const table = layout.find(({ type }) => type === 'table');
+  table.fields.push({ field: 'converted' });
+  assert.deepEqual(validateBlueprint(b), []);
+
+  for (const input of ['missing', 'converted', 'memo']) {
+    calculation.input = input;
+    assert.match(validateBlueprint(b).join('\n'), /calculation\/input: reference a number field/);
+  }
+  calculation.input = 'part';
+  calculation.divisor = 0;
+  assert.match(validateBlueprint(b).join('\n'), /divisor: minimum/);
+  calculation.divisor = 1000;
+  table.fields.pop();
+  layout.push({ type: 'row', fields: [{ field: 'converted' }] });
+  assert.match(validateBlueprint(b).join('\n'), /both fields must be outside tables or in the same table/);
+});
+
 test('v0.2 compiles native whole-unit limits and detects missing limits after publishing', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'number-limits-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

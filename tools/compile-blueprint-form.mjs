@@ -6,6 +6,7 @@ import { parseStrictJson } from './strict-json.mjs';
 const fieldTypes = {
   text: 'SINGLE_LINE_TEXT',
   number: 'NUMBER',
+  calculated: 'CALC',
   textarea: 'MULTI_LINE_TEXT',
   dropdown: 'DROP_DOWN',
   date: 'DATE',
@@ -13,8 +14,16 @@ const fieldTypes = {
   group: 'GROUP',
 };
 
-function compileScalar(field) {
+function compileScalar(field, fields) {
   const { type, code, label, required, unique, options, min_value: minValue, max_value: maxValue } = field;
+  if (type === 'calculated') {
+    const { input, divisor, display_scale: displayScale } = field.calculation;
+    return {
+      type: fieldTypes[type], code, label,
+      expression: `${fields[input].code}/${divisor}`,
+      format: 'NUMBER', displayScale: String(displayScale),
+    };
+  }
   return {
     type: fieldTypes[type], code, label, required,
     ...(unique === undefined ? {} : { unique }),
@@ -31,7 +40,7 @@ function compileForm(app, version) {
 
   function compilePlacement(placement, target) {
     const { field, width, inner_height: innerHeight } = placement;
-    const definition = compileScalar(app.fields[field]);
+    const definition = compileScalar(app.fields[field], app.fields);
     target.set(definition.code, definition);
     const size = {};
     if (width !== undefined) size.width = String(width);

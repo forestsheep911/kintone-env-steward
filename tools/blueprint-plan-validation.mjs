@@ -24,6 +24,7 @@ export function blueprintSha256(bytes) {
 
 function validateAppLayout(app, prefix, version, errors) {
   const placed = new Set();
+  const tableByField = new Map();
 
   function place(ref) {
     if (placed.has(ref)) errors.push(prefix + '/layout: repeated field reference.');
@@ -56,23 +57,40 @@ function validateAppLayout(app, prefix, version, errors) {
     if (container && container.type !== row.type) {
       errors.push(prefix + '/layout: field type must match its container section.');
     }
-    if (row.type === 'table') row.fields.forEach(placeScalar);
+    if (row.type === 'table') {
+      for (const placement of row.fields) {
+        tableByField.set(placement.field, row.field);
+        placeScalar(placement);
+      }
+    }
     if (row.type === 'group') row.layout.forEach(({ fields }) => fields.forEach(placeScalar));
   }
   if (Object.keys(app.fields).some((field) => !placed.has(field))) {
     errors.push(prefix + '/layout: every declared field must appear exactly once.');
   }
+  return tableByField;
 }
 
-function validateAppViewsAndReports(app, prefix, errors) {
+function validateAppCalculations(app, prefix, tableByField, errors) {
+  for (const [index, [ref, field]] of Object.entries(app.fields).entries()) {
+    if (field.type !== 'calculated') continue;
+    const { input } = field.calculation;
+    const path = prefix + '/fields/[' + index + ']/calculation/input';
+    if (!Object.hasOwn(app.fields, input) || app.fields[input].type !== 'number') {
+      errors.push(path + ': reference a number field in the same App.');
+    } else if (tableByField.get(ref) !== tableByField.get(input)) {
+      errors.push(path + ': both fields must be outside tables or in the same table.');
+    }
+  }
+}
+
+function validateAppViewsAndReports(app, prefix, tableByField, errors) {
   const { views = [], reports = [] } = app;
   if (!views.length && !reports.length) return;
-  const tableFields = new Set(app.layout.filter((row) => row.type === 'table')
-    .flatMap((row) => row.fields.map(({ field }) => field)));
   const names = new Set();
   const sortableTypes = new Set(['text', 'number', 'date']);
   function field(ref) {
-    return Object.hasOwn(app.fields, ref) && !tableFields.has(ref) ? app.fields[ref] : null;
+    return Object.hasOwn(app.fields, ref) && !tableByField.has(ref) ? app.fields[ref] : null;
   }
   function validateFilter(filter, path) {
     if (!filter) return;
@@ -145,8 +163,9 @@ export function validateBlueprint(blueprint) {
         errors.push(fieldPath + '/max_value: must be greater than or equal to min_value.');
       }
     }
-    validateAppLayout(app, prefix, version, errors);
-    validateAppViewsAndReports(app, prefix, errors);
+    const tableByField = validateAppLayout(app, prefix, version, errors);
+    validateAppCalculations(app, prefix, tableByField, errors);
+    validateAppViewsAndReports(app, prefix, tableByField, errors);
   }
   return errors;
 }
