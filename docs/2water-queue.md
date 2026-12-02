@@ -155,6 +155,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #22 在私有 Space 40 的器材目录与借用登记中独立复验。修改目录存放点后，旧借用单继续显示原值，新借用单取得新值。手动重取旧借用单后，原记录 ID 保持一致。输入不存在的编号时，页面拒绝保存，API 回查没有生成记录。本做法已加入工作台源码的交付预设。[工单 #22](https://2water.cybozu.com/k/617/show#record=22)
 
+若目录维护与日常登记属于不同岗位，开工前确认登记员可读取来源 App、对应目录记录和编号字段，并可在登记 App 编辑 Lookup。用普通登记员从 Space 核对目录只读，再取值保存一条业务单。#22 的取值复验使用 Space 管理账号。同一 Space 两个 App 的 Everyone 默认均可增改删，普通登记员的只读配置及实测待后续确认。[Lookup 的权限条件](https://jp.kintone.help/k/en/trouble_shooting/app_trouble/lookup_grayed_out.html)
+
 ### 复用现有应用的表单和列表
 
 适合给另一个门店、展区或项目复用一个独立的原生 App。选定已发布的源 App，确认导出窗口只有该 App。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)

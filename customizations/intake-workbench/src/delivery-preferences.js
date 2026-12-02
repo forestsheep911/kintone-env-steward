@@ -94,14 +94,14 @@ export const deliveryPresets = [
     ],
     choices: { appStructure: 'multiple' },
     defaults: [
-      '在同一个交付 Space 放资料目录和业务登记两个 App。目录按唯一编号维护，登记单用原生 Lookup 带出所需资料。Space 首页说明两个 App 各自的用途和入口。',
-      '同じ納品スペースにマスターアプリと登録アプリを置きます。マスターを一意の番号で管理し、登録時に標準のルックアップで必要な項目を取得します。スペースのトップに各アプリの用途と入口を案内します。',
-      'Put the catalog and entry apps in the same delivery Space. Give catalog items unique codes and use a native Lookup to copy the details needed for data entry. Explain each app and link to it on the Space home.',
+      '在同一个交付 Space 放资料目录和业务登记两个 App。目录按唯一编号维护，登记单用原生 Lookup 带出所需资料。Space 首页说明两个 App 的用途和入口。目录由专人维护时，给登记员目录及编号字段的读取权限，并允许登记员在业务 App 中使用 Lookup。',
+      '同じ納品スペースにマスターアプリと登録アプリを置きます。マスターを一意の番号で管理し、登録時に標準のルックアップで必要な項目を取得します。スペースのトップに用途と入口を案内します。マスターの管理担当と登録担当が異なる場合は、登録担当にマスターとキー項目の閲覧権限を付与し、登録アプリでルックアップを使えるようにします。',
+      'Put the catalog and entry apps in the same delivery Space. Give catalog items unique codes and use a native Lookup to copy the needed details. Explain each app and link to it on the Space home. When the catalog has dedicated maintainers, give entry staff read access to the catalog and its key field, and let them use the Lookup in the entry app.',
     ],
     acceptance: [
-      '更新目录后，旧单保留已带出的值。新单取到更新后的值，旧单主动重取后沿用同一记录 ID。输入不存在的编号时保存被拒。',
-      'マスターを更新した後、既存レコードに取得済みの値が残ることを確認します。新規レコードでは更新後の値を取得でき、既存レコードで再取得してもレコード番号は維持されます。存在しない番号での保存は拒否されることを確認します。',
-      'After changing the catalog, verify that existing entries retain the copied values. A new entry retrieves the updated values, and refreshing an existing entry keeps its record ID. Verify that an unknown code prevents saving.',
+      '更新目录后，旧单保留已带出的值。新单取到更新后的值，旧单主动重取后沿用同一记录 ID。输入不存在的编号时保存被拒。目录和登记岗位分开时，用普通登记员从交付 Space 确认目录只读，并实测取值后保存业务单。',
+      'マスターの更新後、既存レコードには取得済みの値が残り、新規レコードは更新後の値を取得できることを確認します。既存レコードで再取得してもレコード番号は変わらず、存在しない番号では保存できません。担当が分かれる場合は、登録担当のアカウントで納品スペースを開き、マスターが閲覧専用で、取得した値を登録アプリで保存できることを確認します。',
+      'After changing the catalog, verify that existing entries retain the copied values. A new entry retrieves the updated values, and refreshing an existing entry keeps its record ID. Verify that an unknown code prevents saving. When roles differ, sign in as entry staff, confirm the catalog is read-only, and use the Lookup to save an entry from the delivery Space.',
     ],
   },
   {

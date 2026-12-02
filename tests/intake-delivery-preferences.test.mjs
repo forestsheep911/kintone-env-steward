@@ -123,6 +123,10 @@ test('keeps the shared catalog preset compatible with the selected app structure
   assert.match(multiple, /交付预设：共用资料目录，登记时按编号带出/);
   assert.match(multiple, /旧单保留已带出的值/);
   assert.match(multiple, /不存在的编号时保存被拒/);
+  assert.match(multiple, /普通登记员从交付 Space 确认目录只读，并实测取值后保存业务单/);
+  const catalog = deliveryPresets.find(({ key }) => key === 'sharedCatalog');
+  assert.match(catalog.acceptance[1], /マスターが閲覧専用/);
+  assert.match(catalog.acceptance[2], /catalog is read-only/);
   const single = formatDeliveryPreferences({ presets, appStructure: 'single' });
   assert.doesNotMatch(single, /共用资料目录|旧单主动重取/);
   assert.match(single, /各岗位从自己的待办列表开始/);
