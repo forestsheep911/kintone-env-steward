@@ -212,6 +212,38 @@ class IntakeQueueTest(unittest.TestCase):
             self.worker.review_access("9", "33", None, check_directory=True)
         self.assertEqual((self.state / "queue.json").read_bytes(), before)
 
+    def test_review_access_marks_same_name_source_owner_as_candidate(self):
+        self.worker.reserve(self.plan_args())
+        self.tenant.rows["9"]["acceptance_owner"] = [{"code": "source-reviewer"}]
+        before = (self.state / "queue.json").read_bytes()
+        responses = (
+            {"appId": "33", "spaceId": "36"},
+            {"members": [{"entity": {"type": "USER", "code": "source-reviewer"},
+                          "isImplicit": False, "isAdmin": False}]},
+            {"revision": "4", "rights": []},
+        )
+        with (
+            patch.object(self.tenant, "request", side_effect=responses),
+            patch.object(self.tenant, "lookup_user", return_value=[{"code": "source-reviewer", "valid": True}],
+                         create=True) as lookup,
+        ):
+            result = self.worker.review_access("9", "33", None, source_owner_candidate=True)
+        lookup.assert_called_once_with(queue.DEVELOPMENT, "source-reviewer")
+        self.assertEqual(result["reviewer"], {"identity_basis": "source_owner_login_candidate",
+                         "directory_status": "enabled", "space_membership": "direct", "space_admin": False})
+        self.assertTrue(result["browser_verification_required"])
+        self.assertNotIn("source-reviewer", json.dumps(result))
+        self.assertFalse(self.tenant.writes)
+        self.assertEqual((self.state / "queue.json").read_bytes(), before)
+
+    def test_review_access_requires_one_source_owner_before_contacting_target(self):
+        self.worker.reserve(self.plan_args())
+        self.tenant.rows["9"]["acceptance_owner"] = [{"code": "first"}, {"code": "second"}]
+        with patch.object(self.tenant, "space") as space:
+            with self.assertRaisesRegex(queue.QueueError, "one acceptance owner"):
+                self.worker.review_access("9", "33", None, source_owner_candidate=True)
+        space.assert_not_called()
+
     def test_review_access_refuses_other_spaces_before_reading_members_or_rules(self):
         self.worker.reserve(self.plan_args())
         self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/k/#/space/99"

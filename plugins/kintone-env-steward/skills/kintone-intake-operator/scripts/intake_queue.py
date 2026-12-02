@@ -808,8 +808,9 @@ class Worker:
             params["id"] = positive_id(message["record"])
         return self.api.request(origin, endpoint, params)
 
-    def review_access(self, record_id, app, reviewer, *, check_directory=False):
+    def review_access(self, record_id, app, reviewer, *, check_directory=False, source_owner_candidate=False):
         record_id, app = positive_id(record_id), positive_id(app)
+        require(not source_owner_candidate or reviewer is None, "Choose one basis for the reviewer login")
         require(not check_directory or isinstance(reviewer, str) and reviewer.strip(),
                 "Directory lookup requires an exact target login name")
         key = PREFIX + record_id
@@ -821,6 +822,13 @@ class Worker:
         require(delivery_origin(record["target_url"]) == origin, "Source target URL is outside the bound environment")
         source_space = re.match(r"/?space/([1-9][0-9]*)(?:/|$)", urlsplit(record["target_url"]).fragment)
         require(source_space is None or source_space[1] == space_id, "Source target URL points to another Space")
+        if source_owner_candidate:
+            owners = record["acceptance_owner"]
+            require(isinstance(owners, list) and len(owners) == 1 and isinstance(owners[0], dict),
+                    "The source order must name one acceptance owner")
+            reviewer = owners[0].get("code")
+            require(isinstance(reviewer, str) and reviewer.strip(), "The source acceptance owner has no login code")
+            check_directory = True
         space = self.api.space(space_id, origin)
         require(space["private"] and not space["guest"], "This check requires a private non-guest Space")
         self.delivery_identity(f"{origin}/k/{app}/", ticket)
@@ -834,6 +842,8 @@ class Worker:
             membership = "not_reported" if member is None else ("inherited" if member["isImplicit"] else "direct")
 
         reviewer_access = {"space_membership": membership, "space_admin": member["isAdmin"] if member else None}
+        if source_owner_candidate:
+            reviewer_access["identity_basis"] = "source_owner_login_candidate"
         if check_directory:
             reviewer_access["directory_status"] = "unavailable"
             try:
@@ -935,7 +945,10 @@ def main(*, default_workspace=None):
                         help="Existing 2water queue checkout holding the queue state, lock and deployers")
     parser.add_argument("--id", help="Source order ID for review-access")
     parser.add_argument("--app", help="App ID in the bound delivery Space for review-access")
-    parser.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
+    identity = parser.add_mutually_exclusive_group()
+    identity.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
+    identity.add_argument("--source-owner-candidate", action="store_true",
+                          help="Check the source acceptance owner's login as an unconfirmed target candidate")
     parser.add_argument("--check-directory", action="store_true", help="Check the exact reviewer login in the target user directory")
     args = parser.parse_args()
     if args.mode == "review-access":
@@ -943,8 +956,9 @@ def main(*, default_workspace=None):
             parser.error("review-access requires --id and --app; --reviewer, if provided, must be nonblank")
         if args.check_directory and args.reviewer is None:
             parser.error("--check-directory requires --reviewer")
-    elif args.check_directory or any(value is not None for value in (args.id, args.app, args.reviewer)):
-        parser.error("--id, --app, --reviewer and --check-directory apply only to review-access")
+    elif args.check_directory or args.source_owner_candidate or any(
+            value is not None for value in (args.id, args.app, args.reviewer)):
+        parser.error("Order, App and reviewer options apply only to review-access")
     api = Kintone()
     try:
         workspace = resolve_workspace(args.workspace)
@@ -953,7 +967,8 @@ def main(*, default_workspace=None):
             session(api, state, workspace=workspace)
         else:
             worker = Worker(api, state, workspace=workspace)
-            result = (worker.review_access(args.id, args.app, args.reviewer, check_directory=args.check_directory)
+            result = (worker.review_access(args.id, args.app, args.reviewer, check_directory=args.check_directory,
+                                           source_owner_candidate=args.source_owner_candidate)
                       if args.mode == "review-access" else worker.scan())
             emit(result, api)
     except QueueError as error:

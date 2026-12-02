@@ -28,6 +28,7 @@
       "properties": {
         "space_membership": { "enum": ["not_specified", "not_reported", "direct", "inherited"] },
         "space_admin": { "type": ["boolean", "null"] },
+        "identity_basis": { "const": "source_owner_login_candidate" },
         "directory_status": { "enum": ["enabled", "disabled", "not_found", "unavailable"] }
       }
     },
