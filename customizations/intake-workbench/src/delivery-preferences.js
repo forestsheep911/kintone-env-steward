@@ -63,6 +63,17 @@ export const deliveryPresets = [
     defaults: '用原生手机表单录入，电脑从待跟进列表查找并按业务维度核对报表。Space 首页提供两个端的使用入口。',
     acceptance: '用普通账号从约定的移动入口实际保存一条记录。分别从手机和电脑列表打开同一个记录 ID，报表对应分组只增加一条。记录实际测试的设备和入口。',
   },
+  {
+    key: 'nativeAppLocalization',
+    label: ['中日英共用同一应用', '中・日・英で同じアプリを使う', 'Share one app in Chinese, Japanese, and English'],
+    useCase: [
+      '不同语言的同事可以用自己的语言录入，并在同一清单里交接工作。',
+      '表示言語が異なる担当者も、それぞれの言語で同じ一覧に登録・引き継ぎができます。',
+      'Colleagues can enter and hand off records in one list using their preferred language.',
+    ],
+    defaults: '用 Kintone 原生多语言设置翻译应用名、字段、下拉选项和列表名。用户用个人显示语言切换，Space 首页说明入口。',
+    acceptance: '由两个普通账号分别用日语和英语保存记录。切换中、日、英，从同一个筛选列表打开同一记录 ID，核对待处理名单、完成项和原始备注。',
+  },
 ];
 
 export const deliveryOptions = [
