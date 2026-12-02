@@ -116,3 +116,5 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 适用于跨班巡查、值班交接等按上海自然日核对记录的场景。原生「现场时间」保留实际时刻，在单行文本字段自动计算 `DATE_FORMAT(现场时间的字段代码, "YYYY-MM-dd", "Asia/Shanghai")`，列表按指定业务日筛选，图表按业务日和需要的业务维度分组。原生时间栏按账号时区显示，在入口说明中同时写清现场时间和报表业务日的口径。[日期计算](https://jp.kintone.help/k/ja/app/form/autocalc/function/date_format) · [原生日期时间字段](https://jp.kintone.help/k/ja/app/form/form_parts/date_and_time)
 
 标准验收用上海 23:59 与次日 00:00 各保存一条，核对分别归入两天。把第一条更正到次日 00:01，再核对原记录编号以及两个业务日的实际筛选结果。有汇总时，用已知样本核对组内计数，再从图表下钻查看明细。列表里的滚动区间另行验收，按业务时区核对四个起止边界。[工单 #33](https://2water.cybozu.com/k/617/show#record=33) · [工单 #35](https://2water.cybozu.com/k/617/show#record=35)
+
+工单指定默认列表时，从交付入口打开应用，核对首屏实际显示的视图、记录和排序。#35 的上海窗口通过自定义默认列表自动加载；复验同时检查加载提示在结果出现后消失、手动刷新可用，并能切换到其他原生列表。[自定义列表配置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
