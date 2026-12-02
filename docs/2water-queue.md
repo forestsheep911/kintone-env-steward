@@ -2,6 +2,14 @@
 
 Codex 在现有接单对话中收到发单通知后，从本仓库启动队列。接单来源是 `2water.cybozu.com` 的 App 617、Space 16，默认交付环境是 `ndxlpzp2vhiq.cybozu.com`。两处凭据按域名绑定到共享 Key Vault `kv-boccaro-shared-e9219` 中的 `kintone-2water-login` 和 `kintone-steward-dev-login`。详见[需求与交付流程](requirements-to-environment-plan.md)。
 
+## 虚构试跑发单
+
+发单侧可用 `tools/2water-publish.py`。草稿 JSON 提供 `request_title`、`business_request` 和 `acceptance_criteria`，标题以「【虚构试跑】」开头。工具使用 App 617 和默认开发租户，沿用现有发单身份作为制作负责人和验收跟进人。
+
+1. 运行 `python3 tools/2water-publish.py --workspace <工作区> preview <草稿> --out <预览路径>`。预览路径位于该工作区的 `outputs/kintone-env-steward/intake-review-cycle/`。工具只读核对来源、实时字段配置、目标 API 可访问及完整标题是否重复，并返回预览文件的 SHA-256。
+2. 核对预览后，对已授权发出的草稿运行 `python3 tools/2water-publish.py --workspace <同一工作区> publish <预览路径> --sha256 <摘要>`。工具再核对实时字段和标题，将发起过的写入保存在本地。返回已核验的原单链接后，由发单侧按约定通知接单对话。工具保存每单预览和回读，接单仍走现有队列。
+3. 写入响应不明时，先用同一预览回读。同标题记录只有字段、角色和待交接状态均匹配时才可接续通知。仍查不到记录时，保留创建意图并核实原单，无须重新提交写请求来检查。
+
 ## 发现和领单
 
 - 只读查看用 `python3 tools/2water-queue.py scan`。每个接单轮次以持续的终端会话运行 `python3 tools/2water-queue.py worker`。工具需要伪终端时，先运行 `stty -icanon -echo`，避免长 JSON 行被截断。收到 `locked` 后，同一会话每次发送一行 JSON，等结果后再发下一条。收到 `busy` 就结束本轮。结束时发送 `{"op":"exit"}`。空闲锁会释放，部署器运行期间继承锁。

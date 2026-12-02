@@ -135,7 +135,7 @@ class Kintone:
                 message = message.replace(value, "[redacted]")
         return message
 
-    def request(self, origin, endpoint, params=None, body=None):
+    def request(self, origin, endpoint, params=None, body=None, *, method=None):
         path = f"{origin}/k/v1/{endpoint}.json"
         if params:
             path += "?" + urlencode(params)
@@ -143,7 +143,7 @@ class Kintone:
         if body is not None:
             headers["Content-Type"] = "application/json"
         request = Request(
-            path, method="GET" if body is None else "PUT",
+            path, method=method or ("GET" if body is None else "PUT"),
             headers=headers,
             data=None if body is None else json.dumps(body).encode(),
         )
