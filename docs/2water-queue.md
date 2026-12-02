@@ -38,7 +38,8 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 ## 执行、验收与恢复
 
-- 原生模板导出前核对对话框列出的 App 和本单的新增配额。浏览器报下载取消时，先核对正在使用的下载管理器及它的实际保存路径，再判断能否继续。#47 的 ZIP 已保存在 Windows 下载目录的 Compressed 子目录。以文件时间、ZIP 完整性、App 名称和数量核对归属，记录 SHA-256 后用同一份 ZIP 从目标专用 Space 导入。检查导入结果时，先保存原始权限和记录数，再配置本单角色和样本。[原生模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [从模板文件创建](https://cn.kintone.help/k/en/app/setup/app_csv/add_app_template_file)
+- 原生模板导出前核对对话框列出的 App 和本单的新增配额。浏览器报下载取消时，先核对正在使用的下载管理器及它的实际保存路径。以文件时间、ZIP 完整性、App 名称和数量核对归属，将原 ZIP 放入本单受控证据目录，记录相对路径和 SHA-256。送验前从交接路径重新打开 ZIP 并验证摘要，导入使用同一份文件。检查导入结果时，先保存原始权限和记录数，再配置本单角色和样本。[原生模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [从模板文件创建](https://cn.kintone.help/k/en/app/setup/app_csv/add_app_template_file)
+- #47 初次复验时模板留在 Windows 下载目录的 Compressed 子目录。归档后从工单证据目录重新读取，完整性检查通过，文件摘要与独立导入记录一致。原生模板恢复了字段、布局和三个业务列表。新 App 初始记录数为零，旧岗位的应用和记录权限需要在新 App 重新配置并按角色验收。[工单 #47](https://2water.cybozu.com/k/617/show#record=47)
 
 - 接单时根据描述起草验收场景，列出本期范围和待确认项。验收方式可在制作开始时留空，待提交方确认后写入原单，送验前须齐备。
 - 蓝图交付送验前，对编译产物和同一 App 的正式 API 回读跑一次[离线核对](blueprint-change-plan.md#离线核对发布回读)。保留差异清单与未声明的列宽，再由相应角色复验实际入口和业务样本。
