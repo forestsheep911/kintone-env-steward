@@ -108,3 +108,9 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 - **手机专用页面**。围绕现场任务设计专用页面，例如扫码后连填多条巡查结果，或把待办与快速登记放到同一页。
 
 开工时写清在手机上要做什么、通过 Kintone App 还是手机浏览器进入，以及做完后如何在电脑端复核。同一个应用可以分别设置桌面与手机的 JavaScript/CSS，自定义列表需要确认已启用手机显示。验收在约定的入口走完实际操作，记录设备、入口、身份和保存后回读结果。分别记录实体手机的 Kintone App、实体手机浏览器和桌面浏览器打开的手机页面中实际测过哪些。[应用自定义 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-customization/) · [手机端自定义列表](https://kintone.dev/en/tutorials/custom-view/create-mobile-friendly-custom-views/)
+
+### 按上海业务日查明细和汇总
+
+适用于跨班巡查、值班交接等按上海自然日核对记录的场景。原生「现场时间」保留实际时刻，在单行文本字段自动计算 `DATE_FORMAT(现场时间的字段代码, "YYYY-MM-dd", "Asia/Shanghai")`，列表按指定业务日筛选，图表按业务日和需要的业务维度分组。原生时间栏按账号时区显示，在入口说明中同时写清现场时间和报表业务日的口径。[日期计算](https://jp.kintone.help/k/ja/app/form/autocalc/function/date_format) · [原生日期时间字段](https://jp.kintone.help/k/ja/app/form/form_parts/date_and_time)
+
+标准验收用上海 23:59 与次日 00:00 各保存一条，核对分别归入两天。把第一条更正到次日 00:01，再核对原记录编号以及两个业务日的实际筛选结果。有汇总时，用已知样本核对组内计数，再从图表下钻查看明细。列表里的滚动区间另行验收，按业务时区核对四个起止边界。[工单 #33](https://2water.cybozu.com/k/617/show#record=33) · [工单 #35](https://2water.cybozu.com/k/617/show#record=35)
