@@ -38,6 +38,17 @@ test('clears hidden preferences when the UI scope or custom-code choice changes'
   assert.equal(resolveDeliveryPreferences({ ...noCode, code: 'custom', ui: 'page' }).library, 'auto');
 });
 
+test('records authorization to close the force-password-change setting only when explicitly selected', () => {
+  const baseline = formatDeliveryPreferences();
+  assert.doesNotMatch(baseline, /下次登录强制改密/);
+  assert.equal(formatDeliveryPreferences({ forcePasswordChange: true }), baseline);
+  const authorized = formatDeliveryPreferences({ forcePasswordChange: 'allowDisable' });
+  assert.match(authorized, /下次登录强制改密：允许关闭，执行前确认/);
+  const original = '新增普通账号并做浏览器验收';
+  const withAuthorization = attachDeliveryPreferences(original, authorized);
+  assert.equal(attachDeliveryPreferences(withAuthorization, baseline, authorized), `${original}\n\n${baseline}`);
+});
+
 test('keeps the original description and replaces an already appended section on retry', () => {
   const original = '审批采购申请\n\n说明正文\n';
   const first = formatDeliveryPreferences();

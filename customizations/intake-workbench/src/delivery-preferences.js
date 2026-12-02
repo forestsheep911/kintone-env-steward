@@ -26,6 +26,15 @@ export const deliveryOptions = [
   { key: 'concurrency', label: '并发与防重复', options: {
     auto, protect: '重点验证重复提交与并发更新',
   } },
+  {
+    key: 'forcePasswordChange',
+    label: '下次登录强制改密',
+    description: '新增用户或由管理员改密后，若需要用该账号做浏览器验收，可授权调整演示租户的此项设置。该设置作用于整个租户，执行前需再次确认。',
+    options: {
+      auto: '未授权调整',
+      allowDisable: '允许关闭，执行前确认',
+    },
+  },
 ];
 
 export function resolveDeliveryPreferences(input = {}) {
@@ -44,7 +53,7 @@ export function formatDeliveryPreferences(input) {
     .map(({ key, label, options }) => `${label}：${options[values[key]]}`);
   return [
     '【交付偏好 v1】',
-    '未指定的事项由实施方按业务评估，优先使用原生配置，至少验证主流程。',
+    '未指定的交付偏好由实施方按业务评估，优先使用原生配置，至少验证主流程。',
     ...choices,
   ].join('\n');
 }

@@ -31,14 +31,20 @@ function DeliveryOptions({ draft }) {
         </Box>
         <Box sx={{ pb: 1.5, width: 540, maxWidth: '100%' }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            不确定的选项可以留给实施方判断。
+            按需填写交付偏好和授权。
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 1.25 }}>
-            {deliveryOptions.filter(({ visible }) => !visible || visible(preferences)).map(({ key, label, options }) => (
-              <Box key={key} sx={{ display: 'grid', gap: 0.5, minWidth: 0 }}>
+            {deliveryOptions.filter(({ visible }) => !visible || visible(preferences)).map(({ key, label, options, description }) => (
+              <Box key={key} sx={{ display: 'grid', gap: 0.5, minWidth: 0, gridColumn: description ? '1 / -1' : undefined }}>
                 <Typography component="label" htmlFor={`steward-intake-option-${key}`} variant="body2" sx={{ fontWeight: 700 }}>{label}</Typography>
+                {description && (
+                  <Typography id={`steward-intake-option-${key}-description`} variant="body2" color="text.secondary">
+                    {description}
+                  </Typography>
+                )}
                 <Box
                   component="select" id={`steward-intake-option-${key}`} value={preferences[key]} onChange={(event) => choose(key, event.target.value)}
+                  aria-describedby={description ? `steward-intake-option-${key}-description` : undefined}
                   sx={{
                     boxSizing: 'border-box', width: '100%', minHeight: 40, px: 1,
                     border: '1px solid', borderColor: '#aebbd0', borderRadius: 0.5,
