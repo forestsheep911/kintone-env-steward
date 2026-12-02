@@ -53,6 +53,18 @@ export const deliveryPresets = [
     acceptance: '用两个普通账号分别实点岗位入口，核对列顺序、排序和可见记录。切换列表后，能从全部记录打开已完成的共用记录，直接打开对方的私有记录时被拒绝。',
   },
   {
+    key: 'nativeAppTemplate',
+    label: ['复用现有应用的表单和列表', '既存アプリのフォームと一覧を再利用', 'Reuse an existing app’s form and views'],
+    useCase: [
+      '适合把一个独立的原生 App 交给另一门店或项目使用。',
+      '他の拠点やプロジェクトで、独立した標準アプリを使いたい場合に。',
+      'For reusing a standalone app built with native features at a new site or project.',
+    ],
+    choices: { code: 'native' },
+    defaults: '从授权的已发布 App 导出单应用模板，核对 ZIP 后在新私有 Space 导入。检查表单、列表和初始权限，再为新角色配置权限。',
+    acceptance: '对照源 App 核对字段、布局和列表，确认新 App 启用时没有源记录。发布新权限后，用普通账号从 Space 打开一条可访问的记录，并验证受限记录的直达链接被拒绝。',
+  },
+  {
     key: 'permissionAwareReport',
     label: ['报表汇总与下钻遵守查看权限', '集計と明細に閲覧権限を反映', 'Apply viewing permissions to report totals and drilldowns'],
     useCase: [
