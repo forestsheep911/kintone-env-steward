@@ -4,7 +4,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 凭据按域名绑定到共享 Key Vault `kv-boccaro-shared-e9219`。来源 App 使用 `kintone-2water-login`，中国区开发环境使用 `kintone-steward-cn-dev-login`，原开发环境使用 `kintone-steward-dev-login`。中国区 `Administrator` 已通过只读 App API 核对。据用户说明，该租户可持续创建测试用户，适合角色、组织和权限试跑。
 
-贾维斯邻居开发环境的应用上限以「应用管理 → 许可证的使用情况 → 应用数」为准。2026 年 12 月 2 日复核，上限为 1,000，使用中 15，剩余 985。未启用的 App 也计入用量，页面注明 Private 应用组除外。当前 15 张 App 都归属 #36–#50 各自的非公开 Space，均已启用。每次发出需要新建 App 的试跑前，核对最新用量和本单计划新增的数量。若剩余配额不足，先调整试跑安排。上限变更以中国区厂商及该环境的实际回读为准。[应用管理](https://jarvisneighborwhocanlendahand.cybozu.cn/k/admin/app/index) · [Kintone 许可证使用说明](https://us.kintone.help/k/zh/admin/app_admin/confirm_app_license)
+贾维斯邻居开发环境的应用上限以「应用管理 → 许可证的使用情况 → 应用数」为准。2026 年 12 月 3 日刷新复核，上限为 1,000，使用中 15，剩余 985。未启用的 App 也计入用量。许可证表的 Private 应用组例外针对应用组。当前 15 张 App 都归属 #36–#50 各自的非公开 Space，应用组均为 Public，均计入配额。空间内 App 的应用组固定为 Public。每次发出需要新建 App 的试跑前，核对最新用量和本单计划新增的数量。若剩余配额不足，先调整试跑安排。中国区公开标准版标示约 1,000 个 App，该租户能否提高上限需要厂商确认。[应用管理](https://jarvisneighborwhocanlendahand.cybozu.cn/k/admin/app/index) · [中国区许可证使用说明](https://cn.kintone.help/k/ja/admin/app_admin/confirm_app_license) · [应用组说明](https://cn.kintone.help/k/en/app/rights/app_rights_detail) · [中国区产品价格](https://www.cybozu.cn/product-price.html)
 
 ## 虚构试跑发单
 
