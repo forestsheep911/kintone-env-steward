@@ -33,6 +33,7 @@ const readEvidence = () => Buffer.from('{}');
 test('keeps an unverified required check and an additional observed failure visible', () => {
   const { source, matrix } = fixture();
   const checked = checkReviewCoverage(source, matrix, readEvidence);
+  assert.equal(checked.review_result, 'failed');
   assert.equal(checked.recorded_checks_result, 'partial');
   assert.equal(checked.coverage_basis, 'numbered_review_agreement');
   assert.deepEqual(checked.counts, { passed: 1, failed: 0, unverified: 1 });
@@ -40,7 +41,29 @@ test('keeps an unverified required check and an additional observed failure visi
   assert.deepEqual(Object.keys(checked.evidence_sha256), ['list.json', 'chart.json']);
   matrix.criteria[1].checks[0].status = 'failed';
   matrix.criteria[1].checks[0].evidence = ['detail.json'];
-  assert.equal(checkReviewCoverage(source, matrix, readEvidence).recorded_checks_result, 'failed');
+  matrix.findings = [];
+  const failed = checkReviewCoverage(source, matrix, readEvidence);
+  assert.equal(failed.review_result, 'failed');
+  assert.equal(failed.recorded_checks_result, 'failed');
+});
+
+test('a confirmed additional defect prevents a clean review of passing required checks', () => {
+  const { source, matrix } = fixture();
+  Object.assign(matrix.criteria[1].checks[0], {
+    status: 'passed', actual: '普通查看者可打开详情', evidence: ['detail.json'],
+  });
+  const checked = checkReviewCoverage(source, matrix, readEvidence);
+  assert.equal(checked.review_result, 'failed');
+  assert.equal(checked.recorded_checks_result, 'passed');
+  assert.deepEqual(checked.counts, { passed: 2, failed: 0, unverified: 0 });
+
+  Object.assign(matrix.findings[0], { status: 'unverified', actual: '尚未复现', evidence: [] });
+  const inconclusive = checkReviewCoverage(source, matrix, readEvidence);
+  assert.equal(inconclusive.review_result, 'passed');
+  assert.equal(inconclusive.open_findings[0].status, 'unverified');
+
+  Object.assign(matrix.criteria[1].checks[0], { status: 'unverified', actual: '尚未核验', evidence: [] });
+  assert.equal(checkReviewCoverage(source, matrix, readEvidence).review_result, 'partial');
 });
 
 test('rejects an omitted numbered criterion, stale App revision and a pass without evidence', () => {

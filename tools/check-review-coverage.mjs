@@ -56,6 +56,9 @@ export function checkReviewCoverage(source, matrix, readEvidence) {
       evidence.set(file, digest(body));
     }
   }
+  const recordedResult = counts.failed ? 'failed' : counts.unverified ? 'partial' : 'passed';
+  const openFindings = matrix.findings.filter(({ status }) => status !== 'passed');
+  const hasConfirmedFinding = openFindings.some(({ status }) => status === 'failed');
   return {
     record_key: matrix.record_key,
     source_revision: matrix.source_revision,
@@ -64,9 +67,10 @@ export function checkReviewCoverage(source, matrix, readEvidence) {
     app_revision: matrix.app_revision,
     coverage_basis: numbered.length ? 'numbered_review_agreement' : 'reviewer_selected_source_excerpts',
     source_text_sha256: digest(JSON.stringify([request, summary])),
-    recorded_checks_result: counts.failed ? 'failed' : counts.unverified ? 'partial' : 'passed',
+    review_result: hasConfirmedFinding ? 'failed' : recordedResult,
+    recorded_checks_result: recordedResult,
     counts,
-    open_findings: matrix.findings.filter(({ status }) => status !== 'passed'),
+    open_findings: openFindings,
     evidence_sha256: Object.fromEntries(evidence),
   };
 }

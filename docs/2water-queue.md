@@ -26,7 +26,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 
 每次送验保留原生提交回执和本次交付的正式 App 版本。独立复验按原单逐项记录使用的岗位、入口、样本、结果及证据，浏览器操作和 API 回读分别写明。尚有必验项未验证时用 `partial`，已有反例时用 `failed`。每次独立复验分开保存 `*-report.json`、含 `review` 的预览文件和写入回执，保留历史文件供返工对照。
 
-可用 `node tools/check-review-coverage.mjs <原单与正式App回读.json> <逐项复验.json>` 汇总已记录的必验项。按 [逐项证据格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/review-coverage.schema.json) 引用原文，记录实际角色、结果和同目录证据。编号型「复验约定」要逐条覆盖，自由文本由复验人摘录验收条件再拆分。原单要求之外发现的缺陷继续留在复验结论。工具核查版本、条目和证据文件，业务结果与覆盖范围仍由复验人判断，正式确认仍走原单。
+可用 `node tools/check-review-coverage.mjs <原单与正式App回读.json> <逐项复验.json>` 汇总已记录的复验项。按 [逐项证据格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/review-coverage.schema.json) 引用原文，记录实际角色、结果和同目录证据。编号型「复验约定」要逐条覆盖，自由文本由复验人摘录验收条件再拆分。写独立复验摘要时参考 `review_result`。必验项或额外发现中有已证实的缺陷时为 `failed`。必验项的汇总和数量见 `recorded_checks_result` 与 `counts`。额外发现还未证实的疑点留在 `open_findings`。工具核查版本、条目和证据文件，业务结果与覆盖范围仍由复验人判断，正式确认仍走原单。
 
 用 `python3 tools/2water-review-history.py --workspace <工作区> --id 38 44 50` 对照已留存的送验回执及独立复验报告。在 Windows 上用同一套 WSL 队列环境。命令只读本地文件，按报告摘要核对预览及写入回执。输出能说明复验是否对应最早留存的送验版本、较晚的送验版本，或与送验之间还有工单版本变化。逐版都有「等待原因」的写入意图、预览和回执时，可核明这些版本只改了等待原因。其余版本变化需查看具体改动再判断是否返工。核算首轮质量时还要逐项确认验收覆盖、正式 App 版本和有无缺失的历史送验。正式验收以用户在原单的操作为准。
 
