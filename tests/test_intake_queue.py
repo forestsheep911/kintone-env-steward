@@ -135,6 +135,56 @@ class IntakeQueueTest(unittest.TestCase):
             self.worker.delivery_identity(queue.DEVELOPMENT + path, order, space_only=True)
         self.assertEqual(self.tenant.space_reads, [(target, "36"), (target, "36")])
 
+    def test_review_access_checks_parked_delivery_without_claiming_or_writing(self):
+        self.worker.reserve(self.plan_args())
+        self.worker.tickets[queue.PREFIX + "9"]["state"] = "suspended"
+        self.worker.save()
+        reader = queue.Worker(self.tenant, self.state, workspace=REPOSITORY)
+        access = {name: name == "recordViewable" for name in (
+            "appEditable", "recordViewable", "recordAddable", "recordEditable", "recordDeletable",
+            "recordImportable", "recordExportable",
+        )}
+        reviewer = {"type": "USER", "code": "target-reviewer"}
+        original_request = self.tenant.request
+
+        def read(origin, endpoint, params):
+            self.assertEqual(origin, queue.DEVELOPMENT)
+            if endpoint == "space/members":
+                self.assertEqual(params, {"id": "36"})
+                return {"members": [{"entity": reviewer, "isImplicit": False, "isAdmin": False}]}
+            if endpoint == "app/acl":
+                self.assertEqual(params, {"app": "33"})
+                return {"revision": "4", "rights": [
+                    {**access, "entity": reviewer},
+                    {**access, "recordDeletable": True, "entity": {"type": "GROUP", "code": "everyone"}},
+                ]}
+            return original_request(origin, endpoint, params)
+
+        queue_before = (self.state / "queue.json").read_bytes()
+        with patch.object(self.tenant, "request", side_effect=read):
+            checked = reader.review_access("9", "33", "target-reviewer")
+            self.assertEqual(checked["reviewer"], {"space_membership": "direct", "space_admin": False})
+            self.assertEqual(checked["app_rules"]["reviewer"], access)
+            self.assertTrue(checked["app_rules"]["everyone"]["recordDeletable"])
+            self.assertTrue(checked["browser_verification_required"])
+            self.assertNotIn("target-reviewer", json.dumps(checked))
+            self.assertEqual(reader.review_access("9", "33", None)["reviewer"]["space_membership"], "not_specified")
+            self.assertEqual(reader.review_access("9", "33", "missing")["reviewer"]["space_membership"], "not_reported")
+        self.assertEqual((self.state / "queue.json").read_bytes(), queue_before)
+        self.assertIsNone(reader.selected)
+        self.assertFalse(self.tenant.writes)
+
+    def test_review_access_refuses_other_spaces_before_reading_members_or_rules(self):
+        self.worker.reserve(self.plan_args())
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/k/#/space/99"
+        with self.assertRaisesRegex(queue.QueueError, "Source target URL points to another Space"):
+            self.worker.review_access("9", "33", "target-reviewer")
+        self.tenant.rows["9"]["target_url"] = queue.DEVELOPMENT + "/k/#/space/36"
+        with patch.object(self.tenant, "request", return_value={"appId": "33", "spaceId": "99"}) as request:
+            with self.assertRaisesRegex(queue.QueueError, "Delivery App does not belong"):
+                self.worker.review_access("9", "33", "target-reviewer")
+        request.assert_called_once_with(queue.DEVELOPMENT, "app", {"id": "33"})
+
     def test_readonly_discovery_sort_pending_and_second_run(self):
         first_pass = queue.Worker(self.tenant, self.state, workspace=REPOSITORY).scan()
         self.assertEqual([row["$id"] for row in first_pass["records"]], ["2", "9", "4"])

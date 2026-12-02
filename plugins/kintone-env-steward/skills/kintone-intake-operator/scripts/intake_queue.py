@@ -760,6 +760,50 @@ class Worker:
             params["id"] = positive_id(message["record"])
         return self.api.request(origin, endpoint, params)
 
+    def review_access(self, record_id, app, reviewer):
+        record_id, app = positive_id(record_id), positive_id(app)
+        key = PREFIX + record_id
+        ticket = self.tickets.get(key)
+        require(ticket and ticket.get("target", {}).get("space"), "The order has no bound delivery Space")
+        target = ticket["target"]
+        origin, space_id = target["origin"], positive_id(target["space"])
+        record = self.api.record(record_id)
+        require(delivery_origin(record["target_url"]) == origin, "Source target URL is outside the bound environment")
+        source_space = re.match(r"/?space/([1-9][0-9]*)(?:/|$)", urlsplit(record["target_url"]).fragment)
+        require(source_space is None or source_space[1] == space_id, "Source target URL points to another Space")
+        space = self.api.space(space_id, origin)
+        require(space["private"] and not space["guest"], "This check requires a private non-guest Space")
+        self.delivery_identity(f"{origin}/k/{app}/", ticket)
+        members = self.api.request(origin, "space/members", {"id": space_id})["members"]
+        acl = self.api.request(origin, "app/acl", {"app": app})
+
+        member = None
+        membership = "not_specified"
+        if reviewer is not None:
+            member = next((item for item in members if item["entity"] == {"type": "USER", "code": reviewer}), None)
+            membership = "not_reported" if member is None else ("inherited" if member["isImplicit"] else "direct")
+
+        def permissions_for(entity_type, code):
+            entity = {"type": entity_type, "code": code}
+            rule = next((item for item in acl["rights"] if item["entity"] == entity), None)
+            if rule is None:
+                return None
+            return {field: rule[field] for field in (
+                "appEditable", "recordViewable", "recordAddable", "recordEditable", "recordDeletable",
+                "recordImportable", "recordExportable",
+            )}
+
+        return {
+            "schema_version": "0.1", "observed_at": now(), "record_key": key,
+            "source_revision": positive_id(record["$revision"]),
+            "target": {"origin": origin, "space": space_id, "app": app, "app_revision": positive_id(acl["revision"])},
+            "space_members": len(members),
+            "reviewer": {"space_membership": membership, "space_admin": member["isAdmin"] if member else None},
+            "app_rules": {"reviewer": permissions_for("USER", reviewer) if reviewer is not None else None,
+                          "everyone": permissions_for("GROUP", "everyone")},
+            "browser_verification_required": True,
+        }
+
     def dispatch(self, message):
         op = message["op"]
         if op == "scan":
@@ -821,10 +865,18 @@ def session(api, state, *, workspace):
 
 def main(*, default_workspace=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("scan", "worker"), nargs="?", default="scan")
+    parser.add_argument("mode", choices=("scan", "worker", "review-access"), nargs="?", default="scan")
     parser.add_argument("--workspace", type=Path, default=default_workspace, required=default_workspace is None,
                         help="Existing 2water queue checkout holding the queue state, lock and deployers")
+    parser.add_argument("--id", help="Source order ID for review-access")
+    parser.add_argument("--app", help="App ID in the bound delivery Space for review-access")
+    parser.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
     args = parser.parse_args()
+    if args.mode == "review-access":
+        if not args.id or not args.app or (args.reviewer is not None and not args.reviewer.strip()):
+            parser.error("review-access requires --id and --app; --reviewer, if provided, must be nonblank")
+    elif any(value is not None for value in (args.id, args.app, args.reviewer)):
+        parser.error("--id, --app and --reviewer apply only to review-access")
     api = Kintone()
     try:
         workspace = resolve_workspace(args.workspace)
@@ -832,7 +884,10 @@ def main(*, default_workspace=None):
         if args.mode == "worker":
             session(api, state, workspace=workspace)
         else:
-            emit(Worker(api, state, workspace=workspace).scan(), api)
+            worker = Worker(api, state, workspace=workspace)
+            result = (worker.review_access(args.id, args.app, args.reviewer)
+                      if args.mode == "review-access" else worker.scan())
+            emit(result, api)
     except QueueError as error:
         emit({"error": str(error)}, api)
         sys.exit(1)

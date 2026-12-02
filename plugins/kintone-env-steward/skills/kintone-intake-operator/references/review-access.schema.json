@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/intake/review-access/0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "observed_at", "record_key", "source_revision", "target", "space_members", "reviewer", "app_rules", "browser_verification_required"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "observed_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T.+\\+00:00$" },
+    "record_key": { "type": "string", "pattern": "^2water\\.cybozu\\.com/617/[1-9][0-9]*$" },
+    "source_revision": { "$ref": "#/$defs/id" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "space", "app", "app_revision"],
+      "properties": {
+        "origin": { "type": "string", "pattern": "^https://[^/]+$" },
+        "space": { "$ref": "#/$defs/id" },
+        "app": { "$ref": "#/$defs/id" },
+        "app_revision": { "$ref": "#/$defs/id" }
+      }
+    },
+    "space_members": { "type": "integer", "minimum": 0 },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["space_membership", "space_admin"],
+      "properties": {
+        "space_membership": { "enum": ["not_specified", "not_reported", "direct", "inherited"] },
+        "space_admin": { "type": ["boolean", "null"] }
+      }
+    },
+    "app_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer", "everyone"],
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/rule" },
+        "everyone": { "$ref": "#/$defs/rule" }
+      }
+    },
+    "browser_verification_required": { "const": true }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "rule": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["appEditable", "recordViewable", "recordAddable", "recordEditable", "recordDeletable", "recordImportable", "recordExportable"],
+      "properties": {
+        "appEditable": { "type": "boolean" },
+        "recordViewable": { "type": "boolean" },
+        "recordAddable": { "type": "boolean" },
+        "recordEditable": { "type": "boolean" },
+        "recordDeletable": { "type": "boolean" },
+        "recordImportable": { "type": "boolean" },
+        "recordExportable": { "type": "boolean" }
+      }
+    }
+  }
+}
