@@ -28,10 +28,10 @@ class ReviewHistoryTest(unittest.TestCase):
     def save(self, path, value):
         path.write_text(json.dumps(value), encoding="utf-8")
 
-    def send(self, before, after, key=KEY):
+    def send(self, before, after, key=KEY, **extra):
         self.save(self.maker / f"intake-send-{before}-readback.json", {
             "record_key": key, "revision": str(after), "status": history.REVIEW,
-            "matched_fields": ["状态"],
+            "matched_fields": ["状态"], **extra,
         })
 
     def review(self, name, before, result, *, after=None):
@@ -91,6 +91,37 @@ class ReviewHistoryTest(unittest.TestCase):
         self.review("no-receipt", 8, "passed")
         (self.reviewer / "no-receipt-review-preview.readback.json").unlink()
         self.assertEqual(history.read_order(self.base, "38")["reviews"], [])
+
+    def test_pre_submit_review_requires_the_exact_receipt_checkpoint_and_original_report(self):
+        origin = next(iter(history.DELIVERY_SECRETS))
+        url = origin + "/k/#/space/3"
+        parked = "2026-12-04T01:02:03+00:00"
+        report = self.reviewer / "from-browser.json"
+        self.save(report, {"record_key": KEY, "observed_source_revision": "3", "url": url,
+                           "result": "passed", "notes": "普通岗位复验", "checks": ["核对明细"]})
+        report_hash = sha256(report.read_bytes()).hexdigest()
+        packet = self.maker / "ready.json"
+        self.save(packet, {"record_key": KEY, "source_revision": "3", "target_origin": origin,
+                           "target_space": "3", "parked_at": parked, "independent_report": report.relative_to(self.base).as_posix(),
+                           "report_sha256": report_hash})
+        digest = sha256(packet.read_bytes()).hexdigest()
+        self.send(4, 6, delivery_url=url)
+        self.assertEqual(history.read_order(self.base, "38")["pre_submit_reviews"], [])
+        checkpoint = {"parked_at": parked, "evidence": {"path": "38/ready.json", "sha256": digest}}
+        self.send(4, 6, delivery_url=url, pre_submit_readiness=checkpoint)
+        history_before_change = history.read_order(self.base, "38")
+        self.assertEqual(history_before_change["pre_submit_reviews"], [{
+            "source_revision": 3, "send_revision": 6, "report_sha256": report_hash, "readiness_sha256": digest,
+        }])
+        self.assertEqual(history_before_change["reviews"], [])
+
+        self.send(4, 6, delivery_url=origin + "/k/#/space/4", pre_submit_readiness=checkpoint)
+        self.assertEqual(history.read_order(self.base, "38")["pre_submit_reviews"], [])
+        self.send(4, 6, delivery_url=url, pre_submit_readiness={**checkpoint, "parked_at": "another checkpoint"})
+        self.assertEqual(history.read_order(self.base, "38")["pre_submit_reviews"], [])
+        self.send(4, 6, delivery_url=url, pre_submit_readiness=checkpoint)
+        report.write_bytes(report.read_bytes() + b" ")
+        self.assertEqual(history.read_order(self.base, "38")["pre_submit_reviews"], [])
 
     def test_wait_reason_receipt_explains_only_one_revision(self):
         self.send(4, 6)

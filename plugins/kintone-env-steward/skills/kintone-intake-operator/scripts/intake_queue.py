@@ -828,8 +828,14 @@ class Worker:
         require(after["$revision"] == str(result["revision"]) and
                 all(after[key] == value for key, value in expected.items()), "Intake write needs reconciliation")
         evidence_path = self.state / record["$id"] / f"{name}-readback.json"
-        save_json(evidence_path, {"record_key": PREFIX + record["$id"], "revision": after["$revision"],
-                                  "status": after["状态"], "matched_fields": list(expected), "verified_at": now()})
+        receipt = {"record_key": PREFIX + record["$id"], "revision": after["$revision"],
+                   "status": after["状态"], "matched_fields": list(expected), "verified_at": now()}
+        if action == "send" and after["delivery_url"] == record["delivery_url"]:
+            receipt["delivery_url"] = after["delivery_url"]
+            parking = ticket.get("parking", {})
+            if parking.get("resumed_at") and parking.get("readiness"):
+                receipt["pre_submit_readiness"] = {"evidence": parking["readiness"], "parked_at": parking["parked_at"]}
+        save_json(evidence_path, receipt)
         evidence, _ = self.evidence(record["$id"], evidence_path.name)
         step.update(state="applied", evidence=evidence)
         ticket.update(revision=after["$revision"], source_status=after["状态"])

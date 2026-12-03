@@ -19,6 +19,20 @@
             "items": {"$ref": "#/$defs/revision"},
             "uniqueItems": true
           },
+          "pre_submit_reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_revision", "send_revision", "readiness_sha256", "report_sha256"],
+              "properties": {
+                "source_revision": {"$ref": "#/$defs/revision"},
+                "send_revision": {"$ref": "#/$defs/revision"},
+                "readiness_sha256": {"$ref": "#/$defs/digest"},
+                "report_sha256": {"$ref": "#/$defs/digest"}
+              }
+            }
+          },
           "reviews": {
             "type": "array",
             "items": {
@@ -33,7 +47,7 @@
                 },
                 "binding": {"enum": ["exact_first_observed", "exact_later_observed", "first_observed_wait_reason_only", "later_observed_wait_reason_only", "intervening_updates", "no_prior_verified_send"]},
                 "result": {"enum": ["passed", "failed", "partial"]},
-                "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                "report_sha256": {"$ref": "#/$defs/digest"}
               }
             }
           }
@@ -42,6 +56,7 @@
     }
   },
   "$defs": {
-    "revision": {"type": "integer", "minimum": 1}
+    "revision": {"type": "integer", "minimum": 1},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
   }
 }

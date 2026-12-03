@@ -11,7 +11,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / (
     "plugins/kintone-env-steward/skills/kintone-intake-operator/scripts"
 )
 sys.path.insert(0, str(SCRIPTS))
-from intake_queue import PREFIX, QueueError, REVIEW, positive_id, resolve_workspace
+from intake_queue import DELIVERY_SECRETS, PREFIX, QueueError, REVIEW, positive_id, resolve_workspace
 
 
 EVIDENCE_ROOT = Path("outputs/kintone-env-steward")
@@ -26,8 +26,7 @@ def revision(value):
     return 0
 
 
-def send_revisions(folder, record_key):
-    revisions = set()
+def send_receipts(folder, record_key):
     for path in folder.glob("intake-send-*-readback.json"):
         name = SEND_RECEIPT.fullmatch(path.name)
         if name is None:
@@ -36,8 +35,47 @@ def send_revisions(folder, record_key):
         after = revision(receipt.get("revision"))
         if (receipt.get("record_key") == record_key and receipt.get("status") == REVIEW
                 and "状态" in receipt.get("matched_fields", []) and after > int(name[1])):
-            revisions.add(after)
-    return sorted(revisions)
+            yield int(name[1]), after, receipt
+
+
+def matching_json(root, relative, digest, scope):
+    if not isinstance(relative, str) or not relative:
+        return None
+    path = (root / relative.replace("\\", "/")).resolve()
+    if not path.is_relative_to(scope.resolve()) or not path.is_file():
+        return None
+    payload = path.read_bytes()
+    if sha256(payload).hexdigest() != digest:
+        return None
+    parsed = json.loads(payload)
+    return parsed if isinstance(parsed, dict) else None
+
+
+def verified_pre_submit_review(workspace, maker_folder, record_key, before, after, receipt):
+    checkpoint = receipt.get("pre_submit_readiness")
+    if not isinstance(checkpoint, dict) or not checkpoint.get("parked_at"):
+        return None
+    evidence = checkpoint.get("evidence")
+    if not isinstance(evidence, dict):
+        return None
+    readiness_digest = evidence.get("sha256")
+    packet = matching_json(maker_folder.parent, evidence.get("path"), readiness_digest, maker_folder)
+    if not packet or packet.get("record_key") != record_key or packet.get("parked_at") != checkpoint["parked_at"]:
+        return None
+    reviewed = revision(packet.get("source_revision"))
+    delivery, origin, space = receipt.get("delivery_url"), packet.get("target_origin"), packet.get("target_space")
+    if (not 0 < reviewed < before or not revision(space) or origin not in DELIVERY_SECRETS
+            or delivery != f"{origin}/k/#/space/{space}"):
+        return None
+    report_digest = packet.get("report_sha256")
+    report = matching_json(workspace, packet.get("independent_report"), report_digest, workspace)
+    if (not report or report.get("record_key") != record_key or report.get("url") != delivery
+            or revision(report.get("observed_source_revision")) != reviewed or report.get("result") != "passed"
+            or not isinstance(report.get("notes"), str) or not report["notes"].strip()
+            or not isinstance(report.get("checks"), list) or not report["checks"]):
+        return None
+    return {"source_revision": reviewed, "send_revision": after,
+            "readiness_sha256": readiness_digest, "report_sha256": report_digest}
 
 
 def wait_reason_updates(folder, record_key):
@@ -102,10 +140,16 @@ def verified_reviews(folder, record_id):
             yield before, after, digest, result
 
 
-def read_order(base, record_id):
+def read_order(base, record_id, *, workspace=None):
     maker_folder = base / "2water-queue" / record_id
     record_key = PREFIX + record_id
-    sent = send_revisions(maker_folder, record_key)
+    receipts = sorted(send_receipts(maker_folder, record_key), key=lambda item: (item[1], item[0]))
+    sent = sorted({after for _, after, _ in receipts})
+    pre_submit = []
+    for before, after, receipt in receipts:
+        review = verified_pre_submit_review(workspace or base, maker_folder, record_key, before, after, receipt)
+        if review and review not in pre_submit:
+            pre_submit.append(review)
     wait_updates = wait_reason_updates(maker_folder, record_key)
     folder = base / "intake-review-cycle" / f"ticket-{record_id}"
     reviews = []
@@ -128,7 +172,7 @@ def read_order(base, record_id):
             "source_revision": before, "written_revision": after, "send_revision": send,
             "binding": binding, "result": result, "report_sha256": digest,
         })
-    return {"id": record_id, "verified_send_revisions": sent, "reviews": reviews}
+    return {"id": record_id, "verified_send_revisions": sent, "pre_submit_reviews": pre_submit, "reviews": reviews}
 
 
 def main():
@@ -137,11 +181,12 @@ def main():
     parser.add_argument("--id", required=True, nargs="+", help="Native work order record IDs")
     args = parser.parse_args()
     try:
-        base = resolve_workspace(args.workspace) / EVIDENCE_ROOT
+        workspace = resolve_workspace(args.workspace)
+        base = workspace / EVIDENCE_ROOT
         if not base.is_dir():
             parser.error("The workspace does not contain queue evidence")
         ids = dict.fromkeys(positive_id(value) for value in args.id)
-        result = {"schema_version": "1.0", "orders": [read_order(base, item) for item in ids]}
+        result = {"schema_version": "1.0", "orders": [read_order(base, item, workspace=workspace) for item in ids]}
     except QueueError as error:
         parser.error(str(error))
     except (OSError, ValueError, TypeError, AttributeError):

@@ -521,6 +521,18 @@ class IntakeQueueTest(unittest.TestCase):
         resumed = maker.dispatch({"op": "resume", "id": "9", "revision": receipt["revision"],
                                   "readiness_evidence": receipt["readiness_evidence"]})
         self.assertEqual(resumed["state"], "active")
+        self.evidence("9", "acceptance.json", report)
+        maker.native({**self.plan_args(), "action": "writeback", "url": report["url"], "notes": "复验通过",
+                      "acceptance_evidence": "acceptance.json"})
+        sent = maker.native({**self.plan_args(), "action": "send"})
+        maker.park({"id": "9", "revision": sent["revision"], "reason": "等待验收"})
+        send_receipt = json.loads((self.state / "9/intake-send-3-readback.json").read_bytes())
+        self.assertEqual(send_receipt["delivery_url"], report["url"])
+        self.assertEqual(send_receipt["pre_submit_readiness"], {
+            "parked_at": packet["parked_at"],
+            "evidence": {"path": f"9/{receipt['readiness_evidence']}", "sha256": receipt["sha256"]},
+        })
+        self.assertNotIn("readiness", maker.tickets[key]["parking"])
 
     def test_park_preserves_progress_and_releases_slot_only_for_later_runs(self):
         self.start_ticket()
