@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { blueprintSha256, validateBlueprint, validateChangePlan } from '../tools/blueprint-plan-validation.mjs';
 import { compareBlueprintReadback } from '../tools/compare-blueprint-readback.mjs';
+import { compileBlueprintConfiguration } from '../tools/compile-blueprint-form.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixturePath = (name) => join(root, `tests/fixtures/blueprint-plan/${name}.synthetic.json`);
@@ -675,6 +676,24 @@ test('v0.1 plan requires coverage before accepting a blueprint with views', () =
 
 const reportsPath = fixturePath('exhibition-reports');
 const reportsBlueprint = JSON.parse(readFileSync(reportsPath));
+
+test('a required user selection compiles into the form, layout and view columns', () => {
+  const draft = copy(reportsBlueprint);
+  const inspection = draft.apps.inspection;
+  inspection.fields.owner = { type: 'user_select', code: 'review_owner', label: '负责人', required: true };
+  inspection.layout[0].fields.push({ field: 'owner', width: 220 });
+  inspection.views[0].columns.push('owner');
+
+  assert.deepEqual(validateBlueprint(draft), []);
+  const compiled = compileBlueprintConfiguration(inspection, draft.schema_version);
+  assert.deepEqual(compiled.properties.review_owner, {
+    type: 'USER_SELECT', code: 'review_owner', label: '负责人', required: true,
+  });
+  assert.deepEqual(compiled.layout[0].fields.at(-1), {
+    type: 'USER_SELECT', code: 'review_owner', size: { width: '220' },
+  });
+  assert.equal(compiled.views['待跟进'].fields.at(-1), 'review_owner');
+});
 
 test('compiler emits the native sum and count reports alongside existing form and view output', () => {
   const materials = compile(reportsPath, 'materials');

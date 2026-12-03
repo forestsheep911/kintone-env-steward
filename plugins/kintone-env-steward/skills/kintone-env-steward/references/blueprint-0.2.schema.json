@@ -202,7 +202,7 @@
       "additionalProperties": false,
       "required": ["type", "code", "label"],
       "properties": {
-        "type": { "enum": ["text", "number", "calculated", "textarea", "dropdown", "date", "datetime", "table", "group"] },
+        "type": { "enum": ["text", "number", "calculated", "textarea", "dropdown", "date", "datetime", "user_select", "table", "group"] },
         "code": { "$ref": "#/$defs/code" },
         "label": { "$ref": "#/$defs/text" },
         "required": { "type": "boolean" },

@@ -11,6 +11,7 @@ const fieldTypes = {
   dropdown: 'DROP_DOWN',
   date: 'DATE',
   datetime: 'DATETIME',
+  user_select: 'USER_SELECT',
   table: 'SUBTABLE',
   group: 'GROUP',
 };
