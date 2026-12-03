@@ -145,6 +145,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeCategoryBackfill',
+    label: ['给旧台账补分类，按岗位查阅', '既存の台帳にカテゴリーを付け、担当別に閲覧', 'Categorize existing records and browse by role'],
+    useCase: [
+      '适合保留现有巡查或物料台账，给旧记录补上可多选的分类。',
+      '巡回点検や物品の台帳をそのまま使い、既存のレコードに複数のカテゴリーを付けたい場合に。',
+      'For inspection or materials ledgers that need one or more categories on existing records.',
+    ],
+    choices: { code: 'native', permissions: 'role' },
+    defaults: [
+      '在原生设置中建立类别树，按记录权限配置各岗位的可见范围。从台账导出记录编号，用原生文件导入补分类，只映射记录编号和类别。多个类别在同一 CSV 单元格内换行。Space 首页说明类别和全部记录的入口。',
+      '標準設定でカテゴリーツリーを作り、レコードのアクセス権で各担当の閲覧範囲を設定します。台帳からレコード番号を出力し、標準のファイル読み込みでレコード番号とカテゴリーだけを対応付けます。複数のカテゴリーは、CSVの同じセル内で改行して指定します。スペースのトップでカテゴリーと全レコードの開き方を案内します。',
+      'Configure the native category tree and use record permissions to define what each role can read. Export record numbers from the ledger, then map only Record Number and Categories in the native file import. Put multiple categories on separate lines in one CSV cell. Explain how to open categories and All Records from the Space home.',
+    ],
+    acceptance: [
+      '用同一文件导入两次，核对原记录编号、总数、业务字段和多个类别均符合预期。留一条不参与导入的对照记录，核对修订保持。用两个普通岗位打开同一类别并核对各自可见记录及直达权限。按原类别值恢复后再导入，核对原记录可重新分类。',
+      '同じファイルを2回読み込み、元のレコード番号・件数・業務項目・複数のカテゴリーを照合します。読み込み対象外のレコードを1件残し、リビジョンが維持されることも確認します。一般ユーザー2名で同じカテゴリーを開き、表示されるレコードと直接アクセス時の権限を確認します。元のカテゴリーに戻した後、再度読み込んで分類できることを確かめます。',
+      'Import the same file twice and verify the original record numbers, record count, business fields, and multiple categories. Keep one control record out of the file and check that its revision stays the same. Open the same category as two regular roles and verify their visible records and direct-link access. Restore the original category values, then re-import and verify that the same records are categorized again.',
+    ],
+  },
+  {
     key: 'sharedCatalog',
     label: ['共用资料目录，登记时按编号带出', '共通のマスターを番号で参照して登録', 'Fill in records from a shared catalog'],
     useCase: [

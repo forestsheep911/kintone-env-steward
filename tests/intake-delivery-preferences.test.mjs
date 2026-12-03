@@ -64,6 +64,18 @@ test('the business CSV preset adds two apps and explicit reconciliation checks',
   assert.match(request, /自定义代码：可使用自定义代码/);
 });
 
+test('native category backfill retains original records and role access in the saved request', () => {
+  const selected = resolveDeliveryPresetChoices({}, ['businessCsvImport', 'nativeCategoryBackfill']);
+  assert.deepEqual(selected.presets, ['nativeCategoryBackfill']);
+  assert.equal(selected.code, 'native');
+  assert.equal(selected.permissions, 'role');
+  assert.equal(selected.appStructure, 'auto');
+  const request = formatDeliveryPreferences(selected);
+  assert.match(request, /只映射记录编号和类别/);
+  assert.match(request, /同一文件导入两次.*对照记录.*修订保持/);
+  assert.match(request, /两个普通岗位打开同一类别.*直达权限.*恢复后再导入/);
+});
+
 test('identity presets carry early sign-in and actual role checks into browser acceptance', () => {
   const request = formatDeliveryPreferences({ presets: ['organizationAccess', 'csvOnboarding'] });
   assert.match(request, /需要网页验收时，建号后尽早用这三个账号分别试登录.*各角色的列表和详情/);
