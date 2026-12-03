@@ -440,6 +440,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativePreviewRelease',
+    label: ['先预演，再发布新版', '動作テストをしてから新版を公開', 'Test the draft before publishing'],
+    useCase: [
+      '适合给正在使用的应用改表单、算式或转单动作，先用虚构数据试跑。',
+      '運用中のアプリのフォーム、計算式、転記を変更する前に、テストデータで動作確認する場合に。',
+      'For changes to forms, formulas, or record transfers that need a rehearsal with sample data.',
+    ],
+    defaults: [
+      '保留正式版和草稿的修订，管理员从「测试此应用」预演。Lookup 使用正式参照数据。跨 App 动作打开目标后，按实际去向区分取消和保存，保存演练样本时使用已授权的测试目标。',
+      '公開版と設定中のリビジョンを記録し、管理者が「アプリの動作テスト」で試します。ルックアップは運用中の参照先を使います。別アプリに転記する場合は画面の遷移先を確認し、許可されたテスト用アプリでキャンセルと保存を試します。',
+      'Record the live and draft revisions, then rehearse with an administrator in the app’s native test environment. Lookups use live reference data. For app actions, check the actual destination and test cancel and save against an authorized test app.',
+    ],
+    acceptance: [
+      '核对预览的取值、算式及源记录归属。转单取消后核对无新增，保存演练样本后回读实际目标。发布同一草稿，再用普通岗位从正式入口保存并核对结果，确认预览源记录未进入正式列表。',
+      'テスト画面で取得値、計算結果、元レコードの保存先を確認します。転記をキャンセルした場合は追加がないことを確認し、保存した場合は実際の転記先でレコードを確認します。同じ設定を公開した後、一般ユーザーで正式な入口から保存し、テストの元レコードが運用中の一覧に入っていないことを確認します。',
+      'Verify lookup values, calculations, and where the source record is saved. Confirm cancel creates no destination record, then save an exercise record and check where it landed. Publish the same draft and replay with a regular user, checking the live result and confirming the preview source record stays out of the live list.',
+    ],
+  },
+  {
     key: 'nativeMaintenanceWindow',
     label: ['维护期间仅指定人员可查记录', 'メンテナンス中は指定した担当者だけがレコードを閲覧', 'Limit record access to designated maintainers'],
     useCase: [

@@ -76,6 +76,13 @@ test('native category backfill retains original records and role access in the s
   assert.match(request, /两个普通岗位打开同一类别.*直达权限.*恢复后再导入/);
 });
 
+test('native preview acceptance checks the cross-app write and the live ordinary role', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativePreviewRelease'] });
+  assert.match(request, /正式版和草稿的修订.*Lookup 使用正式参照数据/);
+  assert.match(request, /转单取消后核对无新增.*保存演练样本后回读实际目标/);
+  assert.match(request, /发布同一草稿.*普通岗位.*预览源记录未进入正式列表/);
+});
+
 test('identity presets carry early sign-in and actual role checks into browser acceptance', () => {
   const request = formatDeliveryPreferences({ presets: ['organizationAccess', 'csvOnboarding'] });
   assert.match(request, /需要网页验收时，建号后尽早用这三个账号分别试登录.*各角色的列表和详情/);
