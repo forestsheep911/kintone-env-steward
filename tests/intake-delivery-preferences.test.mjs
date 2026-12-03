@@ -202,6 +202,14 @@ test('includes the native handoff, role checks, and an explicit repeat-transfer 
   );
 });
 
+test('distinguishes group rotation from reassigning an existing shift task', () => {
+  const section = formatDeliveryPreferences({ presets: ['shiftTaskHandoff'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /换班时移交未办任务/);
+  assert.match(section, /更新值班组，再核对并逐条改派已有待办/);
+  assert.match(section, /换组前已分派和换组后新分派的两条记录/);
+  assert.match(section, /接班人能从待办打开原记录并结案，交班人的原待办消失，直达和受限写入被拒/);
+});
+
 test('carries positive and negative delivery checks for the native owner reminder', () => {
   const key = 'nativeOwnerReminder';
   const section = formatDeliveryPreferences({ presets: [key] });

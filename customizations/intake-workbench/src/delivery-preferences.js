@@ -244,6 +244,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'shiftTaskHandoff',
+    label: ['换班时移交未办任务', '交代時に未完了の作業を引き継ぐ', 'Hand off open tasks at shift change'],
+    useCase: [
+      '适合现场轮班，接班人需要在待办里接到上一班尚未办完的事项。',
+      '当番が交代するときに、前の担当者の未完了作業を引き継ぐ場合に。',
+      'For rotating shifts that need the incoming team to take over open tasks.'
+    ],
+    defaults: [
+      '用原生流程和值班组分派新任务，按记录的当前执行者授予处理权限。换班时更新值班组，再核对并逐条改派已有待办。Space 写明谁可以改派，以及双方从哪里查找待办。',
+      '標準のプロセス管理で当番グループに新しい作業を割り当て、現在の作業者にレコードの処理権限を付与します。交代時は当番グループを更新し、既存の未完了作業を確認して個別に作業者を変更します。スペースに変更できる担当者と双方の確認先を記載します。',
+      'Use the native process and duty group to assign new work. Grant access based on the current assignee. At shift change, update the group, then check and reassign existing open tasks. Document who can reassign work and where both shifts can find their tasks in the Space.',
+    ],
+    acceptance: [
+      '用两名普通账号核对换组前已分派和换组后新分派的两条记录。逐条改派后，接班人能从待办打开原记录并结案，交班人的原待办消失，直达和受限写入被拒；对照同一记录的编号、内容、修订和历史。',
+      '一般ユーザー2名で、グループ変更前に割り当てたレコードと変更後に割り当てたレコードを確認します。作業者の変更後、新しい担当者が自分の作業一覧から同じレコードを開いて完了でき、前の担当者の一覧から消え、直接の閲覧と書き込みが拒否されることを確認します。レコード番号、内容、リビジョン、履歴を照合します。',
+      'Use two regular accounts to check one task assigned before the group update and another assigned after it. After explicitly reassigning the open task, verify that the incoming shift can open and close the same record from its own work list. Check that the task leaves the outgoing shift’s list and that direct reads and restricted writes are denied. Compare the record ID, data, revision, and history.',
+    ],
+  },
+  {
     key: 'nativeOwnerReminder',
     label: ['到期只提醒负责人', '期限が来たら担当者にだけ通知', 'Remind only the owner when due'],
     useCase: [
