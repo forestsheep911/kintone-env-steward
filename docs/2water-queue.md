@@ -192,6 +192,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #38 的后续只读回查确认，A 区账号可读样本 #1，B 区账号可读 #2，跨区详情均被拒。主管在组外看不到两条记录。三个身份分别调用记录权限评估 API，两条记录的可见范围与列表查询及按 ID 读取一致，编辑和删除均不允许。空组名单、App 发布权限和样本保持不变。浏览器实测了本单 Space 拒绝无成员资格的普通账号。三个指定角色均进入首次改密页面，完成首登后再补测列表和详情。[工单 #38](https://2water.cybozu.com/k/617/show#record=38) · [记录权限评估 API](https://kintone.dev/en/docs/kintone/rest-api/records/evaluate-record-permissions/)
 
+人员调岗时，先完整回读原组织归属和岗位，用同一个普通账号保留旧区与新区各一条既有记录。调岗后分别用原会话刷新、重新登录和记录 API 检查旧区收回与新区授予。固定账号用于核对别的岗位未受影响。#63 的两轮实测只调整 M 的所属组织，权限随 A→B→A 切换，原生列表、图表与逐条读取一致。App 44 正式修订 10，两条原记录的内容与修订相同。独立轮首次完整网页核对发生在目录确认约 7 秒后。目标环境若出现历史记录权限迟滞，先保留实际反例，再用同一 ACL 和同一批样本核对重新应用后的结果。[工单 #63](https://2water.cybozu.com/k/617/show#record=63) · [更新用户所属组织](https://cybozu.dev/ja/common/docs/user-api/users/update-users-organizations/) · [组织记录权限说明](https://cn.kintone.help/k/en/app/rights/record_rights)
+
 用 `python3 tools/2water-review-permissions.py <角色复验计划.json>` 重跑已有角色和样本。按 [计划格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/record-permission-review.schema.json) 填入本单 App、实际普通账号和每条样本的预期查看、编辑、删除权限。命令根据原单正式链接核对私有 Space 与 App 归属，使用此单专用且已授权的 Key Vault 角色账号，比较正式权限评估、样本列表与直接读取，前后核对配置、样本修订及工单。实际页面、换班入退组和编辑操作沿用原单独立复验。
 
 制作侧已留存交接记录、正式链接尚未回填时，命令加 `--workspace <队列工作区>`。工具使用当前工单修订对应的挂起记录核对已绑定的专用私有 Space 和 App，复验前后确认交接记录仍有效。报告记录本次挂起时间，以便后续交接引用。
