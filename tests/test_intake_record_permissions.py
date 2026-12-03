@@ -37,7 +37,7 @@ class TrialApp:
         assert record_id == "25"
         return {"order_kind": "原始需求", "request_title": "【虚构试跑】读权限",
                 "delivery_url": self.delivery_url, "target_url": ORIGIN,
-                "$revision": "8", "状态": self.source_status}
+                "$id": record_id, "$revision": "8", "状态": self.source_status}
 
     def space(self, space_id, origin):
         assert (space_id, origin) == ("11", ORIGIN)

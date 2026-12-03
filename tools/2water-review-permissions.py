@@ -11,9 +11,8 @@ SCRIPTS = Path(__file__).resolve().parents[1] / (
     "plugins/kintone-env-steward/skills/kintone-intake-operator/scripts"
 )
 sys.path.insert(0, str(SCRIPTS))
-from intake_queue import (Kintone, KintoneHTTPError, MAKING, PREFIX, QueueError, STATE_DIRECTORY, Worker,
-                          delivery_origin, emit, load_login_reference, now, positive_id, require,
-                          require_reconciled, resolve_workspace)
+from intake_queue import (Kintone, KintoneHTTPError, PREFIX, QueueError, STATE_DIRECTORY, Worker,
+                          delivery_origin, emit, load_login_reference, now, positive_id, require, resolve_workspace)
 
 
 RIGHTS = {"viewable", "editable", "deletable"}
@@ -52,25 +51,11 @@ def check_plan(plan):
     return order_id, app_id, roles, samples
 
 
-def parked_target(api, workspace, order_id, record):
-    require(workspace is not None and record["状态"] == MAKING,
-            "Provide the queue workspace for a parked trial before formal delivery")
+def parked_target(api, workspace, record):
+    require(workspace is not None, "Provide the queue workspace for a parked trial before formal delivery")
     workspace = resolve_workspace(workspace)
     worker = Worker(api, workspace / STATE_DIRECTORY, workspace=workspace)
-    ticket = worker.tickets.get(PREFIX + order_id)
-    require(ticket and ticket["state"] == "parked" and ticket["source_status"] == MAKING
-            and ticket["revision"] == record["$revision"]
-            and ticket["parking"]["target_url"] == record["target_url"],
-            "The parked checkpoint must match the current source order and target")
-    require_reconciled(ticket)
-    target = ticket["target"]
-    space_id = positive_id(target["space"])
-    require((target.get("new_space_name") or "").endswith(f" [2water 617-{order_id}]"),
-            "The parked checkpoint must bind this trial's private Space")
-    parked_at = ticket["parking"]["parked_at"]
-    require(isinstance(parked_at, str) and parked_at.strip(), "The parked checkpoint has no timestamp")
-    worker.verify_parking_target(record, ticket)
-    return target["origin"], space_id, parked_at
+    return worker.parked_trial_target(record)
 
 
 def checked_target(api, order_id, app_id, *, workspace=None):
@@ -91,7 +76,7 @@ def checked_target(api, order_id, app_id, *, workspace=None):
         require(space["private"] and not space["guest"] and space["name"].endswith(f" [2water 617-{order_id}]"),
                 "Unexpected private development Space")
     else:
-        origin, space_id, parked_at = parked_target(api, workspace, order_id, record)
+        origin, space_id, parked_at = parked_target(api, workspace, record)
     app = api.request(origin, "app", {"id": app_id})
     require(app["appId"] == app_id and app["spaceId"] == space_id, "The App is outside the trial's delivery Space")
     return record, origin, space_id, parked_at
@@ -188,7 +173,7 @@ def review(api, plan, resolve_role=ordinary_login, *, workspace=None):
     require(after["$revision"] == source["$revision"] and after["delivery_url"] == source["delivery_url"],
             "The source order or delivery changed during the review")
     if parked_at is not None:
-        require(parked_target(api, workspace, order_id, after) == (origin, space_id, parked_at),
+        require(parked_target(api, workspace, after) == (origin, space_id, parked_at),
                 "The parked delivery changed during the review")
     return {
         "schema_version": "1.0", "observed_at": now(), "record_key": PREFIX + order_id,

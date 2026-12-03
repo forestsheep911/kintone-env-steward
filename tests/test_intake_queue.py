@@ -151,6 +151,9 @@ class Tenant:
     def record(self, id_):
         return copy.deepcopy(self.rows[id_])
 
+    def source(self):
+        pass
+
     def space(self, id_, origin=queue.DEVELOPMENT):
         self.space_reads.append((origin, id_))
         return {"id": id_, "name": self.space_name, "private": self.space_private, "guest": False,
@@ -469,6 +472,55 @@ class IntakeQueueTest(unittest.TestCase):
                                  "parked_at": current.get("parking", {}).get("parked_at"),
                                  "findings": "已核对测试身份和 Space", **findings})
         return {"op": "resume", "id": "9", "revision": revision, "readiness_evidence": name}
+
+    def test_review_readiness_generates_resumable_evidence_only_for_current_trial(self):
+        workspace = self.state.resolve()
+        self.state = workspace / queue.STATE_DIRECTORY
+        self.state.mkdir(parents=True)
+        self.worker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=workspace)
+        key = queue.PREFIX + "9"
+        row = self.tenant.rows["9"]
+        row.update(order_kind="原始需求", request_title="【虚构试跑】设备报修")
+        self.start_ticket()
+        self.tenant.space_name = "本单专用空间 [2water 617-9]"
+        self.worker.tickets[key]["target"]["new_space_name"] = self.tenant.space_name
+        parked = self.park_ticket()
+        queue_before = (self.state / "queue.json").read_bytes()
+        report = {"record_key": key, "observed_source_revision": "2",
+                  "url": row["target_url"], "result": "passed", "notes": "两个岗位通过",
+                  "checks": [{"label": "普通岗位验收", "evidence": "observations.json"}]}
+        path = workspace / "independent.json"
+        reviewer = queue.Worker(self.tenant, self.state, workspace=workspace)
+        for changed in ({"observed_source_revision": "1"}, {"url": queue.DEVELOPMENT + "/k/#/space/37"},
+                        {"result": "failed"}, {"record_key": queue.PREFIX + "4"}):
+            with self.subTest(changed=changed):
+                path.write_text(json.dumps({**report, **changed}), encoding="utf-8")
+                with self.assertRaisesRegex(queue.QueueError, "current source order, revision and delivery Space"):
+                    reviewer.review_readiness("9", path)
+        path.write_text(json.dumps(report), encoding="utf-8")
+        self.assertFalse((self.state / "9" / "snapshots").exists())
+        row["$revision"] = "3"
+        with self.assertRaisesRegex(queue.QueueError, "parked checkpoint must match"):
+            reviewer.review_readiness("9", path)
+        row["$revision"] = "2"
+        self.tenant.space_private = False
+        with self.assertRaisesRegex(queue.QueueError, "designated private Space"):
+            reviewer.review_readiness("9", path)
+        self.tenant.space_private = True
+
+        receipt = reviewer.review_readiness("9", Path(path.name))
+        self.assertEqual(receipt["status"], "saved")
+        self.assertEqual(reviewer.review_readiness("9", path)["status"], "already_saved")
+        packet = json.loads((workspace / receipt["path"]).read_bytes())
+        self.assertEqual(packet["parked_at"], parked["parking"]["parked_at"])
+        self.assertEqual((packet["independent_report"], packet["report_sha256"]),
+                         (path.name, hashlib.sha256(path.read_bytes()).hexdigest()))
+        self.assertEqual((self.state / "queue.json").read_bytes(), queue_before)
+        self.assertEqual(len(self.tenant.writes), 1)
+        maker = queue.Worker(self.tenant, self.state, lock_fd=0, workspace=workspace)
+        resumed = maker.dispatch({"op": "resume", "id": "9", "revision": receipt["revision"],
+                                  "readiness_evidence": receipt["readiness_evidence"]})
+        self.assertEqual(resumed["state"], "active")
 
     def test_park_preserves_progress_and_releases_slot_only_for_later_runs(self):
         self.start_ticket()

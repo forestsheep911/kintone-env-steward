@@ -463,6 +463,61 @@ class Worker:
                     space["app_creation"] == "ADMIN" and space["thread"],
                     "Readback does not match the designated private Space")
 
+    def parked_trial_target(self, record):
+        record_id = record["$id"]
+        ticket = self.tickets.get(PREFIX + record_id)
+        require(record["状态"] == MAKING and not record["delivery_url"] and ticket
+                and ticket["state"] == "parked" and ticket["source_status"] == MAKING
+                and ticket["revision"] == record["$revision"]
+                and ticket["parking"]["target_url"] == record["target_url"],
+                "The parked checkpoint must match the current source order and target before formal delivery")
+        require_reconciled(ticket)
+        target = ticket["target"]
+        space_id = positive_id(target["space"])
+        require((target.get("new_space_name") or "").endswith(f" [2water 617-{record_id}]"),
+                "The parked checkpoint must bind this trial's private Space")
+        parked_at = ticket["parking"]["parked_at"]
+        require(isinstance(parked_at, str) and parked_at.strip(), "The parked checkpoint has no timestamp")
+        self.verify_parking_target(record, ticket)
+        return target["origin"], space_id, parked_at
+
+    def review_readiness(self, record_id, report_path):
+        record_id = positive_id(record_id)
+        self.api.source()
+        record = self.api.record(record_id)
+        require(record["order_kind"] == "原始需求" and (record["request_title"] or "").startswith("【虚构试跑】"),
+                "This review applies to original synthetic trials")
+        origin, space, parked_at = self.parked_trial_target(record)
+        report_path = (self.workspace / report_path).resolve()
+        require(report_path.is_relative_to(self.workspace) and report_path.is_file(),
+                "Provide an independent review report within the queue workspace")
+        content = report_path.read_bytes()
+        try:
+            report = json.loads(content)
+        except (UnicodeError, ValueError) as error:
+            raise QueueError("Provide a valid independent review report in JSON") from error
+        revision = record["$revision"]
+        require(isinstance(report, dict) and report.get("record_key") == PREFIX + record_id
+                and report.get("observed_source_revision") == revision
+                and report.get("url") == f"{origin}/k/#/space/{space}"
+                and report.get("result") == "passed"
+                and isinstance(report.get("notes"), str) and report["notes"].strip()
+                and isinstance(report.get("checks"), list) and report["checks"],
+                "Provide passed findings for the current source order, revision and delivery Space")
+        self.fresh({"id": record_id, "revision": revision})
+        packet = {
+            "record_key": PREFIX + record_id, "source_revision": revision,
+            "target_origin": origin, "target_space": space, "parked_at": parked_at,
+            "findings": report["notes"], "independent_report": report_path.relative_to(self.workspace).as_posix(),
+            "report_sha256": hashlib.sha256(content).hexdigest(),
+        }
+        data = json.dumps(packet, ensure_ascii=False, indent=2).encode("utf-8")
+        digest = hashlib.sha256(data).hexdigest()
+        stage = f"review-readiness-r{revision}-{digest[:16]}"
+        receipt = save_snapshot(self.workspace, record_id, stage, data)
+        return {**receipt, "revision": revision, "parked_at": parked_at,
+                "readiness_evidence": f"snapshots/{stage}.json"}
+
     def park(self, message):
         require(self.lock_fd is not None, "Parking requires the worker lock")
         ticket = self.current(message)
@@ -978,11 +1033,13 @@ def session(api, state, *, workspace):
 
 def main(*, default_workspace=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("scan", "worker", "review-access", "snapshot"), nargs="?", default="scan")
+    parser.add_argument("mode", choices=("scan", "worker", "review-access", "review-readiness", "snapshot"),
+                        nargs="?", default="scan")
     parser.add_argument("--workspace", type=Path, default=default_workspace, required=default_workspace is None,
                         help="Existing 2water queue checkout holding the queue state, lock and deployers")
-    parser.add_argument("--id", help="Source order ID for review-access or snapshot")
+    parser.add_argument("--id", help="Source order ID for review-access, review-readiness or snapshot")
     parser.add_argument("--stage", help="Stage name for a write-once JSON snapshot read from standard input")
+    parser.add_argument("--report", type=Path, help="Independent review JSON report, relative to the queue workspace or absolute")
     parser.add_argument("--app", help="App ID in the bound delivery Space for review-access")
     identity = parser.add_mutually_exclusive_group()
     identity.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
@@ -990,8 +1047,12 @@ def main(*, default_workspace=None):
                           help="Check the source acceptance owner's login as an unconfirmed target candidate")
     parser.add_argument("--check-directory", action="store_true", help="Check the exact reviewer login in the target user directory")
     args = parser.parse_args()
-    if args.mode == "snapshot":
-        if not args.id or not args.stage:
+    if args.mode != "review-readiness" and args.report is not None:
+        parser.error("--report applies only to review-readiness")
+    if args.mode in {"snapshot", "review-readiness"}:
+        if args.mode == "review-readiness" and (not args.id or args.report is None or args.stage is not None):
+            parser.error("review-readiness requires --id and --report")
+        if args.mode == "snapshot" and (not args.id or not args.stage):
             parser.error("snapshot requires --id and --stage")
         if args.app or args.reviewer is not None or args.source_owner_candidate or args.check_directory:
             parser.error("App and reviewer options apply only to review-access")
@@ -1004,7 +1065,7 @@ def main(*, default_workspace=None):
             parser.error("--check-directory requires --reviewer")
     elif args.check_directory or args.source_owner_candidate or any(
             value is not None for value in (args.id, args.app, args.reviewer)):
-        parser.error("Order, App and reviewer options apply only to review-access")
+        parser.error("Order, App and reviewer options do not apply to this mode")
     api = Kintone()
     try:
         workspace = resolve_workspace(args.workspace)
@@ -1015,9 +1076,13 @@ def main(*, default_workspace=None):
             session(api, state, workspace=workspace)
         else:
             worker = Worker(api, state, workspace=workspace)
-            result = (worker.review_access(args.id, args.app, args.reviewer, check_directory=args.check_directory,
-                                           source_owner_candidate=args.source_owner_candidate)
-                      if args.mode == "review-access" else worker.scan())
+            if args.mode == "review-access":
+                result = worker.review_access(args.id, args.app, args.reviewer, check_directory=args.check_directory,
+                                              source_owner_candidate=args.source_owner_candidate)
+            elif args.mode == "review-readiness":
+                result = worker.review_readiness(args.id, args.report)
+            else:
+                result = worker.scan()
             emit(result, api)
     except QueueError as error:
         emit({"error": str(error)}, api)

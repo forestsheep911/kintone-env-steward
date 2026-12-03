@@ -93,6 +93,7 @@ Codex 在现有接单对话中收到发单通知后，从本仓库启动队列�
 - 旧队列工具记录的 `suspended` 会保留在 `scan` 和 `status`，其中的挂起原因、修订和已完成步骤沿用原值。等待验收后收到正式退回，可用下面的现代队列恢复路径。处理其他旧挂起情形时，使用创建记录的旧队列工具核对就绪。
 - 首次挂起会把本地队列状态格式升级到 `2.0`。挂起前先切换到支持挂起的队列脚本和接单规则，旧版脚本会停止读取新状态。
 - 外部条件解除后，用 `resume` 传 `id`、最新 `revision` 和 `readiness_evidence`。就绪证据放在原单的证据目录，包含 `record_key`、`source_revision`、`target_origin`、`target_space`、`parked_at` 和可核验的 `findings`。`parked_at` 从 `scan.records` 中同一工单的挂起行原样取值。没有绑定 Space 时，明确填写 `target_space: null` 和预留的 `new_space_name`。先核对目标及条件，原单版本变化本身不能证明已就绪。恢复后仍按每项实际改动生成最新预览。
+- 虚构原始需求处于制作中并挂起等待独立复验时，复验通过后运行 `python3 tools/2water-queue.py review-readiness --workspace <队列工作区> --id <工单ID> --report <复验报告路径>`。报告保存在队列工作区，包含 `record_key`、`observed_source_revision`、本单正式 Space 格式的 `url`、`result: "passed"`、`notes` 和 `checks`。命令读回当前原单与私有 Space，使用队列里的实际 `parked_at`，在本单 `snapshots/` 保存就绪证据。把输出的 `revision` 与 `readiness_evidence` 交给接单方执行 `resume`。生成证据只写本地文件。
 - 每轮检查 `scan` 返回的 `returned_for_rework`。它列出新版及旧版挂起单中，原来等待验收、现在为「制作中」且有「需补充」原因的工单。回读原单，核对真实目标并保存状态变化、反馈和相关留言作为恢复证据。旧版 `suspended` 先在持锁会话用 `reconcile-legacy-return`，传 `id` 和当前 `revision`。工具核对原生退回、绑定 Space 和正式交付链接，建立此刻的本地挂起检查点。再用 `resume` 和就绪证据按同一工单续做。扫描只提示候选，不会恢复挂起或占用在制名额。
 - 每轮也检查 `scan.review_comment_checks`。对仍为「待验收」的挂起单，即使修订号未变，也要读最新评论。#15 的提交方通过留言已写入，原单修订仍为 6。核对留言作者是本单验收人、确认对应当前交付、后续没有撤回或退回后，再保存证据，按协议恢复与结单。
 - 每轮检查 `scan.readiness_comment_checks`。对挂起且原生状态仍为「制作中」的工单，也按倒序读最新评论。核对作者是否能确认本单的待办、留言是否对应本单 Space，以及相关条件是否已实测满足，再按队列版本恢复。访问类回复用作访问证据，正式验收按原单流程确认。
