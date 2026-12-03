@@ -12,6 +12,7 @@ const schemas = new Map(['blueprint', 'blueprint-0.2', 'change-plan'].map((name)
 const optionalConfigurations = [
   ['views', 'apply_views'],
   ['reports', 'apply_reports'],
+  ['reminders', 'apply_reminders'],
 ];
 const corePhases = ['create_app', 'add_fields', 'apply_layout'];
 const phases = [...corePhases, ...optionalConfigurations.map(([, phase]) => phase), 'deploy_app'];
@@ -71,6 +72,16 @@ function validateAppLayout(app, prefix, version, errors) {
   return tableByField;
 }
 
+function recognizedTimeZone(timeZone) {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone });
+    return true;
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return false;
+  }
+}
+
 function validateAppCalculations(app, prefix, tableByField, errors) {
   for (const [index, [ref, field]] of Object.entries(app.fields).entries()) {
     if (field.business_date) {
@@ -83,10 +94,7 @@ function validateAppCalculations(app, prefix, tableByField, errors) {
       if (field.required || field.unique) {
         errors.push(path + ': a derived business date cannot be required or unique.');
       }
-      try {
-        new Intl.DateTimeFormat('en', { timeZone });
-      } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
+      if (!recognizedTimeZone(timeZone)) {
         errors.push(path + '/time_zone: use a recognized regional time zone ID.');
       }
     }
@@ -110,9 +118,9 @@ function validateAppCalculations(app, prefix, tableByField, errors) {
   }
 }
 
-function validateAppViewsAndReports(app, prefix, tableByField, errors) {
-  const { views = [], reports = [] } = app;
-  if (!views.length && !reports.length) return;
+function validateAppSettings(app, prefix, tableByField, errors) {
+  const { views = [], reports = [], reminders } = app;
+  if (!views.length && !reports.length && !reminders) return;
   const names = new Set();
   const sortableTypes = new Set(['text', 'number', 'date', 'datetime']);
   function field(ref) {
@@ -181,6 +189,21 @@ function validateAppViewsAndReports(app, prefix, tableByField, errors) {
     }
     validateFilter(report.filter, path);
   }
+
+  if (!reminders) return;
+  if (!recognizedTimeZone(reminders.time_zone)) {
+    errors.push(prefix + '/reminders/time_zone: use a recognized regional time zone ID.');
+  }
+  for (const [index, rule] of reminders.rules.entries()) {
+    const path = prefix + '/reminders/rules/' + index;
+    if (!['date', 'datetime'].includes(field(rule.date_field)?.type)) {
+      errors.push(path + '/date_field: a date or date-time field outside a table is required.');
+    }
+    if (field(rule.recipient_field)?.type !== 'user_select') {
+      errors.push(path + '/recipient_field: a user selection field outside a table is required.');
+    }
+    validateFilter(rule.filter, path);
+  }
 }
 
 export function validateBlueprint(blueprint) {
@@ -216,7 +239,7 @@ export function validateBlueprint(blueprint) {
     }
     const tableByField = validateAppLayout(app, prefix, version, errors);
     validateAppCalculations(app, prefix, tableByField, errors);
-    validateAppViewsAndReports(app, prefix, tableByField, errors);
+    validateAppSettings(app, prefix, tableByField, errors);
   }
   return errors;
 }
@@ -242,6 +265,9 @@ export function validateChangePlan(plan, blueprint, blueprintBytes) {
     }
     if (apps.some((app) => app.reports)) {
       errors.push('/blueprint: change plan v0.1 does not cover report configuration steps.');
+    }
+    if (apps.some((app) => app.reminders)) {
+      errors.push('/blueprint: change plan v0.1 does not cover reminder configuration steps.');
     }
   }
   if (errors.length) return errors;

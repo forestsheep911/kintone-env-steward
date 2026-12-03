@@ -1,7 +1,7 @@
 # 蓝图与变更计划的离线契约
 
 蓝图描述系统需要哪些 App、字段、布局和业务验收条件。变更计划描述在哪个环境、
-按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单、列表和图表配置，或用草稿回读生成单步请求预览。工具不访问 kintone，
+按什么步骤新建这些 App。开发工具检查两份文件是否一致，也可从蓝图生成离线表单、列表、图表和提醒配置，或用草稿回读生成单步请求预览。工具不访问 kintone，
 不生成计划，也不执行操作。插件 v0.0.17 的运行能力仍只读。
 
 ```mermaid
@@ -114,7 +114,7 @@ node tools/compile-blueprint-form.mjs tests/fixtures/blueprint-plan/patrol-table
 
 ## 离线核对发布回读
 
-制作和复验可用同一条命令核对编译产物与正式 API 的回读。回读文件按端点保存完整响应，表单使用 `app/form/fields` 和 `app/form/layout`。蓝图声明列表或图表时，也要分别带上 `app/views` 或 `app/reports`。参与核对的回读必须来自同一个已核实的 App，且使用同一正式修订。
+制作和复验可用同一条命令核对编译产物与正式 API 的回读。回读文件按端点保存完整响应，表单使用 `app/form/fields` 和 `app/form/layout`。蓝图声明列表、图表或提醒时，分别带上 `app/views`、`app/reports` 或 `app/notifications/reminder`。参与核对的回读必须来自同一个已核实的 App，且使用同一正式修订。
 
 ```sh
 node tools/compare-blueprint-readback.mjs compiled.json published-readback.json
@@ -155,7 +155,7 @@ v0.1 的 `creation_location` 为 `{ "kind": "environment" }`。v0.2 使用 `{ "k
 
 ## 步骤与归属
 
-每个蓝图 App 各有一个创建、添字段、排布局和发布步骤。v0.2 按蓝图是否声明列表或图表，分别增加相应步骤。
+每个蓝图 App 各有一个创建、添字段、排布局和发布步骤。v0.2 按蓝图是否声明列表、图表或提醒，分别增加相应步骤。
 
 | action | 对应操作含义 | 配置来源 |
 | --- | --- | --- |
@@ -164,28 +164,31 @@ v0.1 的 `creation_location` 为 `{ "kind": "environment" }`。v0.2 使用 `{ "k
 | `apply_layout` | `layout.update` | 该 App 的蓝图布局 |
 | `apply_views` | 设置原生列表（v0.2） | 该 App 的完整蓝图列表集合 |
 | `apply_reports` | 设置原生图表（v0.2） | 该 App 的完整蓝图图表集合 |
+| `apply_reminders` | 设置原生到期提醒（v0.2） | 该 App 的蓝图提醒规则与时区 |
 | `deploy_app` | `app.deploy` | 该 App 的未来部署 |
 
 创建后的步骤只接受 `target.created_by`，指向前面的 `create_app` 步骤。
 这只是未来创建结果的引用，不包含伪造的返回 ID。任何步骤都不能指定现存 App ID。
-字段、布局、列表、图表和验收条件通过蓝图提供。步骤通过创建引用找到各自的 App。
+字段、布局、列表、图表、提醒和验收条件通过蓝图提供。步骤通过创建引用找到各自的 App。
 
 步骤数组有顺序。步骤 ID 唯一，`depends_on` 只能引用前面已声明的步骤。
-字段步骤必须依赖自身 App 的创建步骤，布局必须通过依赖祖先包含自身 App 的字段步骤。v0.2 的列表和图表配置分别依赖同一 App 的布局，允许以任意顺序安排。发布必须依赖该 App 的全部已声明配置。如果没有列表或图表配置，发布直接依赖布局。校验同时核对数组顺序和依赖链。
+字段步骤必须依赖自身 App 的创建步骤，布局必须通过依赖祖先包含自身 App 的字段步骤。v0.2 的列表、图表和提醒配置分别依赖同一 App 的布局，允许以任意顺序安排。发布必须依赖该 App 的全部已声明配置。仅配置表单时，发布直接依赖布局。校验同时核对数组顺序和依赖链。
 不同 App 的步骤可以交错，也可以额外依赖其他 App 的步骤，但其他 App 的阶段不能替代
 当前 App 的前一阶段。名称相同不能建立归属关系。
 
-## 从草稿回读生成列表或图表请求预览
+## 从草稿回读生成配置请求预览
 
-`prepare-blueprint-settings.mjs` 读取 v0.2 计划、蓝图和一个[草稿回读文件](../plugins/kintone-env-steward/skills/kintone-env-steward/references/blueprint-draft-readback.schema.json)，为一个 `apply_views` 或 `apply_reports` 步骤生成请求预览。
+`prepare-blueprint-settings.mjs` 读取 v0.2 计划、蓝图和一个[草稿回读文件](../plugins/kintone-env-steward/skills/kintone-env-steward/references/blueprint-draft-readback.schema.json)，为一个 `apply_views`、`apply_reports` 或 `apply_reminders` 步骤生成请求预览。
 
 ```sh
 node tools/prepare-blueprint-settings.mjs plan.json blueprint.json lists_inspection draft-readback.json
 ```
 
-回读包括原计划字节的 SHA-256、采集时间、目标环境、普通私有 Space、实际 App 与创建步骤的对应关系，以及同一 App 的预览字段、布局和本步骤将更新的列表或图表。草稿必须来自 `/k/v1/preview/` 下对应的端点。采集者保存真实来源和 App 归属证据。工具核对提供的文件相互一致。
+回读包括原计划字节的 SHA-256、采集时间、目标环境、普通私有 Space、实际 App 与创建步骤的对应关系，以及同一 App 的预览字段、布局和本步骤将更新的设置。草稿必须来自 `/k/v1/preview/` 下对应的端点。采集者保存真实来源和 App 归属证据。工具核对提供的文件相互一致。
 
 表单配置一致后，工具把完整的编译集合和实际草稿修订放入请求。若请求会遗漏某项已存在的列表或图表，或将同名非列表视图改成列表，工具拒绝生成预览。实际 API 对未列出的名称会执行删除，因此确认集合完整是本步骤的一部分。[更新列表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/) · [更新图表 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/update-graph-settings/)
+
+到期提醒在 `reminders` 内声明 `time_zone` 和 `rules`。每条用表外的日期或日期时间字段计算 `days_later`，在 `time` 的 10 分钟刻度触发，按下拉选项筛选并向 `recipient_field` 引用的选择用户字段发通知。提醒预览用于初始化新建 App。草稿已有提醒时，工具只接受规则和时区与蓝图一致的配置。正式发布回读与普通角色实际收到通知分别取证。[更新提醒设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-reminder-notification-settings/) · [通知发送时间与对象](https://cn.kintone.help/k/en/notifications/usage/notification_type)
 
 输出附计划、蓝图、回读的 SHA-256，以及环境、Space、App、步骤和预览请求。退出码 0 表示已生成预览，1 表示输入或配置不吻合，2 表示调用或读取错误。执行方仍须核对其他计划依赖、确认授权，提交前再查当前预览修订。完成一次配置更新后，下一次预览使用更新后的草稿回读。
 

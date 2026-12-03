@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { blueprintSha256, validateChangePlan } from './blueprint-plan-validation.mjs';
 import { compareBlueprintReadback } from './compare-blueprint-readback.mjs';
@@ -8,6 +9,7 @@ import { parseStrictJson, schemaDiagnostics } from './strict-json.mjs';
 const settings = new Map([
   ['apply_views', 'views'],
   ['apply_reports', 'reports'],
+  ['apply_reminders', 'reminders'],
 ]);
 const schemaUrl = new URL('../plugins/kintone-env-steward/skills/kintone-env-steward/references/blueprint-draft-readback.schema.json', import.meta.url);
 const validateReadback = new Ajv2020({ strict: true, allErrors: true }).compile(
@@ -49,7 +51,7 @@ function main(args) {
 
   const step = plan.steps.find(({ id }) => id === stepId);
   const section = settings.get(step?.action);
-  if (!section) return refuse('The selected step must apply a native list or report collection.');
+  if (!section) return refuse('The selected step must apply native lists, reports or reminders.');
   const creation = plan.steps.find(({ id }) => id === step.target.created_by);
   const planDigest = blueprintSha256(sources[0]);
   const capturedAt = new Date(readback.captured_at);
@@ -65,7 +67,7 @@ function main(args) {
     return refuse('The readback App, Space or creation step binding does not match.');
   }
 
-  const appEndpoint = 'app/' + section;
+  const appEndpoint = section === 'reminders' ? 'app/notifications/reminder' : 'app/' + section;
   const current = readback.draft[appEndpoint];
   if (!current) return refuse('Readback of the current draft collection is required.');
   const revisions = new Set(Object.values(readback.draft).map(({ revision }) => revision));
@@ -79,16 +81,27 @@ function main(args) {
   const { properties, layout } = compiled;
   const comparison = compareBlueprintReadback({ properties, layout }, readback.draft);
   if (!comparison.matches) return refuse('The draft form must match the blueprint before preparing this step.');
-  for (const [name, existing] of Object.entries(current[section])) {
-    if (!Object.hasOwn(compiled[section], name)) {
-      return refuse('Replacing the named collection would remove an existing draft setting.');
+  const targetSettings = compiled[section];
+  const body = { app, revision };
+  if (section === 'reminders') {
+    const { notifications, timezone } = current;
+    if (notifications.length && !isDeepStrictEqual({ notifications, timezone }, targetSettings)) {
+      return refuse('Replacing the reminder collection would change existing draft rules or their time zone.');
     }
-    if (existing?.name !== name || typeof existing.id !== 'string' || !/^[1-9][0-9]*$/.test(existing.id)) {
-      return refuse('The current draft collection contains an invalid setting or ID.');
+    Object.assign(body, targetSettings);
+  } else {
+    for (const [name, existing] of Object.entries(current[section])) {
+      if (!Object.hasOwn(targetSettings, name)) {
+        return refuse('Replacing the named collection would remove an existing draft setting.');
+      }
+      if (existing?.name !== name || typeof existing.id !== 'string' || !/^[1-9][0-9]*$/.test(existing.id)) {
+        return refuse('The current draft collection contains an invalid setting or ID.');
+      }
+      if (section === 'views' && existing.type !== 'LIST') {
+        return refuse('The current view uses a type outside the native list plan.');
+      }
     }
-    if (section === 'views' && existing.type !== 'LIST') {
-      return refuse('The current view uses a type outside the native list plan.');
-    }
+    body[section] = targetSettings;
   }
 
   const preview = {
@@ -106,7 +119,7 @@ function main(args) {
     request: {
       method: 'PUT',
       path: '/k/v1/preview/' + appEndpoint + '.json',
-      body: { app, revision, [section]: compiled[section] },
+      body,
     },
   };
   console.log(JSON.stringify(preview, null, 2));

@@ -20,7 +20,7 @@
         "items": {
           "type": "object",
           "properties": {
-            "action": { "not": { "enum": ["apply_views", "apply_reports"] } }
+            "action": { "not": { "enum": ["apply_views", "apply_reports", "apply_reminders"] } }
           }
         }
       }
@@ -298,7 +298,7 @@
                 "$ref": "#/$defs/logicalId"
               },
               "action": {
-                "enum": ["add_fields", "apply_layout", "apply_views", "apply_reports", "deploy_app"]
+                "enum": ["add_fields", "apply_layout", "apply_views", "apply_reports", "apply_reminders", "deploy_app"]
               },
               "target": {
                 "type": "object",

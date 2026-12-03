@@ -64,6 +64,15 @@
           "type": "object",
           "required": ["reports"],
           "properties": { "reports": { "type": "object" } }
+        },
+        "app/notifications/reminder": {
+          "$ref": "#/$defs/readback",
+          "type": "object",
+          "required": ["notifications", "timezone"],
+          "properties": {
+            "notifications": { "type": "array", "items": { "type": "object" } },
+            "timezone": { "type": ["string", "null"] }
+          }
         }
       }
     }

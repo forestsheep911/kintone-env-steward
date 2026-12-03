@@ -8,6 +8,7 @@ const endpoints = {
   layout: 'app/form/layout',
   views: 'app/views',
   reports: 'app/reports',
+  reminders: 'app/notifications/reminder',
 };
 const systemTypes = new Set([
   'RECORD_NUMBER', 'CREATOR', 'CREATED_TIME', 'MODIFIER', 'UPDATED_TIME',
@@ -101,7 +102,9 @@ function validateCompiled(expected) {
   return isObject(expected) && Object.keys(expected).every((key) => Object.hasOwn(endpoints, key)) &&
     definitions(expected.properties) &&
     Array.isArray(expected.layout) && expected.layout.length > 0 && expected.layout.every(isObject) &&
-    ['views', 'reports'].every((key) => !Object.hasOwn(expected, key) || definitions(expected[key]));
+    ['views', 'reports'].every((key) => !Object.hasOwn(expected, key) || definitions(expected[key])) &&
+    (!Object.hasOwn(expected, 'reminders') || (isObject(expected.reminders) &&
+      Array.isArray(expected.reminders.notifications) && typeof expected.reminders.timezone === 'string'));
 }
 
 export function compareBlueprintReadback(expected, observed) {
@@ -113,7 +116,8 @@ export function compareBlueprintReadback(expected, observed) {
   for (const key of checked) {
     const endpoint = endpoints[key];
     const body = Object.hasOwn(observed, endpoint) ? observed[endpoint] : null;
-    if (!isObject(body) || !Object.hasOwn(body, key) || !positiveInteger(body.revision)) {
+    const properties = key === 'reminders' ? ['notifications', 'timezone'] : [key];
+    if (!isObject(body) || !properties.every((property) => Object.hasOwn(body, property)) || !positiveInteger(body.revision)) {
       differences.push('/readback/' + endpoint);
       continue;
     }
@@ -123,6 +127,9 @@ export function compareBlueprintReadback(expected, observed) {
     else if (key === 'layout') {
       const normalized = withoutUnspecifiedWidths(expected[key], body[key], path, unspecifiedWidths);
       compareExact(expected[key], normalized, path, differences);
+    } else if (key === 'reminders') {
+      const { notifications, timezone } = body;
+      compareExact(expected[key], { notifications, timezone }, path, differences);
     } else compareNamedSettings(expected[key], body[key], path, differences);
   }
   if (revisions.size > 1) differences.push('/readback/revision');

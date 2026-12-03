@@ -126,10 +126,23 @@ function compileReports(app) {
   }));
 }
 
+function compileReminders({ reminders, fields }) {
+  return {
+    timezone: reminders.time_zone,
+    notifications: reminders.rules.map((rule) => ({
+      timing: { code: fields[rule.date_field].code, daysLater: String(rule.days_later), time: rule.time },
+      filterCond: compileFilter(rule.filter, fields),
+      title: rule.title,
+      targets: [{ entity: { type: 'FIELD_ENTITY', code: fields[rule.recipient_field].code }, includeSubs: false }],
+    })),
+  };
+}
+
 export function compileBlueprintConfiguration(app, version) {
   const result = compileForm(app, version);
   if (app.views) result.views = compileViews(app);
   if (app.reports) result.reports = compileReports(app);
+  if (app.reminders) result.reminders = compileReminders(app);
   return result;
 }
 
