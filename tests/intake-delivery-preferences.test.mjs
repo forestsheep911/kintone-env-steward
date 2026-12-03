@@ -202,6 +202,20 @@ test('includes the native handoff, role checks, and an explicit repeat-transfer 
   );
 });
 
+test('equipment repair history saves native mobile, cross-app, and role-specific checks', () => {
+  const key = 'equipmentRepairHistory';
+  const selection = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(selection.appStructure, 'multiple');
+  assert.equal(selection.mobile, 'native');
+  assert.equal(selection.permissions, 'role');
+
+  const section = formatDeliveryPreferences(selection);
+  assert.match(section, /从设备档案查看报修历史/);
+  assert.match(section, /同名不同编号的设备和同设备下无权查看的报修/);
+  assert.match(section, /都应显示同一张单已结案/);
+  assert.doesNotMatch(formatDeliveryPreferences(), /从设备档案查看报修历史/);
+});
+
 test('distinguishes group rotation from reassigning an existing shift task', () => {
   const section = formatDeliveryPreferences({ presets: ['shiftTaskHandoff'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /换班时移交未办任务/);

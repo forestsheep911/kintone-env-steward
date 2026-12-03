@@ -234,6 +234,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 若目录维护与日常登记属于不同岗位，开工前确认登记员可读取来源 App、对应目录记录和编号字段，并可在登记 App 编辑 Lookup。#53 用普通登记员从 Space 核对目录只读，再从借用 App 取值、保存并重新打开记录 2。无效编号未入账，两条目录记录的值和修订均保持一致。#22 使用 Space 管理账号验证获取与重取，#53 补齐了普通岗位的权限验收。[Lookup 的权限条件](https://jp.kintone.help/k/en/trouble_shooting/app_trouble/lookup_grayed_out.html) · [工单 #53](https://2water.cybozu.com/k/617/show#record=53)
 
+### 从设备档案查看报修历史
+
+适合按设备、器材或设施查当前工单及历史。Space 内分别提供设备档案和报修两个 App。档案使用必填、禁止重复的设备编号，报修通过 Lookup 选择设备。设备详情的原生关联记录列表按设备编号匹配，显示报修单号、当前状态及登记时间，按记录编号从新到旧排。报修 App 负责记录权限。Space 首页说明两个岗位从哪里登记、查找和处理报修。[原生关联记录列表](https://us.kintone.help/k/en/app/form/related_records/set_relatedrecords) · [可用于匹配的字段组合](https://jp.kintone.help/k/en/app/form/related_records/display_relatedrecords)
+
+#57 在私有 Space 22 用制作与复验两组样本验证。复验轮在 390×844 的原生手机网页经 Lookup 保存报修 #8，门店从手机和桌面设备卡都实点打开 #8。同名不同编号的报修可从另一张设备卡打开，当前设备下无权查看的报修在门店列表不出现，直达和记录 GET 均被拒。维修岗实点可读受限单，结案后门店两端重新打开即见同一条的最新状态。实体手机与 Kintone App 未测试。工作台源码的预设包含这组验收口径。[工单 #57](https://2water.cybozu.com/k/617/show#record=57)
+
 ### 换班时移交未办任务
 
 适合需要由接班人继续办理已有事项的场景。原生流程按值班组分派新任务，记录访问按当前执行者授权。班次轮换后，先查既有记录的实际执行者，再由管理人员逐条改派；双方从「我的工作」核对移交结果。应用的 Space 首页应说明谁改派、从哪里改派，以及两班如何检查待办。[Kintone 流程操作说明](https://jp.kintone.help/k/en/app/process/process_app_operations)

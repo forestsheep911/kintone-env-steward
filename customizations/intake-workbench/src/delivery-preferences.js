@@ -125,6 +125,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'equipmentRepairHistory',
+    label: ['从设备档案查看报修历史', '機器台帳から修理履歴を確認', 'View repair history from an equipment record'],
+    useCase: [
+      '适合设备由多个门店共用，门店在手机报修，维修人员处理时需要查这台设备的历史。',
+      '複数の拠点で機器を共用し、モバイルで修理を依頼して、修理担当者がその機器の履歴を確認する業務に。',
+      'For shared equipment where staff report faults on mobile and technicians look up the equipment’s repair history.',
+    ],
+    choices: { appStructure: 'multiple', permissions: 'role', mobile: 'native' },
+    defaults: [
+      'Space 内分别放设备档案和报修 App。档案使用唯一设备编号，报修通过 Lookup 选设备。设备详情用原生关联记录列表按编号显示报修单号和最新状态。报修 App 按岗位和门店设置记录权限。',
+      'スペース内に機器台帳アプリと修理依頼アプリを用意します。台帳の機器番号は一意にし、依頼時にルックアップで機器を選びます。機器の詳細では、標準の関連レコード一覧に機器番号が一致する修理依頼の番号と最新のステータスを表示します。修理依頼アプリで担当と拠点ごとにレコードのアクセス権を設定します。',
+      'Put the equipment register and repair requests in separate apps in one Space. Give each equipment record a unique ID and select it in repair requests with a lookup. On the equipment detail page, use native related records to show matching requests and their current status. Set record permissions by role and site in the repair app.',
+    ],
+    acceptance: [
+      '普通门店用约定的手机入口报修，在手机和电脑设备卡都点开同一报修编号。用同名不同编号的设备和同设备下无权查看的报修分别核对关联范围与权限。维修岗打开受限单核对后，将新报修结案；门店重新打开两端设备卡，都应显示同一张单已结案。记录使用的设备和入口。',
+      '拠点の一般ユーザーが合意したモバイルの入口から修理を依頼し、モバイルとPCの機器詳細から同じ依頼番号を開きます。名称は同じで番号が異なる機器と、同じ機器でも閲覧権限のない依頼を使い、関連付けとアクセス権をそれぞれ確認します。修理担当者は閲覧制限のある依頼を開いて確認し、新しい依頼を完了します。拠点のユーザーが両方の画面を開き直し、同じ依頼が完了済みと表示されることを確かめます。利用した端末と入口を記録します。',
+      'As a regular site user, file a repair request from the agreed mobile entry point and open the same request from the equipment record on mobile and desktop. Check a same-name item with a different ID and a restricted request for the same equipment. Have a technician open the restricted request and close the new one. Reopen the equipment record as the site user on both devices and verify that the same request now shows as closed. Record the device and entry point.',
+    ],
+  },
+  {
     key: 'nativeAppTemplate',
     label: ['复用现有应用的表单和列表', '既存アプリのフォームと一覧を再利用', 'Reuse an existing app’s form and views'],
     useCase: [
