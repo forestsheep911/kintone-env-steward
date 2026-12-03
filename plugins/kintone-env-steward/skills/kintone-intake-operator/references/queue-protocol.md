@@ -21,6 +21,8 @@ The working preview is bound to the native revision, exact target, scope, verifi
 
 Use `native note` to report progress. With the bound Space `url`, set `entry_kind` to `workspace` while the Space is being configured. Set it to `trial` after verifying that a user can complete the first usable flow. Verify the published Space entry includes the initial action, the purpose of each App, and a short walkthrough.
 
+For capability trials with several roles or modules, follow the same sample through the agreed handoffs and exception paths. Check what each role can see or change, how related records and statuses change, and whether the final result and report agree. In the customer handoff, link to the entry and identify the sample and its expected visible outcome.
+
 When the delivery instructions are in a Space thread, check the actual thread in the browser. The Get Space response can have an empty body while the thread contains the delivery links. Check rebuilt App links using the full tenant, App ID and published view ID. A template may retain the source view IDs.
 
 For a private delivery Space, identify the acceptance user's account on the target tenant during setup. Verify that this identity can open the Space and the required apps. Record any outstanding access step in the order while independent implementation and testing continue.
