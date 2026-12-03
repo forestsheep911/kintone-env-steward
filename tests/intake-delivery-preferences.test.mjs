@@ -202,6 +202,17 @@ test('includes the native handoff, role checks, and an explicit repeat-transfer 
   );
 });
 
+test('carries positive and negative delivery checks for the native owner reminder', () => {
+  const key = 'nativeOwnerReminder';
+  const section = formatDeliveryPreferences({ presets: [key] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /到期只提醒负责人/);
+  assert.match(section, /按业务时区和商定的时点触发，筛出待处理记录，收件人取该记录的负责人字段/);
+  assert.match(section, /触发前核对两人的通知基线和样本权限/);
+  assert.match(section, /只给负责人发一条，点击打开同一记录/);
+  assert.match(section, /已完成项、非收件人及无查看权限的负责人均无本轮提醒/);
+  assert.match(section, /记录实收时间和发布修订/);
+});
+
 test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
   const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
   assert.match(numberOnly, /在途时间重叠的新建请求/);

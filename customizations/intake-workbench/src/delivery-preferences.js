@@ -244,6 +244,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeOwnerReminder',
+    label: ['到期只提醒负责人', '期限が来たら担当者にだけ通知', 'Remind only the owner when due'],
+    useCase: [
+      '适合每条记录有到期日和负责人，到期仍待处理时需要站内提醒。',
+      'レコードごとに期限と担当者が決まっていて、期限時点で未対応ならアプリ内通知を送りたい場合に。',
+      'For records with a due date and an owner who needs an in-app reminder if the work is still open.',
+    ],
+    defaults: [
+      '使用原生到期提醒。按业务时区和商定的时点触发，筛出待处理记录，收件人取该记录的负责人字段。确认负责人有该记录的查看权限，并在 Space 写明待办列表和通知入口。',
+      '標準のリマインダー通知を使用します。業務のタイムゾーンと合意した時刻を設定し、対応待ちのレコードを対象に、担当者フィールドのユーザーへ通知します。担当者にレコードの閲覧権限があることを確かめ、対応待ち一覧と通知の入口をスペースに案内します。',
+      'Use a native reminder at the agreed time in the business time zone. Filter for open records and take the recipient from the record’s owner field. Confirm the owner can read the record, and link to the open list and notifications from the Space.',
+    ],
+    acceptance: [
+      '用两个普通账号在未来时点实测。触发前核对两人的通知基线和样本权限。触发后，可读的待处理样本只给负责人发一条，点击打开同一记录。已完成项、非收件人及无查看权限的负责人均无本轮提醒。后续再查一次是否多发，并记录实收时间和发布修订。',
+      '一般ユーザー2名で、未来の時刻に実際の通知を確認します。通知前に両者の通知一覧とサンプルの閲覧権限を確認します。閲覧できる対応待ちのサンプルは担当者に1件だけ届き、通知から同じレコードを開けることを確かめます。完了済みの項目、通知対象外のユーザー、閲覧権限のない担当者には今回の通知が届かないことを確認します。後から重複がないか再確認し、受信時刻と公開リビジョンを記録します。',
+      'Test a future trigger with two regular users. Check both notification baselines and sample permissions before it fires. For a readable open sample, verify that only its owner receives one notification and that it opens the same record. Check that completed samples, other users, and owners without read access receive no reminder from this run. Check again for duplicates and record the observed delivery time and published revision.',
+    ],
+  },
+  {
     key: 'uniqueBusinessNumber',
     label: ['同一业务编号只登记一次', '同じ業務番号は一度だけ登録', 'Allow one record per business ID'],
     useCase: [
