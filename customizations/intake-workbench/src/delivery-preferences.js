@@ -233,14 +233,14 @@ export const deliveryPresets = [
     ],
     choices: { appStructure: 'multiple' },
     defaults: [
-      '用原生 App Action 在可转单的申请详情打开执行草稿，带入来源编号和业务字段。执行说明由经办人填写。发单时明确一张申请可对应几张执行单，以及来源编号能否改写。',
-      '標準のアプリアクションで、引き継ぎ可能な申請の詳細から実行記録の下書きを開きます。申請番号と対象項目をコピーし、担当者が実行内容を入力します。申請1件につき作成できる実行記録数と、申請番号を変更できるかを決めます。',
-      'Use a native app action to open an execution draft from an eligible request, copying its ID and agreed fields. Staff enter the execution notes. Agree how many execution records each request can create and whether staff may change the source ID.',
+      '用原生 App Action 在可转单的申请详情打开执行草稿，带入来源编号和业务字段。执行说明由经办人填写。发单时明确一张申请可对应几张执行单，以及来源编号能否改写。有复核或观察岗位时，分别设定动作使用名单和目标 App 的新增权限。',
+      '標準のアプリアクションで、引き継ぎ可能な申請の詳細から実行記録の下書きを開きます。申請番号と対象項目をコピーし、担当者が実行内容を入力します。申請1件につき作成できる実行記録数と、申請番号を変更できるかを決めます。確認担当者や閲覧者がいる場合は、アクションの利用対象と転記先アプリのレコード追加権限をそれぞれ設定します。',
+      'Use a native app action to open an execution draft from an eligible request, copying its ID and agreed fields. Staff enter the execution notes. Agree how many execution records each request can create and whether staff may change the source ID. If the workflow includes reviewers or observers, configure who can use the action and who can add records in the destination app.',
     ],
     acceptance: [
-      '从 Space 用指定账号打开两张应用。核对可转单和未放行记录的按钮、约定字段的带入，以及取消后无新增。补齐说明并保存，按来源编号查回执行单，再核对原申请的 ID、修订和内容。若只准转一次，另验第二次提交被拒，并覆盖实际允许的创建入口。',
-      'スペースから指定のアカウントで両方のアプリを開きます。対象の申請だけにボタンが表示され、合意した項目が引き継がれ、キャンセルでレコードが作成されないことを確認します。実行内容を入力して保存し、申請番号で検索して、元の申請の番号、リビジョン、内容が保たれることを確認します。1件だけ許可する場合は、利用できる作成経路で2回目の保存が拒否されることを確認します。',
-      'Open both apps from the Space using the agreed account. Check button visibility on eligible and ineligible requests, verify the field copies, and cancel to confirm no record was created. Save after completing the notes, find the execution record by source ID, and check the original request’s ID, revision, and data. If only one transfer is allowed, verify that a second save is rejected through the permitted creation paths.',
+      '从 Space 用指定账号打开两张应用。核对可转单和未放行记录的按钮、约定字段的带入，以及取消后无新增。补齐说明并保存，按来源编号查回执行单，再核对原申请的 ID、修订和内容。用各岗位的普通账号核对按钮是否可见。无目标新增权限的岗位若看得到按钮，实点核对页面反馈，再确认目标拒绝新增、记录数不变。若只准转一次，另验第二次提交被拒，并覆盖实际允许的创建入口。',
+      'スペースから指定のアカウントで両方のアプリを開きます。転記できる申請と未承認の申請でのボタン表示、合意した項目の引き継ぎ、キャンセル時にレコードが作成されないことを確認します。実行内容を入力して保存し、申請番号で検索して、元の申請の番号、リビジョン、内容が保たれることを確認します。役割ごとの一般ユーザーでボタンの表示を確認します。転記先の追加権限がない役割にも表示される場合は、押したときの画面を確認し、追加が拒否されてレコード件数が変わらないことを確かめます。1件だけ許可する場合は、利用できる作成経路で2回目の保存が拒否されることを確認します。',
+      'Open both apps from the Space using the agreed account. Check button visibility on eligible and ineligible requests, verify the field copies, and cancel to confirm no record was created. Save after completing the notes, find the execution record by source ID, and check the original request’s ID, revision, and data. Check button visibility with each regular user role. If a role without permission to add records can see the button, click it and verify the destination refuses the new record and its record count stays the same. If only one transfer is allowed, verify that a second save is rejected through the permitted creation paths.',
     ],
   },
   {
