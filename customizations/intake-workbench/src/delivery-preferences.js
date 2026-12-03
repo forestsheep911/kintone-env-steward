@@ -282,6 +282,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'protectSharedStock',
+    label: ['最后一件库存只发给一单', '在庫が残り1点なら1件だけ出庫', 'Issue the last unit only once'],
+    useCase: [
+      '适合多个领料或借用申请争用同一件备件、物料或设备，每张申请只办理一次发放。',
+      '複数の払出・貸出申請が同じ部品や備品を取り合い、申請ごとの出庫が1回の場合に。',
+      'For competing requests for the same item or equipment, with one issue per request.',
+    ],
+    choices: { appStructure: 'multiple', code: 'custom', concurrency: 'protect' },
+    defaults: [
+      '把库存更新、申请状态和出库流水作为一次提交。用原申请编号查询已有流水，结果不明时先回读库存和流水。缺料的申请保留待处理并显示补货后的操作。',
+      '在庫の更新、申請ステータスの変更、出庫履歴の登録を一括で確定します。結果が不明な場合は申請番号で出庫履歴を検索し、在庫も確認します。在庫不足の申請は対応待ちのまま残し、補充後の操作を案内します。',
+      'Commit the stock update, request status, and issue history together. If the outcome is unclear, look up the original request in the issue history and check stock. Keep unfilled requests open and show what to do after replenishment.',
+    ],
+    acceptance: [
+      '从正式入口用两个独立会话各领同一物料 1 件，初始库存为 1，记录两笔请求实际重叠。恰好一单成功，另一单提示缺料。回读库存为 0，只有一条流水关联成功单。旧页面重提后仍返回原结果；刷新后确认成功单在历史中，对缺料单重试，再核对库存和流水。',
+      '在庫が1点の品目を、納品後の画面から独立した2つのセッションで1点ずつ出庫します。リクエストの応答待ち時間が重なり、1件だけ成功し、もう一方に在庫不足が表示されることを確認します。在庫は0、成功した申請に紐づく出庫履歴は1件です。古い画面で再送して元の結果を確認し、画面更新後は履歴と在庫不足の再試行結果を確認します。',
+      'From the delivered entry point, use two independent sessions to request one unit of an item with stock of one. Record that the requests overlap. Exactly one succeeds and the other reports a shortage. Read back zero stock and one issue entry linked to the winning request. Retry from a stale page, then refresh, check the original result in history, and retry the unfilled request. Check stock and issue history again.',
+    ],
+  },
+  {
     key: 'nativeMaintenanceWindow',
     label: ['维护期间暂停普通用户访问', 'メンテナンス中は一般ユーザーの利用を停止', 'Pause regular user access during maintenance'],
     useCase: [

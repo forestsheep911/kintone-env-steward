@@ -216,6 +216,23 @@ test('offers the verified maintenance workflow and makes API checks explicit', (
   assert.match(section, /关闭后用原入口验证普通访问恢复，核对样本记录及权限未变/);
 });
 
+test('the shared stock preset carries the cross-app concurrency and retry checks only when selected', () => {
+  const selected = resolveDeliveryPresetChoices({}, ['protectSharedStock']);
+  assert.equal(selected.appStructure, 'multiple');
+  assert.equal(selected.code, 'custom');
+  assert.equal(selected.concurrency, 'protect');
+  const section = formatDeliveryPreferences(selected);
+  assert.match(section, /最后一件库存只发给一单/);
+  assert.match(section, /两笔请求实际重叠.*另一单提示缺料/);
+  assert.match(section, /库存为 0，只有一条流水关联成功单/);
+  assert.match(section, /旧页面重提.*刷新后.*缺料单重试/);
+  assert.doesNotMatch(formatDeliveryPreferences(), /最后一件库存只发给一单/);
+  assert.doesNotMatch(formatDeliveryPreferences({ ...selected, code: 'native' }), /最后一件库存只发给一单/);
+  const { acceptance } = deliveryPresets.find(({ key }) => key === 'protectSharedStock');
+  assert.match(acceptance[1], /在庫は0.*出庫履歴は1件/);
+  assert.match(acceptance[2], /one issue entry linked to the winning request/);
+});
+
 test('omits the record-restricted report preset when app-only permissions are selected', () => {
   const presets = ['permissionAwareReport'];
   assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /报表汇总与下钻遵守查看权限/);
