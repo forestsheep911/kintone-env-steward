@@ -229,6 +229,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 业务需要回看各期数字时，单独配置定期图。开工前写明设置者和允许获知该汇总数字的读者。验收使用同一已生成时点，分别核对管理员、有汇总字段权限但看不到部分明细的账号、无汇总字段权限的账号。试跑结束后停用本单的定期生成，回读正式设置并打开原时点的归档。#60 停用后管理员与普通 R 仍能打开该归档。[Kintone 定期报表说明](https://jp.kintone.help/k/en/app/report/manage/periodic_report) · [工单 #60](https://2water.cybozu.com/k/617/show#record=60)
 
+### 指定岗位导出明细和汇总
+
+适用于普通岗位共看一份台账，只有指定岗位可下载。分别授予应用级「导出文件」、记录级查看和字段级查看。用同一个状态条件配置原生列表及实时图表，再用可读但被条件筛掉的记录、符合条件但无权查看的记录、以及一个普通岗位看不到的字段做对照。以实际文件核对导出的编号、表头和值。用只有浏览权限的普通岗位检查明细和图表的导出菜单，并以可查看更广范围的管理员文件核对正例。[记录导出注意事项](https://jp.kintone.help/k/ja/app/data/export/export_preparation) · [汇总导出](https://cn.kintone.help/k/zh/app/report/summarize/export_summary)
+
+#65 实际下载了五份 UTF-8 CSV。主管待复点仅 A-01、A-02，全部可读另含已确认的 A-03。两份明细均没有 B-01 或内部成本，实时汇总仅 A=5。协作员网页版可读同一批记录及汇总，两种导出菜单均未提供导出。管理员待复点文件含 B-01 及成本，汇总为 A=5、B=97。四条记录和正式应用设置前后一致。该结果覆盖原生明细和实时汇总文件，定期汇总沿用单独的验收口径。[工单 #65](https://2water.cybozu.com/k/617/show#record=65)
+
 ### 各岗位从自己的待办列表开始
 
 适合现场、库房等岗位共用一张台账，各自需要不同的处理顺序和可见范围。Space 首页用正式视图 ID 链接各岗位的原生列表与「全部记录」。按岗位选择待办条件、列和排序，再按记录的可见范围配置读取权限。把岗位名称写在入口旁，并说明从哪里找已完成事项。[发布列表配置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/) · [记录权限 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-record-permissions/)

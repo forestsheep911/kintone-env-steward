@@ -303,6 +303,18 @@ test('omits the record-restricted report preset when app-only permissions are se
   assert.doesNotMatch(formatDeliveryPreferences({ presets, permissions: 'app' }), /实时图表按查看权限汇总/);
 });
 
+test('carries separate export and visibility permissions and actual CSV checks into the request', () => {
+  const key = 'roleScopedNativeExport';
+  const preferences = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(preferences.permissions, 'role');
+  const section = formatDeliveryPreferences(preferences);
+  assert.match(section, /应用的文件导出权限、记录查看权限和字段查看权限/);
+  assert.match(section, /明细和图表均无法启动导出/);
+  assert.match(section, /下载并解析实际 CSV/);
+  assert.match(section, /确认样本修订未变/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets: [key], permissions: 'app' }), /指定岗位导出明细和汇总/);
+});
+
 test('offers explicit app structure without changing requests that leave it automatic', () => {
   const automatic = formatDeliveryPreferences();
   assert.doesNotMatch(automatic, /应用结构/);

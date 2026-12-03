@@ -185,6 +185,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'roleScopedNativeExport',
+    label: ['指定岗位导出明细和汇总', '指定の担当だけが明細と集計を出力', 'Allow designated roles to export records and totals'],
+    useCase: [
+      '适合多个岗位共看一份台账，只有指定岗位可下载明细或实时汇总。',
+      '複数の担当で同じ台帳を閲覧し、指定の担当だけが明細やリアルタイム集計を出力する場合に。',
+      'For teams that share a ledger and need only designated roles to download records or live totals.',
+    ],
+    choices: { permissions: 'role' },
+    defaults: [
+      '分别配置应用的文件导出权限、记录查看权限和字段查看权限。用原生列表和实时图表复用同一业务筛选条件。Space 说明哪些岗位可以导出和从哪里打开列表或图表。',
+      'アプリのファイル書き出し権限、レコードの閲覧権限、フィールドの閲覧権限を個別に設定します。標準の一覧とリアルタイムグラフには同じ業務上の絞り込み条件を使います。スペースに、書き出せる担当と一覧・グラフへの入口を記載します。',
+      'Configure the app’s export permission, record visibility, and field visibility separately. Apply the same business filter to the native record list and live chart. In the Space, explain who can export and where to find each view.',
+    ],
+    acceptance: [
+      '用可导出和仅可查看的两个普通账号核对同一批记录。仅可查看的岗位在明细和图表均无法启动导出。下载并解析实际 CSV，核对筛选前后的记录编号、不可见的记录和字段、实时汇总的分组与数量。用能查看更广范围的管理员文件做对照，确认样本修订未变。',
+      '書き出しができる一般ユーザーと閲覧のみの一般ユーザーで、同じレコードを確認します。閲覧のみの担当は一覧とグラフの両方で書き出しを開始できないことを確認します。実際のCSVを取得し、絞り込み前後のレコード番号、閲覧できないレコードとフィールド、リアルタイム集計の分類と数値を照合します。閲覧範囲の広い管理者のファイルと比較し、サンプルのリビジョンが変わっていないことを確認します。',
+      'Compare the same records as two regular users, one with export permission and one with view access only. Verify that the viewer cannot start an export from either records or the chart. Download and parse the CSV files, checking IDs with and without the filter, restricted rows and fields, and live totals by group. Compare with an administrator’s files and confirm the sample revisions stayed unchanged.',
+    ],
+  },
+  {
     key: 'permissionAwareReport',
     label: ['实时图表按查看权限汇总', '閲覧権限に応じてリアルタイム集計', 'Live totals scoped to the viewer’s access'],
     useCase: [
