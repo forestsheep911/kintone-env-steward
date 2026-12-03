@@ -95,14 +95,17 @@ def delivery_origin(value):
     return origin
 
 
-def save_json(path, value):
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
+def _write_durable(path, content, *, replace):
+    with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, delete=False) as file:
         temp = Path(file.name)
         try:
-            json.dump(value, file, ensure_ascii=False, indent=2)
+            file.write(content)
             file.flush()
             os.fsync(file.fileno())
-            os.replace(temp, path)
+            if replace:
+                os.replace(temp, path)
+            else:
+                os.link(temp, path)
             directory = os.open(path.parent, os.O_RDONLY)
             try:
                 os.fsync(directory)
@@ -110,6 +113,38 @@ def save_json(path, value):
                 os.close(directory)
         finally:
             temp.unlink(missing_ok=True)
+
+
+def save_json(path, value):
+    _write_durable(path, json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8"), replace=True)
+
+
+def save_snapshot(workspace, record_id, stage, content):
+    record_id = positive_id(record_id)
+    require(isinstance(stage, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,79}", stage),
+            "Snapshot stage must be a single lowercase name, for example source-before")
+    try:
+        payload = json.loads(content)
+    except (UnicodeError, ValueError) as error:
+        raise QueueError("Provide valid JSON on standard input") from error
+    require(isinstance(payload, (dict, list)), "Snapshot input must be a JSON object or array")
+
+    directory = workspace / STATE_DIRECTORY / record_id / "snapshots"
+    require(directory.resolve() == directory, "Snapshot directory must be inside the queue checkout without redirects")
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = directory / f"{stage}.json"
+    require(not path.is_symlink(), "Snapshot path must be a regular file within its stage directory")
+    try:
+        _write_durable(path, content, replace=False)
+        status = "saved"
+    except FileExistsError:
+        require(path.is_file() and not path.is_symlink() and path.read_bytes() == content,
+                "Snapshot already exists with different content. Use a new stage name for another observation")
+        status = "already_saved"
+    return {
+        "record_key": PREFIX + record_id, "stage": stage, "status": status,
+        "path": path.relative_to(workspace).as_posix(), "sha256": hashlib.sha256(content).hexdigest(),
+    }
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -940,10 +975,11 @@ def session(api, state, *, workspace):
 
 def main(*, default_workspace=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("scan", "worker", "review-access"), nargs="?", default="scan")
+    parser.add_argument("mode", choices=("scan", "worker", "review-access", "snapshot"), nargs="?", default="scan")
     parser.add_argument("--workspace", type=Path, default=default_workspace, required=default_workspace is None,
                         help="Existing 2water queue checkout holding the queue state, lock and deployers")
-    parser.add_argument("--id", help="Source order ID for review-access")
+    parser.add_argument("--id", help="Source order ID for review-access or snapshot")
+    parser.add_argument("--stage", help="Stage name for a write-once JSON snapshot read from standard input")
     parser.add_argument("--app", help="App ID in the bound delivery Space for review-access")
     identity = parser.add_mutually_exclusive_group()
     identity.add_argument("--reviewer", help="Confirmed login name in the target tenant for review-access")
@@ -951,7 +987,14 @@ def main(*, default_workspace=None):
                           help="Check the source acceptance owner's login as an unconfirmed target candidate")
     parser.add_argument("--check-directory", action="store_true", help="Check the exact reviewer login in the target user directory")
     args = parser.parse_args()
-    if args.mode == "review-access":
+    if args.mode == "snapshot":
+        if not args.id or not args.stage:
+            parser.error("snapshot requires --id and --stage")
+        if args.app or args.reviewer is not None or args.source_owner_candidate or args.check_directory:
+            parser.error("App and reviewer options apply only to review-access")
+    elif args.stage is not None:
+        parser.error("--stage applies only to snapshot")
+    elif args.mode == "review-access":
         if not args.id or not args.app or (args.reviewer is not None and not args.reviewer.strip()):
             parser.error("review-access requires --id and --app; --reviewer, if provided, must be nonblank")
         if args.check_directory and args.reviewer is None:
@@ -963,7 +1006,9 @@ def main(*, default_workspace=None):
     try:
         workspace = resolve_workspace(args.workspace)
         state = workspace / STATE_DIRECTORY
-        if args.mode == "worker":
+        if args.mode == "snapshot":
+            emit(save_snapshot(workspace, args.id, args.stage, sys.stdin.buffer.read()), api)
+        elif args.mode == "worker":
             session(api, state, workspace=workspace)
         else:
             worker = Worker(api, state, workspace=workspace)
@@ -975,7 +1020,9 @@ def main(*, default_workspace=None):
         emit({"error": str(error)}, api)
         sys.exit(1)
     except (KeyError, TypeError, ValueError, OSError):
-        emit({"error": "Queue or source response could not be read"}, api)
+        error = ("Snapshot could not be saved. Check the destination before retrying"
+                 if args.mode == "snapshot" else "Queue or source response could not be read")
+        emit({"error": error}, api)
         sys.exit(1)
 
 

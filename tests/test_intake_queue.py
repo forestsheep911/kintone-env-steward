@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import hashlib
 import importlib.util
@@ -6,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +19,81 @@ SCRIPT = REPOSITORY / PACKAGED_ENTRY
 SPEC = importlib.util.spec_from_file_location("intake_queue", SCRIPT)
 queue = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(queue)
+
+
+class SnapshotTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.workspace = Path(folder.name).resolve()
+        for marker in (WRAPPER, Path("docs/2water-queue.md")):
+            path = self.workspace / marker
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        self.stage_dir = self.workspace / queue.STATE_DIRECTORY / "58" / "snapshots"
+        self.before = b'{"revision":"10","count":4}\n'
+        self.after = b'{"revision":"11","count":5}\n'
+
+    def test_cli_keeps_the_original_baseline_and_accepts_a_distinct_final_stage(self):
+        argv = [sys.executable, str(SCRIPT), "snapshot", "--workspace", str(self.workspace), "--id", "58"]
+
+        def run(stage, content):
+            return subprocess.run([*argv, "--stage", stage], input=content, capture_output=True, timeout=6)
+
+        first = run("source-before", self.before)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        receipt = json.loads(first.stdout)
+        self.assertEqual(receipt["status"], "saved")
+        self.assertEqual(receipt["record_key"], f"{queue.PREFIX}58")
+        self.assertEqual(receipt["path"], (self.stage_dir / "source-before.json").relative_to(self.workspace).as_posix())
+        self.assertEqual(receipt["sha256"], hashlib.sha256(self.before).hexdigest())
+        retry = run("source-before", self.before)
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        self.assertEqual(json.loads(retry.stdout)["status"], "already_saved")
+        conflict = run("source-before", self.after)
+        self.assertEqual(conflict.returncode, 1)
+        self.assertIn("already exists with different content", json.loads(conflict.stdout)["error"])
+        self.assertEqual(run("source-after", self.after).returncode, 0)
+        self.assertEqual((self.stage_dir / "source-before.json").read_bytes(), self.before)
+        self.assertEqual((self.stage_dir / "source-after.json").read_bytes(), self.after)
+        self.assertEqual({path.name for path in self.stage_dir.iterdir()}, {"source-before.json", "source-after.json"})
+
+    def test_different_concurrent_payloads_cannot_replace_each_other(self):
+        start = Barrier(2)
+
+        def save(content):
+            start.wait(timeout=5)
+            try:
+                return queue.save_snapshot(self.workspace, "58", "import-initial", content)["status"]
+            except queue.QueueError as error:
+                return str(error)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(save, (self.before, self.after)))
+
+        self.assertEqual(results.count("saved"), 1)
+        self.assertIn("already exists with different content", next(result for result in results if result != "saved"))
+        first = (self.before, self.after)[results.index("saved")]
+        self.assertEqual((self.stage_dir / "import-initial.json").read_bytes(), first)
+
+    def test_invalid_paths_and_payloads_do_not_create_stage_files(self):
+        for id_, stage, payload in (
+            ("../58", "source-before", self.before),
+            ("58", "../source-before", self.before),
+            ("58", "source-before", b"not JSON"),
+            ("58", "source-before", b"null"),
+        ):
+            with self.subTest(id=id_, stage=stage, payload=payload):
+                with self.assertRaises(queue.QueueError):
+                    queue.save_snapshot(self.workspace, id_, stage, payload)
+        self.assertFalse(self.stage_dir.exists())
+        self.stage_dir.parent.mkdir(parents=True)
+        elsewhere = self.workspace / "elsewhere"
+        elsewhere.mkdir()
+        self.stage_dir.symlink_to(elsewhere, target_is_directory=True)
+        with self.assertRaisesRegex(queue.QueueError, "without redirects"):
+            queue.save_snapshot(self.workspace, "58", "source-before", self.before)
+        self.assertEqual(list(elsewhere.iterdir()), [])
 
 
 class CredentialSelectionTest(unittest.TestCase):
