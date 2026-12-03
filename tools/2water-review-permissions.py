@@ -11,8 +11,9 @@ SCRIPTS = Path(__file__).resolve().parents[1] / (
     "plugins/kintone-env-steward/skills/kintone-intake-operator/scripts"
 )
 sys.path.insert(0, str(SCRIPTS))
-from intake_queue import (Kintone, KintoneHTTPError, PREFIX, QueueError, delivery_origin, emit,
-                          load_login_reference, now, positive_id, require)
+from intake_queue import (Kintone, KintoneHTTPError, MAKING, PREFIX, QueueError, STATE_DIRECTORY, Worker,
+                          delivery_origin, emit, load_login_reference, now, positive_id, require,
+                          require_reconciled, resolve_workspace)
 
 
 RIGHTS = {"viewable", "editable", "deletable"}
@@ -51,24 +52,49 @@ def check_plan(plan):
     return order_id, app_id, roles, samples
 
 
-def checked_target(api, order_id, app_id):
+def parked_target(api, workspace, order_id, record):
+    require(workspace is not None and record["状态"] == MAKING,
+            "Provide the queue workspace for a parked trial before formal delivery")
+    workspace = resolve_workspace(workspace)
+    worker = Worker(api, workspace / STATE_DIRECTORY, workspace=workspace)
+    ticket = worker.tickets.get(PREFIX + order_id)
+    require(ticket and ticket["state"] == "parked" and ticket["source_status"] == MAKING
+            and ticket["revision"] == record["$revision"]
+            and ticket["parking"]["target_url"] == record["target_url"],
+            "The parked checkpoint must match the current source order and target")
+    require_reconciled(ticket)
+    target = ticket["target"]
+    space_id = positive_id(target["space"])
+    require((target.get("new_space_name") or "").endswith(f" [2water 617-{order_id}]"),
+            "The parked checkpoint must bind this trial's private Space")
+    parked_at = ticket["parking"]["parked_at"]
+    require(isinstance(parked_at, str) and parked_at.strip(), "The parked checkpoint has no timestamp")
+    worker.verify_parking_target(record, ticket)
+    return target["origin"], space_id, parked_at
+
+
+def checked_target(api, order_id, app_id, *, workspace=None):
     api.source()
     record = api.record(order_id)
     require(record["order_kind"] == "原始需求" and (record["request_title"] or "").startswith("【虚构试跑】"),
             "This review applies to original synthetic trials")
     delivery = record["delivery_url"] or ""
-    origin = delivery_origin(delivery)
-    url = urlsplit(delivery)
-    match = re.fullmatch(r"/space/([1-9][0-9]*)", url.fragment)
-    require(match and url.path in {"/k", "/k/"} and not url.query and origin == delivery_origin(record["target_url"]),
-            "The original order must have a formal Space link in its authorized delivery environment")
-    space_id = match[1]
-    space = api.space(space_id, origin)
-    require(space["private"] and not space["guest"] and space["name"].endswith(f" [2water 617-{order_id}]"),
-            "Unexpected private development Space")
+    parked_at = None
+    if delivery:
+        origin = delivery_origin(delivery)
+        url = urlsplit(delivery)
+        match = re.fullmatch(r"/space/([1-9][0-9]*)", url.fragment)
+        require(match and url.path in {"/k", "/k/"} and not url.query and origin == delivery_origin(record["target_url"]),
+                "The original order must have a formal Space link in its authorized delivery environment")
+        space_id = match[1]
+        space = api.space(space_id, origin)
+        require(space["private"] and not space["guest"] and space["name"].endswith(f" [2water 617-{order_id}]"),
+                "Unexpected private development Space")
+    else:
+        origin, space_id, parked_at = parked_target(api, workspace, order_id, record)
     app = api.request(origin, "app", {"id": app_id})
     require(app["appId"] == app_id and app["spaceId"] == space_id, "The App is outside the trial's delivery Space")
-    return record, origin, space_id
+    return record, origin, space_id, parked_at
 
 
 def sample_revisions(api, origin, app_id, records):
@@ -147,9 +173,9 @@ def inspect_role(api, origin, app_id, expected, revisions):
     return result
 
 
-def review(api, plan, resolve_role=ordinary_login):
+def review(api, plan, resolve_role=ordinary_login, *, workspace=None):
     order_id, app_id, roles, records = check_plan(plan)
-    source, origin, space_id = checked_target(api, order_id, app_id)
+    source, origin, space_id, parked_at = checked_target(api, order_id, app_id, workspace=workspace)
     check_fields = any("fields" in rights for role in roles.values() for rights in role["records"].values())
     revisions = baseline(api, origin, app_id, records, check_fields=check_fields)
     observed = {}
@@ -161,9 +187,13 @@ def review(api, plan, resolve_role=ordinary_login):
     after = api.record(order_id)
     require(after["$revision"] == source["$revision"] and after["delivery_url"] == source["delivery_url"],
             "The source order or delivery changed during the review")
+    if parked_at is not None:
+        require(parked_target(api, workspace, order_id, after) == (origin, space_id, parked_at),
+                "The parked delivery changed during the review")
     return {
         "schema_version": "1.0", "observed_at": now(), "record_key": PREFIX + order_id,
         "source_revision": source["$revision"], "source_status": source["状态"],
+        **({"parked_at": parked_at} if parked_at is not None else {}),
         "target": {"origin": origin, "space": space_id, "app": app_id, "revision": revisions[0]},
         "sample_revisions": revisions[1], "roles": observed,
         "result": "passed" if all(item["matches_expected"] for cases in observed.values() for item in cases.values()) else "failed",
@@ -173,10 +203,11 @@ def review(api, plan, resolve_role=ordinary_login):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
+    parser.add_argument("--workspace", type=Path, help="Queue checkout for a parked trial before formal delivery")
     args = parser.parse_args()
     api = Kintone()
     try:
-        result = review(api, json.loads(args.plan.read_bytes()))
+        result = review(api, json.loads(args.plan.read_bytes()), workspace=args.workspace)
         emit(result, api)
         return int(result["result"] != "passed")
     except QueueError as error:

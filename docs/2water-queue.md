@@ -192,6 +192,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 用 `python3 tools/2water-review-permissions.py <角色复验计划.json>` 重跑已有角色和样本。按 [计划格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/record-permission-review.schema.json) 填入本单 App、实际普通账号和每条样本的预期查看、编辑、删除权限。命令根据原单正式链接核对私有 Space 与 App 归属，使用此单专用且已授权的 Key Vault 角色账号，比较正式权限评估、样本列表与直接读取，前后核对配置、样本修订及工单。实际页面、换班入退组和编辑操作沿用原单独立复验。
 
+制作侧已留存交接记录、正式链接尚未回填时，命令加 `--workspace <队列工作区>`。工具使用当前工单修订对应的挂起记录核对已绑定的专用私有 Space 和 App，复验前后确认交接记录仍有效。报告记录本次挂起时间，以便后续交接引用。
+
 复验同一张记录的字段权限时，可在样本预期中增加 `fields`，按实际字段代码给出 `viewable` 和 `editable`。工具核对同一正式修订的字段权限设置，并比较普通身份的权限评估结果和记录 GET 是否包含该字段。报告保留字段有无与权限结果，字段值由现场复验单独核对。编辑页面和受限写入仍按工单实测。[权限评估 API](https://kintone.dev/en/docs/kintone/rest-api/records/evaluate-record-permissions/)
 
 验证受限字段写入前，先用同一普通身份成功读取目标记录和权限。每次用当前记录修订提交一个受限字段，记下响应，再用有查看权的身份回读业务值和修订。#54 制作侧的首次读取返回 `400 / CB_IL02`，修正请求后正常读取，三次写入均返回 `403 / GAIA_FU01` 并指明受限字段。独立复验用预留样本重复操作。[工单 #54](https://2water.cybozu.com/k/617/show#record=54)

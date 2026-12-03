@@ -1,5 +1,7 @@
 import importlib.util
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -25,6 +27,8 @@ class TrialApp:
         self.field_revision = "7"
         self.field_rights = {}
         self.detail_fields = {}
+        self.delivery_url = ORIGIN + "/k/#/space/11"
+        self.source_status = "待验收"
 
     def source(self):
         pass
@@ -32,12 +36,13 @@ class TrialApp:
     def record(self, record_id):
         assert record_id == "25"
         return {"order_kind": "原始需求", "request_title": "【虚构试跑】读权限",
-                "delivery_url": ORIGIN + "/k/#/space/11", "target_url": ORIGIN,
-                "$revision": "8", "状态": "待验收"}
+                "delivery_url": self.delivery_url, "target_url": ORIGIN,
+                "$revision": "8", "状态": self.source_status}
 
     def space(self, space_id, origin):
         assert (space_id, origin) == ("11", ORIGIN)
-        return {"private": True, "guest": False, "name": "复验 [2water 617-25]"}
+        return {"private": True, "guest": False, "name": "复验 [2water 617-25]",
+                "app_creation": "ADMIN", "thread": "7"}
 
     def request(self, origin, endpoint, params):
         assert origin == ORIGIN
@@ -92,6 +97,51 @@ class PermissionsTest(unittest.TestCase):
         self.admin.app_space = "12"
         with self.assertRaisesRegex(permissions.QueueError, "outside the trial"):
             permissions.review(self.admin, self.plan, self.resolve_role)
+
+    def test_pre_delivery_review_requires_the_current_parked_space_binding(self):
+        self.admin.delivery_url = ""
+        self.admin.source_status = "制作中"
+        with self.assertRaisesRegex(permissions.QueueError, "Provide the queue workspace"):
+            permissions.review(self.admin, self.plan, self.resolve_role)
+
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        workspace = Path(directory.name)
+        for name in ("tools/2water-queue.py", "docs/2water-queue.md"):
+            file = workspace / name
+            file.parent.mkdir()
+            file.touch()
+        path = workspace / permissions.STATE_DIRECTORY / "queue.json"
+        path.parent.mkdir(parents=True)
+        parked_at = "2026-12-04T01:02:32+08:00"
+        ticket = {"state": "parked", "source_status": "制作中", "revision": "8", "steps": {},
+                  "target": {"origin": ORIGIN, "space": "11", "new_space_name": "复验 [2water 617-25]"},
+                  "parking": {"target_url": ORIGIN, "parked_at": parked_at}}
+        state = {"schema_version": "2.0", "tickets": {"2water.cybozu.com/617/25": ticket}}
+        path.write_text(json.dumps(state), encoding="utf-8")
+        result = permissions.review(self.admin, self.plan, self.resolve_role, workspace=workspace)
+        self.assertEqual(result["result"], "passed")
+        self.assertEqual(result["parked_at"], parked_at)
+        self.admin.app_space = "12"
+        with self.assertRaisesRegex(permissions.QueueError, "outside the trial"):
+            permissions.review(self.admin, self.plan, self.resolve_role, workspace=workspace)
+        self.admin.app_space = "11"
+
+        ticket["revision"] = "7"
+        path.write_text(json.dumps(state), encoding="utf-8")
+        with self.assertRaisesRegex(permissions.QueueError, "current source order"):
+            permissions.review(self.admin, self.plan, self.resolve_role, workspace=workspace)
+
+        ticket["revision"] = "8"
+        path.write_text(json.dumps(state), encoding="utf-8")
+
+        def change_parking(origin, login):
+            ticket["parking"]["parked_at"] = "2026-12-04T01:03:00+08:00"
+            path.write_text(json.dumps(state), encoding="utf-8")
+            return self.resolve_role(origin, login)
+
+        with self.assertRaisesRegex(permissions.QueueError, "parked delivery changed"):
+            permissions.review(self.admin, self.plan, change_parking, workspace=workspace)
 
     def test_checks_field_rights_against_the_actual_record_without_returning_values(self):
         fields = {
