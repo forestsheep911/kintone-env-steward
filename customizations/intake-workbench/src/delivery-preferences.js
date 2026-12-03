@@ -40,9 +40,9 @@ export const deliveryPresets = [
       'Set record access by area. Grant local read access through departments and temporary cross-area read access through a static group.',
     ],
     acceptance: [
-      '用两个普通账号验证各只看本区，跨区直读被拒。主管入组后能跨区查阅、编辑被拒，退组后权限收回，应用配置与样本修订一致。',
-      '一般ユーザー2名で担当外のレコードへの直接アクセスが拒否されることを確認します。責任者はグループ参加中のみ他エリアを閲覧でき、編集はできません。アプリ設定とサンプルのリビジョンも確認します。',
-      'Use two regular accounts to check local visibility and denied direct access across areas. Verify that the supervisor can read across areas while in the group, cannot edit, and loses access after removal. Compare the app settings and sample revisions with the baseline.',
+      '用两个普通账号验证各只看本区，跨区直读被拒。主管入组后能跨区查阅、编辑被拒，退组后权限收回，应用配置与样本修订一致。需要网页验收时，建号后尽早用这三个账号分别试登录，再从交付 Space 实点各角色的列表和详情。',
+      '一般ユーザー2名で、自エリアのレコードだけ表示され、エリア外のレコードを直接開けないことを確認します。責任者はグループ参加中のみ他エリアを閲覧でき、編集はできません。アプリ設定とサンプルのリビジョンも確認します。ブラウザーでの受入確認が必要な場合は、作成後早めにこの3アカウントで個別にログインを試し、納品スペースから各役割の一覧と詳細を確認します。',
+      'Use two regular accounts to check local visibility and denied direct access across areas. Verify that the supervisor can read across areas while in the group, cannot edit, and loses access after removal. Compare the app settings and sample revisions with the baseline. If browser acceptance is required, try signing in with each of the three accounts soon after creation, then check each role’s list and record details from the delivery Space.',
     ],
   },
   {
@@ -59,9 +59,9 @@ export const deliveryPresets = [
       'Use the Administration user CSV. Check the actual results by login name, then add any missing accounts. Check Kintone service access and Space membership.',
     ],
     acceptance: [
-      '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。用普通账号进入交付应用。',
-      '書式エラーを含むテスト用CSVで、失敗の状態と登録済みのユーザーを確認します。補完後にログイン名の重複や不足がないことを確認し、一般ユーザーで納品アプリを開きます。',
-      'Try a synthetic batch with a format error and check the failure status and actual accounts. After retrying the missing rows, verify all login names are unique and accounted for. Open the delivered app as a regular user.',
+      '用含格式错误的虚构批次实测，回读失败状态和实际账号，补录后各登录名唯一，重算缺项为空。至少用一个补录成功的普通账号读取交付应用的样本。需要网页验收时，补录后尽早用该账号试登录，再从交付 Space 打开样本。',
+      '書式エラーを含むテスト用CSVで、失敗の状態と登録済みのユーザーを確認します。補完後にログイン名の重複や不足がないことを確認します。再登録した一般ユーザーを少なくとも1名使い、納品アプリのサンプルを読み取ります。ブラウザーでの受入確認が必要な場合は、再登録後早めにそのアカウントでログインを試し、納品スペースからサンプルを開きます。',
+      'Try a synthetic batch with a format error and check the failure status and actual accounts. After retrying the missing rows, verify all login names are unique and accounted for. Use at least one regular account created by the retry to read a sample in the delivered app. If browser acceptance is required, try signing in with that account soon after the retry, then open the sample from the delivery Space.',
     ],
   },
   {

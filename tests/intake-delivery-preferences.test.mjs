@@ -64,6 +64,13 @@ test('the business CSV preset adds two apps and explicit reconciliation checks',
   assert.match(request, /自定义代码：可使用自定义代码/);
 });
 
+test('identity presets carry early sign-in and actual role checks into browser acceptance', () => {
+  const request = formatDeliveryPreferences({ presets: ['organizationAccess', 'csvOnboarding'] });
+  assert.match(request, /需要网页验收时，建号后尽早用这三个账号分别试登录.*各角色的列表和详情/);
+  assert.match(request, /至少用一个补录成功的普通账号读取.*需要网页验收时，补录后尽早用该账号试登录/);
+  assert.doesNotMatch(request, /下次登录强制改密/);
+});
+
 test('a preset displaced by a conflicting selection leaves none of its own defaults', () => {
   const explicit = { appStructure: 'single', mobile: 'native' };
   const replaced = resolveDeliveryPresetChoices(explicit, ['businessCsvImport', 'nativeAppTemplate']);
