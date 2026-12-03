@@ -27,6 +27,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'freshReasonOnReturn',
+    label: ['每次退回都填写本轮原因', '差し戻すたびに今回の理由を記録', 'Require a reason for each return'],
+    useCase: [
+      '适合现场在手机补查、复核员在电脑处理，且同一张单可能多次退回的流程。',
+      '現場担当がモバイルで修正し、確認担当がPCで確認する業務で、同じレコードが複数回差し戻される場合に。',
+      'For workflows where staff correct records on mobile, reviewers work on desktop, and the same record can be returned more than once.',
+    ],
+    choices: { workflow: 'multi', code: 'native', mobile: 'native' },
+    defaults: [
+      '使用原生流程和记录变更历史。退回前保存本轮原因，补查人读过原因后填写补查说明并清空当前原因，才能重提原单。当前原因留空时可以确认完成。交付分别提供原生移动 Space 和桌面 Space 入口，说明各岗位的待办列表和查历史的方法。',
+      '標準のプロセス管理と変更履歴を使います。差し戻し前に今回の理由を保存し、修正担当は理由を確認して対応内容を記録し、理由欄を空にしてから同じレコードを再提出します。理由欄が空なら確認を完了できます。モバイルとPCそれぞれのスペースへの入口と、担当別の一覧および履歴の確認方法を案内します。',
+      'Use the native workflow and record change history. Save the reason before returning the record. Before resubmitting the same record, the submitter reads the reason, records the correction, and clears the current reason field. Allow final approval with the field blank. Provide separate mobile and desktop Space links and explain where each role finds its work list and the record history.',
+    ],
+    acceptance: [
+      '用两个普通岗位从手机和电脑各自入口，在同一记录 ID 上跑两轮退回和重提。保留旧原因时重提被挡，清空原因后可重提。第二轮空原因时网页和状态接口均拒绝退回，记录修订保持不变。填写本轮原因后退回成功。最终原因留空可确认，原记录历史可查两轮原因和动作，结案后从两岗位待办移除。',
+      '役割の異なる一般ユーザー2名で、モバイルとPCの入口から同じレコードを2回差し戻して再提出します。前回の理由が残っている間は再提出できず、空にすると再提出できます。2回目に理由が空の場合は画面とステータス更新APIの両方で差し戻しが拒否され、リビジョンが変わらないことを確認します。今回の理由を保存すると差し戻せます。最終確認時は理由欄が空で完了でき、履歴から2回分の理由と操作が確認でき、両方の作業一覧から消えることを確かめます。',
+      'Use two regular accounts from the mobile and desktop entry points. Run two returns and resubmissions on the same record ID. Verify that resubmission requires clearing the old reason. On the second review, check that the UI and status API block a return with no reason and leave the revision unchanged. Save a new reason and return the record again. Approve with a blank current reason, then verify both reasons and actions in the history and confirm the record leaves both work lists.',
+    ],
+  },
+  {
     key: 'organizationAccess',
     label: ['各部门只看自己的记录，主管可临时跨区', '部門別に閲覧を制限し、責任者に一時的な横断閲覧を許可', 'Department-only access with temporary supervisor access'],
     useCase: [

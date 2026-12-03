@@ -208,6 +208,20 @@ test('includes the native handoff, role checks, and an explicit repeat-transfer 
   );
 });
 
+test('carries the repeated-return workflow and two-role acceptance into the request', () => {
+  const key = 'freshReasonOnReturn';
+  const selection = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(selection.workflow, 'multi');
+  assert.equal(selection.code, 'native');
+  assert.equal(selection.mobile, 'native');
+  const section = formatDeliveryPreferences(selection);
+  assert.match(section, /原生移动 Space 和桌面 Space/);
+  assert.match(section, /清空当前原因，才能重提原单/);
+  assert.match(section, /第二轮空原因时网页和状态接口均拒绝退回，记录修订保持不变/);
+  assert.match(section, /原记录历史可查两轮原因和动作/);
+  assert.doesNotMatch(formatDeliveryPreferences(), /每次退回都填写本轮原因/);
+});
+
 test('equipment repair history saves native mobile, cross-app, and role-specific checks', () => {
   const key = 'equipmentRepairHistory';
   const selection = resolveDeliveryPresetChoices({}, [key]);
