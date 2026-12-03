@@ -192,6 +192,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 用 `python3 tools/2water-review-permissions.py <角色复验计划.json>` 重跑已有角色和样本。按 [计划格式](../plugins/kintone-env-steward/skills/kintone-intake-operator/references/record-permission-review.schema.json) 填入本单 App、实际普通账号和每条样本的预期查看、编辑、删除权限。命令根据原单正式链接核对私有 Space 与 App 归属，使用此单专用且已授权的 Key Vault 角色账号，比较正式权限评估、样本列表与直接读取，前后核对配置、样本修订及工单。实际页面、换班入退组和编辑操作沿用原单独立复验。
 
+复验同一张记录的字段权限时，可在样本预期中增加 `fields`，按实际字段代码给出 `viewable` 和 `editable`。工具核对同一正式修订的字段权限设置，并比较普通身份的权限评估结果和记录 GET 是否包含该字段。报告保留字段有无与权限结果，字段值由现场复验单独核对。编辑页面和受限写入仍按工单实测。[权限评估 API](https://kintone.dev/en/docs/kintone/rest-api/records/evaluate-record-permissions/)
+
 ### 从 CSV 批量导入业务记录
 
 适用于到货明细、盘点清单等需要预览、确认和批次追查的登记。一个专用 Space 提供导入批次和业务台账两个入口，桌面定制页负责预览和确认。以原文件摘要识别批次，以业务键防重复写入。发单约定每批上限，复验在上限和超过一行的条件下分别操作。

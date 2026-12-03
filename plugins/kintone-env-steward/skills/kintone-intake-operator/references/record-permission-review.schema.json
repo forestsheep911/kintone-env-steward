@@ -33,7 +33,20 @@
       "properties": {
         "viewable": { "type": "boolean" },
         "editable": { "type": "boolean" },
-        "deletable": { "type": "boolean" }
+        "deletable": { "type": "boolean" },
+        "fields": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "pattern": "^[^\\u0000-\\u001f\\u007f]{1,128}$" },
+          "additionalProperties": { "$ref": "#/$defs/fieldRights" }
+        }
+      }
+    },
+    "fieldRights": {
+      "type": "object", "additionalProperties": false,
+      "required": ["viewable", "editable"],
+      "properties": {
+        "viewable": { "type": "boolean" },
+        "editable": { "type": "boolean" }
       }
     }
   }

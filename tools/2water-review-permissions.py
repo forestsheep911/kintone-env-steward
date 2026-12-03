@@ -1,4 +1,4 @@
-"""Compare declared record access with Kintone's live results using ordinary trial identities."""
+"""Compare declared record and field access using ordinary Kintone trial identities."""
 
 import argparse
 import json
@@ -16,10 +16,11 @@ from intake_queue import (Kintone, KintoneHTTPError, PREFIX, QueueError, deliver
 
 
 RIGHTS = {"viewable", "editable", "deletable"}
+FIELD_RIGHTS = {"viewable", "editable"}
 
 
-def valid_rights(value):
-    return isinstance(value, dict) and value.keys() == RIGHTS and all(type(item) is bool for item in value.values())
+def valid_rights(value, keys=RIGHTS):
+    return isinstance(value, dict) and value.keys() == keys and all(type(item) is bool for item in value.values())
 
 
 def check_plan(plan):
@@ -39,7 +40,13 @@ def check_plan(plan):
         users.add(login)
         for record_id, rights in records.items():
             samples.add(positive_id(record_id))
-            require(valid_rights(rights), "Expected three explicit boolean rights for each record")
+            require(isinstance(rights, dict) and valid_rights({key: value for key, value in rights.items() if key != "fields"}),
+                    "Expected three explicit boolean rights for each record")
+            if "fields" in rights:
+                fields = rights["fields"]
+                require(isinstance(fields, dict) and fields and all(
+                    re.fullmatch(r"[^\x00-\x1f\x7f]{1,128}", code) and valid_rights(value, FIELD_RIGHTS)
+                    for code, value in fields.items()), "Expected explicit view and edit rights for each named field")
     require(len(samples) <= 100, "The plan may compare at most 100 distinct sample records")
     return order_id, app_id, roles, samples
 
@@ -74,11 +81,14 @@ def sample_revisions(api, origin, app_id, records):
     return revisions
 
 
-def baseline(api, origin, app_id, records):
+def baseline(api, origin, app_id, records, *, check_fields=False):
     app_acl = api.request(origin, "app/acl", {"app": app_id})
     record_acl = api.request(origin, "record/acl", {"app": app_id})
     revision = positive_id(app_acl["revision"])
     require(record_acl["revision"] == revision, "App and record rules must be read at the same published revision")
+    if check_fields:
+        field_acl = api.request(origin, "field/acl", {"app": app_id})
+        require(field_acl["revision"] == revision, "Field rules must be read at the same published revision")
     samples = sample_revisions(api, origin, app_id, records)
     require(samples.keys() == records, "Each declared sample must exist in the bound App")
     return revision, samples
@@ -97,12 +107,15 @@ def inspect_role(api, origin, app_id, expected, revisions):
     assessed = api.request(origin, "records/acl/evaluate", {
         "app": app_id, **{f"ids[{index}]": key for index, key in enumerate(sorted(records, key=int))}
     })["rights"]
-    rights = {row["id"]: row["record"] for row in assessed}
-    require(len(rights) == len(assessed) and rights.keys() == records and all(map(valid_rights, rights.values())),
+    assessments = {row["id"]: row for row in assessed}
+    require(len(assessments) == len(assessed) and assessments.keys() == records
+            and all(valid_rights(row["record"]) for row in assessed),
             "Record permissions response did not contain the full role matrix")
     listed = sample_revisions(api, origin, app_id, records)
     result = {}
     for record_id, expected_rights in expected.items():
+        evaluated = assessments[record_id]
+        row = {}
         direct_revision = None
         try:
             row = api.request(origin, "record", {"app": app_id, "id": record_id})["record"]
@@ -116,22 +129,35 @@ def inspect_role(api, origin, app_id, expected, revisions):
         revision = revisions[record_id]
         read_allowed = direct_revision == revision and listed.get(record_id) == revision
         read_denied = status == 403 and record_id not in listed
-        matched = (rights[record_id] == expected_rights
+        matched = (evaluated["record"] == {key: expected_rights[key] for key in RIGHTS}
                    and (read_allowed if expected_rights["viewable"] else read_denied))
-        result[record_id] = {"rights": rights[record_id], "listed": record_id in listed, "direct_http": status,
-                             "matches_expected": matched}
+        entry = {"rights": evaluated["record"], "listed": record_id in listed, "direct_http": status}
+        if "fields" in expected_rights:
+            expected_fields = expected_rights["fields"]
+            field_rights = evaluated.get("fields")
+            require(isinstance(field_rights, dict) and all(valid_rights(field_rights.get(code), FIELD_RIGHTS)
+                    for code in expected_fields), "Field permissions response did not contain every declared field")
+            entry["fields"] = {code: {"rights": field_rights[code], "present_in_detail": code in row}
+                               for code in expected_fields}
+            matched = matched and all(
+                entry["fields"][code] == {"rights": field, "present_in_detail": field["viewable"]}
+                for code, field in expected_fields.items()
+            )
+        result[record_id] = {**entry, "matches_expected": matched}
     return result
 
 
 def review(api, plan, resolve_role=ordinary_login):
     order_id, app_id, roles, records = check_plan(plan)
     source, origin, space_id = checked_target(api, order_id, app_id)
-    revisions = baseline(api, origin, app_id, records)
+    check_fields = any("fields" in rights for role in roles.values() for rights in role["records"].values())
+    revisions = baseline(api, origin, app_id, records, check_fields=check_fields)
     observed = {}
     for label, role in roles.items():
         ordinary = resolve_role(origin, role["login"])
         observed[label] = inspect_role(ordinary, origin, app_id, role["records"], revisions[1])
-    require(baseline(api, origin, app_id, records) == revisions, "Published settings or samples changed during the review")
+    require(baseline(api, origin, app_id, records, check_fields=check_fields) == revisions,
+            "Published settings or samples changed during the review")
     after = api.record(order_id)
     require(after["$revision"] == source["$revision"] and after["delivery_url"] == source["delivery_url"],
             "The source order or delivery changed during the review")

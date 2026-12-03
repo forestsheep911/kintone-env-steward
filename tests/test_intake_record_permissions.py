@@ -22,6 +22,9 @@ class TrialApp:
         self.visible = visible
         self.assessed = assessed
         self.app_space = "11"
+        self.field_revision = "7"
+        self.field_rights = {}
+        self.detail_fields = {}
 
     def source(self):
         pass
@@ -42,16 +45,19 @@ class TrialApp:
             return {"appId": "22", "spaceId": self.app_space}
         if endpoint in {"app/acl", "record/acl"}:
             return {"revision": "7"}
+        if endpoint == "field/acl":
+            return {"revision": self.field_revision}
         if endpoint == "records":
             assert params["query"] == "$id in (1, 2) order by $id asc limit 100"
             return {"records": [row(record_id) for record_id in self.visible]}
         if endpoint == "records/acl/evaluate":
-            return {"rights": [{"id": key, "record": rights} for key, rights in self.assessed.items()]}
+            return {"rights": [{"id": key, "record": rights, "fields": self.field_rights.get(key, {})}
+                               for key, rights in self.assessed.items()]}
         if endpoint == "record":
             record_id = params["id"]
             if record_id not in self.visible:
                 raise permissions.KintoneHTTPError("GET", endpoint, 403)
-            return {"record": row(record_id)}
+            return {"record": {**row(record_id), **self.detail_fields.get(record_id, {})}}
         raise AssertionError(endpoint)
 
 
@@ -85,6 +91,31 @@ class PermissionsTest(unittest.TestCase):
         self.plan["roles"]["zone_a"]["login"] = "ticket25-zone-a"
         self.admin.app_space = "12"
         with self.assertRaisesRegex(permissions.QueueError, "outside the trial"):
+            permissions.review(self.admin, self.plan, self.resolve_role)
+
+    def test_checks_field_rights_against_the_actual_record_without_returning_values(self):
+        fields = {
+            "repair_progress": {"viewable": True, "editable": True},
+            "priority": {"viewable": True, "editable": False},
+            "quote_amount": {"viewable": False, "editable": False},
+        }
+        self.plan["roles"]["zone_a"]["records"]["1"] = dict(ALLOW, editable=True, fields=fields)
+        self.role.assessed["1"] = dict(ALLOW, editable=True)
+        self.role.field_rights["1"] = fields
+        self.role.detail_fields["1"] = dict(repair_progress={"value": "样本进度"}, priority={"value": "加急"})
+        result = permissions.review(self.admin, self.plan, self.resolve_role)
+        self.assertEqual(result["result"], "passed")
+        self.assertFalse(result["roles"]["zone_a"]["1"]["fields"]["quote_amount"]["present_in_detail"])
+        self.assertNotIn("样本进度", repr(result))
+
+        self.role.detail_fields["1"]["quote_amount"] = {"value": "虚构报价"}
+        result = permissions.review(self.admin, self.plan, self.resolve_role)
+        self.assertEqual(result["result"], "failed")
+        self.assertTrue(result["roles"]["zone_a"]["1"]["fields"]["quote_amount"]["present_in_detail"])
+        self.assertNotIn("虚构报价", repr(result))
+
+        self.admin.field_revision = "8"
+        with self.assertRaisesRegex(permissions.QueueError, "same published revision"):
             permissions.review(self.admin, self.plan, self.resolve_role)
 
 
