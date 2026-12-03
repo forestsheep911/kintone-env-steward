@@ -260,7 +260,7 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #58 用一个原生 ZIP 把 #57 的设备档案和报修复建到同一开发租户的新 Space 23。导入后先回读两张正式 App：报修 35 的 Lookup 指向档案 36，档案 36 的关联列表指向报修 35，两边初始记录数均为零。补配新岗位权限和流程作业者后，制作和独立复验分组实测了手机登记、设备卡的权限隔离及结案后双端回读。使用有关联的模板时，在补配前保留初始的新 App ID、双向引用、匹配键和字段配置，再核对补配后的实际入口。[工单 #58](https://2water.cybozu.com/k/617/show#record=58) · [模板排除的权限和作业者设置](https://jp.kintone.help/k/en/app/setup/template/template_settings)
 
-来源基线、导入后初始配置、补配后的正式配置及收尾读回使用不同文件。开工时留存来源 App 的正式版本、关系、记录 ID 和修订号。采集 JSON 可通过标准输入交给 `python3 tools/2water-queue.py snapshot --workspace <工作区> --id <工单编号> --stage source-before`。它把原字节保存到该单的 `snapshots/source-before.json`，输出相对路径和 SHA-256。用 `import-initial`、`target-published`、`source-after` 分别保存后续阶段。相同阶段重试时完全相同的内容可复用，内容不同会保留原文件并报错。收尾读取开工快照，并另存结果。#58 的制作侧收尾脚本重复使用了开工文件名，独立复验使用此前封存的记录清单及 #57 的正式配置补足了来源比对。
+来源基线、导入后初始配置、补配后的正式配置及收尾读回使用不同文件。开工时留存来源 App 的正式版本、关系、记录 ID 和修订号。采集 JSON 可通过标准输入交给 `python3 tools/2water-queue.py snapshot --workspace <工作区> --id <工单编号> --stage source-before`。它把原字节保存到该单的 `snapshots/source-before.json`，输出相对路径和 SHA-256。用 `import-initial`、`target-published`、`source-after` 分别保存后续阶段。相同阶段重试时完全相同的内容可复用，内容不同会保留原文件并报错。收尾读取开工快照，并另存结果。#58 的制作侧收尾脚本重复使用了开工文件名，独立复验使用此前封存的记录清单及 #57 的正式配置补足了来源比对。#59 在同一开发租户复用 #58 原 ZIP，制作和独立复验均用真实收尾 JSON 误投开工阶段，命令拒绝替换，开工 SHA-256 保持一致。四阶段分别从原文件和保存回执回读，业务复验仍覆盖新应用引用、普通岗位权限与双端结案。[工单 #59](https://2water.cybozu.com/k/617/show#record=59)
 
 验收复建入口时，从交付 Space 的实际主题进入，逐个核对链接的租户、App ID 与已发布的视图 ID。#46、#47、#48 的 Space API 正文都为空，`attachedApps` 能核对应用归属，三个主题正文分别提供了各自的三份原生列表链接。模板复建 #47 保留了源列表的 ID，蓝图复建 #48 获得新列表 ID，两个目标均核对了完整路径。[获取 Space](https://kintone.dev/en/docs/kintone/rest-api/spaces/get-space/)
 
