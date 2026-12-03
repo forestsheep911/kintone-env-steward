@@ -143,6 +143,9 @@ test('only selected verified presets add defaults and acceptance checks to the r
   assert.deepEqual(resolveDeliveryPreferences({ presets: choices }).presets, ['lockAfterReview', 'permissionAwareReport']);
   const section = formatDeliveryPreferences({ presets: choices, testing: 'roles' });
   assert.match(section, /交付预设：复核通过后锁定内容\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.match(section, /归档后更正时，明确授权角色/);
+  assert.match(section, /普通角色仍可查阅且没有历史恢复入口/);
+  assert.match(section, /只恢复当前角色可编辑的字段，保留流程状态和执行者，并生成新修订/);
   assert.match(section, /交付预设：实时图表按查看权限汇总\n默认做法：[^\n]+\n复验标准：[^\n]+/);
   assert.match(section, /默认做法：发布一张原生实时柱图，关闭定期汇总/);
   assert.match(section, /复验标准：回读正式图表设置，确认定期汇总关闭/);

@@ -16,14 +16,14 @@ export const deliveryPresets = [
       'Keep handover and approval records readable after sign-off.',
     ],
     defaults: [
-      '用原生流程划分可更正阶段和最终状态。到达最终状态后，指定普通角色只能查看。',
-      'プロセス管理で修正可能な段階と最終状態を分けます。最終状態では指定された一般ユーザーは閲覧のみ可能です。',
-      'Use the native workflow to separate editable and final states. The designated regular role has read-only access in the final state.',
+      '用原生流程划分可更正阶段和最终状态。到达最终状态后，指定普通角色可查看记录和历史。需要归档后更正时，明确授权角色。',
+      'プロセス管理で修正可能な段階と最終状態を分けます。最終状態では指定の一般ユーザーはレコードと変更履歴を閲覧できます。確定後の修正が必要な場合は、担当できる役割を明示します。',
+      'Use the native workflow to separate editable and final states. Designated regular roles can read final records and their history. If corrections are needed after archiving, specify the authorized role.',
     ],
     acceptance: [
-      '用同一条记录验证复核前可以更正，复核后仍可查阅。用当前修订尝试写入被拒后，回读状态、修订和内容。',
-      '同じレコードで、承認前は修正でき、承認後は閲覧できることを確認します。現行リビジョンで更新が拒否された後、状態、リビジョン、内容を確認します。',
-      'Verify that the same record is editable before approval and readable after it. After an update using the current revision is rejected, check the status, revision, and content.',
+      '用同一条记录验证复核前可更正，复核后普通角色仍可查阅且没有历史恢复入口。用当前修订尝试写入被拒后，回读状态、修订和内容。如使用历史恢复，核对它只恢复当前角色可编辑的字段，保留流程状态和执行者，并生成新修订。',
+      '同じレコードで、承認前は修正でき、承認後は一般ユーザーが履歴を閲覧でき、復元操作が表示されないことを確認します。現行リビジョンで更新が拒否された後、状態、リビジョン、内容を確認します。履歴から復元する場合は、編集権限のあるフィールドだけが復元され、ステータスと作業者が維持され、新しいリビジョンが作られることを確認します。',
+      'Verify on the same record that corrections work before approval and regular roles can read history without a restore control after approval. After an update using the current revision is rejected, check the status, revision, and content. If history is restored, verify that only fields editable by that role are restored, the workflow status and assignee stay the same, and a new revision is recorded.',
     ],
   },
   {
