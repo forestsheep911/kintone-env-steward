@@ -75,6 +75,14 @@ class ReviewHistoryTest(unittest.TestCase):
             [("no_prior_verified_send", None, "passed"), ("intervening_updates", 6, "partial")],
         )
 
+    def test_verified_review_report_can_use_a_historical_filename(self):
+        self.send(4, 6)
+        report = self.review("first", 6, "partial")
+        report.rename(self.reviewer / "independent-first-review.json")
+        entries = history.read_order(self.base, "38")["reviews"]
+        self.assertEqual([(item["binding"], item["result"]) for item in entries],
+                         [("exact_first_observed", "partial")])
+
     def test_tampered_report_and_unwritten_preview_are_excluded(self):
         self.send(4, 6)
         report = self.review("changed", 6, "passed")

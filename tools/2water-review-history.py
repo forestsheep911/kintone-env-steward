@@ -72,9 +72,10 @@ def wait_reason_updates(folder, record_key):
 
 def verified_reviews(folder, record_id):
     report_files = {}
-    for path in folder.glob("*-report*.json"):
-        payload = path.read_bytes()
-        report_files[sha256(payload).hexdigest()] = payload
+    for path in folder.glob("*.json"):
+        if path.is_file():
+            payload = path.read_bytes()
+            report_files[sha256(payload).hexdigest()] = payload
 
     for path in sorted(folder.glob("*review*.readback.json")):
         receipt = json.loads(path.read_bytes())
