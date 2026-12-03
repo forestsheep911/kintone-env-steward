@@ -258,10 +258,12 @@ test('lets an order opt into duplicate creation and stale-edit checks separately
 test('offers the verified maintenance workflow and makes API checks explicit', () => {
   const section = formatDeliveryPreferences({ presets: ['nativeMaintenanceWindow'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /原生维护模式/);
+  assert.match(section, /交付预设：维护期间仅指定人员可查记录/);
   assert.match(section, /目标租户实测后再承诺停用范围/);
-  assert.match(section, /普通用户的列表和直达详情显示维护提示/);
-  assert.match(section, /指定人员仍可在浏览器打开记录/);
-  assert.match(section, /关闭后用原入口验证普通访问恢复，核对样本记录及权限未变/);
+  assert.match(section, /指定普通维护人、未指定普通用户和未指定管理员分别打开列表、详情/);
+  assert.match(section, /管理员仍能打开设置入口/);
+  assert.match(section, /涉及记录 API 时，用这些身份对同一条记录验证约定的调用/);
+  assert.match(section, /关闭后恢复原名单，从原入口核对访问、样本记录和权限/);
 });
 
 test('the shared stock preset carries the cross-app concurrency and retry checks only when selected', () => {
