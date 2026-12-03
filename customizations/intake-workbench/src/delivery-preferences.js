@@ -27,6 +27,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'mobileEvidenceFollowUp',
+    label: ['手机补传照片，电脑复核', 'モバイルで写真を追加し、PCで確認', 'Add evidence photos on mobile and review on desktop'],
+    useCase: [
+      '适合巡查或返修现场补拍，原图需要保留，协调员只需查进度。',
+      '巡回点検や再作業で写真を追加し、最初の写真も残す場合に。進捗だけ確認する担当にも対応します。',
+      'For inspections or rework where staff add photos, preserve the original, and let coordinators track progress.',
+    ],
+    choices: { workflow: 'multi', permissions: 'role', mobile: 'native' },
+    defaults: [
+      '使用原生附件字段和退回补证流程。现场人员在原记录追加照片，复核员在电脑预览和下载。只查进度的岗位可以查看业务内容与状态，附件字段单独授权。Space 提供原生移动和桌面入口。',
+      '標準の添付ファイルフィールドと差し戻しフローを使います。現場担当は同じレコードに写真を追加し、確認担当はPCで表示・ダウンロードします。進捗確認だけの担当には業務内容と状態を表示し、添付ファイルには別途アクセス権を設定します。モバイルとPCのスペース入口を案内します。',
+      'Use a native attachment field and a workflow for returning a record for more evidence. Field staff add a photo to the same record and reviewers preview and download it on desktop. Configure attachment field access separately from progress and record access. Provide native mobile and desktop Space links.',
+    ],
+    acceptance: [
+      '由普通整备员和复核员实测手机上传、电脑退回、手机保留第一张并追加第二张、电脑确认。使用同一记录 ID，分别下载原件并核对 SHA-256。用普通协调员从进度入口查看该记录，并核对页面及官方记录接口均不返回附件。确认后检查两个岗位待办。',
+      '一般ユーザーで、モバイルでの写真登録、PCでの差し戻し、元の写真を残した2枚目の追加、PCでの確認まで試します。同じレコード番号で原本をダウンロードし、SHA-256を照合します。進捗確認担当で同じレコードを開き、画面とレコード取得APIのどちらからも添付ファイルが表示・返却されないことを確認します。完了後は両担当の作業一覧を確認します。',
+      'As regular users, upload on mobile, return on desktop, keep the first photo while adding a second on mobile, and confirm on desktop. Verify the same record ID and match the SHA-256 of both downloads to their source files. As a regular coordinator, open the same record and check that neither the page nor the record API provides the attachment field. Check both work lists after confirmation.',
+    ],
+  },
+  {
     key: 'freshReasonOnReturn',
     label: ['每次退回都填写本轮原因', '差し戻すたびに今回の理由を記録', 'Require a reason for each return'],
     useCase: [

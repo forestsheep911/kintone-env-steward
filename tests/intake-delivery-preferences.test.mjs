@@ -222,6 +222,19 @@ test('carries the repeated-return workflow and two-role acceptance into the requ
   assert.doesNotMatch(formatDeliveryPreferences(), /每次退回都填写本轮原因/);
 });
 
+test('requests native mobile photo follow-up with file and coordinator checks', () => {
+  const key = 'mobileEvidenceFollowUp';
+  const selection = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(selection.workflow, 'multi');
+  assert.equal(selection.permissions, 'role');
+  assert.equal(selection.mobile, 'native');
+  const section = formatDeliveryPreferences(selection);
+  assert.match(section, /现场人员在原记录追加照片/);
+  assert.match(section, /分别下载原件并核对 SHA-256/);
+  assert.match(section, /页面及官方记录接口均不返回附件/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets: [key], mobile: 'none' }), /手机补传照片，电脑复核/);
+});
+
 test('equipment repair history saves native mobile, cross-app, and role-specific checks', () => {
   const key = 'equipmentRepairHistory';
   const selection = resolveDeliveryPresetChoices({}, [key]);
