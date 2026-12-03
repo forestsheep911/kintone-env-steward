@@ -359,9 +359,12 @@ class Worker:
                 self.tickets[key] = {**(old or {}), "state": state, "revision": record["$revision"],
                                      "source_status": record["状态"], "created_at": record["创建时间"],
                                      "missing": missing, "steps": (old or {}).get("steps", {})}
-            rows.append({"key": key, "known": old is not None, "state": state, "missing": missing,
-                         **{field: record[field] for field in FIELDS
-                            if field not in {"创建人", "执行者", "request_owner", "acceptance_owner"}}})
+            row = {"key": key, "known": old is not None, "state": state, "missing": missing,
+                   **{field: record[field] for field in FIELDS
+                      if field not in {"创建人", "执行者", "request_owner", "acceptance_owner"}}}
+            if state == "parked":
+                row["parked_at"] = old["parking"]["parked_at"]
+            rows.append(row)
         if self.lock_fd is not None:
             self.save()
         return {"source": f"{SOURCE}/k/617/", "active": self.active(), "parked": self.parked(),

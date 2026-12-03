@@ -395,6 +395,8 @@ class IntakeQueueTest(unittest.TestCase):
         self.assertEqual(result["readiness_comment_checks"], [key])
         self.assertEqual(result["review_comment_checks"], [])
         self.assertEqual(result["active"], [])
+        row = next(row for row in result["records"] if row["key"] == key)
+        self.assertEqual(row["parked_at"], self.worker.tickets[key]["parking"]["parked_at"])
 
         reply = {"comments": [{"id": "10", "text": "已用验收账号打开本单 Space"}]}
         with patch.object(self.tenant, "request", return_value=reply) as request:
@@ -492,6 +494,7 @@ class IntakeQueueTest(unittest.TestCase):
         self.assertEqual(next_worker.dispatch({"op": "status"})["parked"], [key])
         row = next(row for row in scan["records"] if row["key"] == key)
         self.assertEqual((row["state"], row["$revision"]), ("parked", "3"))
+        self.assertEqual(row["parked_at"], parked["parking"]["parked_at"])
         self.assertEqual(next_worker.tickets[key], parked)
         with self.assertRaisesRegex(queue.QueueError, "eligible lifecycle"):
             next_worker.reserve(self.plan_args())
