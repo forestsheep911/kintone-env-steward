@@ -166,22 +166,22 @@ export const deliveryPresets = [
   },
   {
     key: 'permissionAwareReport',
-    label: ['报表汇总与下钻遵守查看权限', '集計と明細に閲覧権限を反映', 'Apply viewing permissions to report totals and drilldowns'],
+    label: ['实时图表按查看权限汇总', '閲覧権限に応じてリアルタイム集計', 'Live totals scoped to the viewer’s access'],
     useCase: [
-      '适合各角色看同一报表，需要从数字找到实际明细。',
-      '同じグラフを複数の役割が使い、集計値から明細を確認する場合に。',
-      'For a shared report that opens the underlying records for each role.',
+      '适合门店或展区共用图表，各自查看有权读取的汇总和明细。',
+      '店舗やエリアでグラフを共有し、それぞれ閲覧できるレコードの集計と明細を確認する場合に。',
+      'For stores or areas that share a chart and need totals and drilldowns within their own access.',
     ],
     choices: { permissions: 'role' },
     defaults: [
-      '发布同一份原生柱图，用报表条件筛选业务数据，再按记录权限限制角色可见范围。',
-      '同じ標準の縦棒グラフを公開します。グラフの集計条件で業務データを絞り込み、レコードのアクセス権で役割ごとの閲覧範囲を設定します。',
-      'Publish one native column chart. Filter business data in the report and limit each role’s visibility through record permissions.',
+      '发布一张原生实时柱图，关闭定期汇总。用图表条件筛选业务数据，按记录权限限制各岗位的可见范围。',
+      '標準のリアルタイム縦棒グラフを公開し、定期レポートは無効にします。グラフの集計条件で対象を絞り、レコードのアクセス権で担当ごとの閲覧範囲を設定します。',
+      'Publish one native live column chart with periodic reporting disabled. Filter the business data in the chart and use record permissions to set each role’s visibility.',
     ],
     acceptance: [
-      '管理员和普通查看者分别从交付 Space 打开报表，逐组核对汇总值，并点击每组查看实际记录编号。验证一条可读但被报表筛掉的记录，以及一条符合条件但无权读取的记录。默认列表有自定义筛选时，加入一条符合报表条件但在默认列表范围外的样本，确认下钻仍能找到它。',
-      '管理者と一般の閲覧者がそれぞれ納品スペースからグラフを開き、グループごとに集計値と、クリックして開いた明細のレコード番号を確認します。閲覧可能で集計条件の対象外のレコードと、集計条件に該当する閲覧権限のないレコードも確認します。初期表示の一覧に独自の絞り込みがある場合は、グラフの条件に該当し、その一覧では表示されないサンプルを用意し、明細から開けることを確認します。',
-      'Open the report from the delivery Space as an administrator and a regular viewer. Check each group’s total and click each group to verify its record IDs. Include one readable record excluded by the report filter and one matching record excluded by permissions. If the default list applies a custom filter, include a sample that matches the report but falls outside the default list, and check that the drilldown includes it.',
+      '回读正式图表设置，确认定期汇总关闭。管理员和普通查看者分别从交付 Space 打开图表，逐组核对汇总值，并点击每组查看实际记录编号。验证一条可读但被报表筛掉的记录，以及一条符合条件但无权读取的记录。汇总字段有限制时，用无字段权限的普通账号确认有权记录仍可查阅、图表无汇总值。默认列表有自定义筛选时，加入一条符合报表条件但在默认列表范围外的样本，确认下钻仍能找到它。',
+      '公開済みのグラフ設定で定期レポートが無効であることを確認します。管理者と一般の閲覧者が納品スペースからグラフを開き、グループごとに集計値と、クリックして開いた明細のレコード番号を確認します。閲覧可能で集計対象外のレコードと、集計条件に該当する閲覧権限のないレコードも確認します。集計フィールドに制限がある場合は、フィールドの閲覧権限がない一般ユーザーで、許可されたレコードは開ける一方、グラフに集計値が表示されないことを確認します。初期表示の一覧に独自の絞り込みがある場合は、その一覧には表示されずグラフの条件を満たすサンプルが、明細で表示されることを確認します。',
+      'Check the published chart settings for disabled periodic reporting. As an administrator and a regular viewer, open the chart from the delivery Space, compare each group’s total, and click each group to verify its record IDs. Include one readable record excluded by the chart filter and one matching record excluded by permissions. If the aggregate field is restricted, sign in as a regular user without access to that field and verify that an allowed record opens and the chart shows no total. If the default view applies a custom filter, check that the drilldown still includes a matching record outside that view.',
     ],
   },
   {

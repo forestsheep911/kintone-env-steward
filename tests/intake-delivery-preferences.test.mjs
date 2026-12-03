@@ -143,8 +143,11 @@ test('only selected verified presets add defaults and acceptance checks to the r
   assert.deepEqual(resolveDeliveryPreferences({ presets: choices }).presets, ['lockAfterReview', 'permissionAwareReport']);
   const section = formatDeliveryPreferences({ presets: choices, testing: 'roles' });
   assert.match(section, /交付预设：复核通过后锁定内容\n默认做法：[^\n]+\n复验标准：[^\n]+/);
-  assert.match(section, /交付预设：报表汇总与下钻遵守查看权限\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.match(section, /交付预设：实时图表按查看权限汇总\n默认做法：[^\n]+\n复验标准：[^\n]+/);
+  assert.match(section, /默认做法：发布一张原生实时柱图，关闭定期汇总/);
+  assert.match(section, /复验标准：回读正式图表设置，确认定期汇总关闭/);
   assert.match(section, /逐组核对汇总值，并点击每组查看实际记录编号/);
+  assert.match(section, /无字段权限的普通账号确认有权记录仍可查阅、图表无汇总值/);
   assert.match(section, /符合报表条件但在默认列表范围外的样本，确认下钻仍能找到它/);
   assert.equal(section.match(/交付预设：/g).length, 2);
   assert.match(section, /测试深度：增加角色和例外场景/);
@@ -280,8 +283,8 @@ test('the shared stock preset carries the cross-app concurrency and retry checks
 
 test('omits the record-restricted report preset when app-only permissions are selected', () => {
   const presets = ['permissionAwareReport'];
-  assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /报表汇总与下钻遵守查看权限/);
-  assert.doesNotMatch(formatDeliveryPreferences({ presets, permissions: 'app' }), /报表汇总与下钻遵守查看权限/);
+  assert.match(formatDeliveryPreferences({ presets, permissions: 'role' }), /实时图表按查看权限汇总/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets, permissions: 'app' }), /实时图表按查看权限汇总/);
 });
 
 test('offers explicit app structure without changing requests that leave it automatic', () => {
