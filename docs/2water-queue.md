@@ -254,9 +254,13 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 ### 复用现有应用的表单和列表
 
-适合给另一个门店、展区或项目复用一个独立的原生 App。选定已发布的源 App，确认导出窗口只有该 App。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)
+适合给另一个门店、展区或项目复用一个原生 App 或一组相互关联的 App。选定已发布的源 App，核对导出窗口的应用清单。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)
 
-#47 从 App 11 复建 App 15，六个业务字段、布局和三个原生列表一致，复建时记录为零。默认应用权限包含 Everyone，记录权限为空。配置本单权限后，普通账号可读共用记录，直达库房记录被拒。两个 App 的三个视图 ID 恰好相同，交付首页使用目标 App 的完整地址。关联应用、用户或组织筛选和跨租户复建需另行验证。[工单 #47](https://2water.cybozu.com/k/617/show#record=47)
+#47 从 App 11 复建 App 15，六个业务字段、布局和三个原生列表一致，复建时记录为零。默认应用权限包含 Everyone，记录权限为空。配置本单权限后，普通账号可读共用记录，直达库房记录被拒。两个 App 的三个视图 ID 恰好相同，交付首页使用目标 App 的完整地址。用户或组织筛选和跨租户复建需另行验证。[工单 #47](https://2water.cybozu.com/k/617/show#record=47)
+
+#58 用一个原生 ZIP 把 #57 的设备档案和报修复建到同一开发租户的新 Space 23。导入后先回读两张正式 App：报修 35 的 Lookup 指向档案 36，档案 36 的关联列表指向报修 35，两边初始记录数均为零。补配新岗位权限和流程作业者后，制作和独立复验分组实测了手机登记、设备卡的权限隔离及结案后双端回读。使用有关联的模板时，在补配前保留初始的新 App ID、双向引用、匹配键和字段配置，再核对补配后的实际入口。[工单 #58](https://2water.cybozu.com/k/617/show#record=58) · [模板排除的权限和作业者设置](https://jp.kintone.help/k/en/app/setup/template/template_settings)
+
+来源基线、导入后初始配置、补配后的正式配置及收尾读回使用不同文件。开工时留存来源 App 的正式版本、关系、记录 ID 和修订号。脚本写入基线文件时要避免覆盖已有基线，收尾读取旧快照并另存结果。#58 的制作侧收尾脚本重复使用了开工文件名，独立复验使用此前封存的记录清单及 #57 的正式配置补足了来源比对。
 
 验收复建入口时，从交付 Space 的实际主题进入，逐个核对链接的租户、App ID 与已发布的视图 ID。#46、#47、#48 的 Space API 正文都为空，`attachedApps` 能核对应用归属，三个主题正文分别提供了各自的三份原生列表链接。模板复建 #47 保留了源列表的 ID，蓝图复建 #48 获得新列表 ID，两个目标均核对了完整路径。[获取 Space](https://kintone.dev/en/docs/kintone/rest-api/spaces/get-space/)
 

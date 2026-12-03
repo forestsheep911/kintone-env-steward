@@ -171,6 +171,9 @@ test('expects independent sign-ins and original ZIP handoff in the corresponding
   const section = formatDeliveryPreferences({ presets: ['roleSpecificLists', 'nativeAppTemplate'] });
   assert.match(section, /分别登录，在列表和详情页核对当前账号/);
   assert.match(section, /从交接路径重新打开 ZIP 并核对 SHA-256/);
+  assert.match(section, /分别保存来源基线和导入后的初始读回/);
+  assert.match(section, /在任何手工配置前核对双向引用是否已指向新 App ID/);
+  assert.match(section, /收尾用原基线核对来源/);
 });
 
 test('includes the observed mobile-to-report checks in the selected preset', () => {
