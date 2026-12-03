@@ -15,10 +15,18 @@ const presetDetailLabels = {
   defaults: ['默认做法', '標準の設定', 'Default approach'],
   acceptance: ['复验标准', '検証項目', 'Acceptance checks'],
 };
+const presetSearchLabel = ['搜索预设', 'プリセットを検索', 'Search presets'];
+const noPresetMatches = ['没有匹配的预设', '一致するプリセットはありません', 'No matching presets'];
 
 function DeliveryOptions({ draft, language }) {
   const [preferences, setPreferences] = useState(() => draft.values);
+  const [query, setQuery] = useState('');
   const languageIndex = languages.findIndex(({ id }) => id === language);
+  const terms = query.toLocaleLowerCase(language).trim().split(/\s+/).filter(Boolean);
+  const matchingPresets = new Set(deliveryPresets.filter(({ label, useCase }) => {
+    const text = `${label[languageIndex]} ${useCase[languageIndex]}`.toLocaleLowerCase(language);
+    return terms.every((term) => text.includes(term));
+  }).map(({ key }) => key));
 
   function setValues(values) {
     draft.values = values;
@@ -55,7 +63,29 @@ function DeliveryOptions({ draft, language }) {
             <Typography component="legend" variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
               {['按业务场景选择预设', '業務に合うプリセット', 'Presets by business scenario'][languageIndex]}
             </Typography>
-            {deliveryPresets.map(({ key, label, useCase, defaults, acceptance }) => (
+            <Box component="label" sx={{ display: 'grid', gap: 0.5, mb: 1 }}>
+              <Typography component="span" variant="body2">{presetSearchLabel[languageIndex]}</Typography>
+              <Box
+                component="input" type="search" value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+                }}
+                sx={{
+                  boxSizing: 'border-box', width: '100%', minHeight: 40, px: 1,
+                  border: '1px solid', borderColor: '#aebbd0', borderRadius: 0.5,
+                  bgcolor: 'background.paper', color: 'text.primary', font: 'inherit', fontSize: 14,
+                  '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 },
+                }}
+              />
+            </Box>
+            {!matchingPresets.size && (
+              <Typography role="status" variant="body2" color="text.secondary">
+                {noPresetMatches[languageIndex]}
+              </Typography>
+            )}
+            {deliveryPresets.filter(({ key }) => matchingPresets.has(key) || preferences.presets.includes(key))
+              .map(({ key, label, useCase, defaults, acceptance }) => (
               <Box
                 component="label" key={key} sx={{
                   display: 'flex', alignItems: 'flex-start', gap: 1, minHeight: 44, py: 0.5,
