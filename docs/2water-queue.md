@@ -329,6 +329,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 API 复验使用实际查记录的账号，以 `lang=user` 读取对应视图的筛选与排序，再用同一身份查询记录并核对 ID。语言词条单独从 `lang=zh`、`ja`、`en` 的设置回读。#42 的三语待处理视图都为 2141，筛选选项分别返回「待处理」「未対応」「Open」。复验账号固定简体中文时，直接用日英筛选查记录返回 400，切换请求头仍是该结果；用同一身份读取的筛选条件则查回记录 #1、#3、#4。三语原生页面的同一记录集合以普通角色实际操作为证。[获取列表设置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/get-views/) · [获取记录](https://kintone.dev/en/docs/kintone/rest-api/records/get-records/)
 
+### 把已有应用归入交付空间
+
+在试运行与交付 Space 之间移动已有 App 时，先保存应用、记录编号、旧链接、成员及引用的基线。按原生「更改应用的所属空间」逐张迁移。归属用正式应用元数据及两侧应用列表核对。搜索索引可能稍后更新。交付 Space 写明各应用用途、普通岗位入口和移回原空间的方法。[更改应用所属空间](https://jp.kintone.help/k/en/app/manage/changespace_app_belongsto) · [移动应用接口](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/move-app/)
+
+#70 在两个普通私有 Space 实测分段迁移、移回和再归并。设备档案 53 移到交付空间后，经办在两边分别验证发起巡检与 Lookup，取消后记录未新增。两个只读账号拥有相同 App 权限，各自只能打开所属空间内的原记录链接。恢复后原试运行账号重新可读，再次归并后交付账号可读。原 App、配置与原记录修订保留，经办另存的巡检从交付入口查得。[工单 #70](https://2water.cybozu.com/k/617/show#record=70)
+
 ### 先预演，再发布新版
 
 修改已发布应用的表单、算式或转单动作时，可以保留当前正式修订和对应草稿，先从「设置 → 操作管理 → 测试此应用」用虚构记录预演。记录源应用、Lookup 参照应用和 App Action 保存目标的实际入口。预演跨 App 保存时，核对本单授权的目标应用和演练编号。发布后用普通岗位重走正式路径，分别回读正式和测试样本。[原生应用动作测试](https://jp.kintone.help/k/en/app/manage/app_preview)

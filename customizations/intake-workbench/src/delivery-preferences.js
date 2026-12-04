@@ -440,6 +440,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeSpaceConsolidation',
+    label: ['把已有应用归入交付空间', '既存アプリを納品先スペースにまとめる', 'Bring existing apps into one delivery space'],
+    useCase: [
+      '适合整理已有应用，继续沿用原记录和使用入口。',
+      '既存のアプリを整理し、今のレコードとリンクを使い続けたい場合に。',
+      'For organizing existing apps while keeping their records and entry links.',
+    ],
+    defaults: [
+      '先核对现有应用、记录链接、引用关系及两边空间的成员。用原生所属空间设置移动原 App，交付首页说明各应用的用途。为迁移保留移回路径。',
+      '事前にアプリ、レコードへのリンク、参照関係、両スペースのメンバーを確認します。標準の所属スペース設定で既存のアプリを移し、納品先のトップで各アプリの用途を案内します。元のスペースに戻す手順も残します。',
+      'Check the existing apps, record links, dependencies, and membership in both spaces. Move the existing apps with the native space setting. Explain each app on the delivery space home and document how to move it back.',
+    ],
+    acceptance: [
+      '逐段回读应用归属、原 App 和记录编号。用普通账号核对同一旧链接的可访问范围和实际还在使用的引用或转单。使用获授权的样本实测移回后权限恢复，最终从交付空间跑一次正式操作。',
+      '各段階で所属スペースと元のアプリ・レコード番号を確認します。一般ユーザーで同じ旧リンクの閲覧範囲と、実際に使う参照や転記を確認します。許可されたサンプルで移動を戻してアクセス権の復旧を確認し、最後に納品先スペースから通常操作を試します。',
+      'Check app placement and original app and record IDs at each stage. Use regular accounts to verify access through the same old links and test the lookups or transfers in use. Rehearse the move back with authorized samples to verify access recovery, then run the regular workflow from the delivery space.',
+    ],
+  },
+  {
     key: 'nativePreviewRelease',
     label: ['先预演，再发布新版', '動作テストをしてから新版を公開', 'Test the draft before publishing'],
     useCase: [

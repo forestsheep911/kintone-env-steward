@@ -76,6 +76,13 @@ test('native category backfill retains original records and role access in the s
   assert.match(request, /两个普通岗位打开同一类别.*直达权限.*恢复后再导入/);
 });
 
+test('existing app move verifies original links and membership after recovery', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeSpaceConsolidation'] });
+  assert.match(request, /核对现有应用、记录链接、引用关系及两边空间的成员/);
+  assert.match(request, /原 App 和记录编号.*普通账号核对同一旧链接/);
+  assert.match(request, /实测移回后权限恢复.*交付空间跑一次正式操作/);
+});
+
 test('native preview acceptance checks the cross-app write and the live ordinary role', () => {
   const request = formatDeliveryPreferences({ presets: ['nativePreviewRelease'] });
   assert.match(request, /正式版和草稿的修订.*Lookup 使用正式参照数据/);
