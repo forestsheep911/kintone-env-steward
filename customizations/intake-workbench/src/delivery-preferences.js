@@ -325,6 +325,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'mobileQueueNativeReview',
+    label: ['手机查待办，电脑原生复核', 'モバイルで確認待ちを探し、PCの標準画面で確認', 'Find open items on mobile and review on desktop'],
+    useCase: [
+      '适合现场频繁按编号找待办，主管回电脑复核并核对分组数量的业务。',
+      '現場で番号から確認待ちの記録を探し、担当者がPCで確認してグループ別の件数を照合する業務に。',
+      'For field teams that look up open items by number and reviewers who check records and grouped totals on desktop.',
+    ],
+    choices: { appStructure: 'single', workflow: 'approval', permissions: 'role', code: 'custom', ui: 'native', mobile: 'dedicated' },
+    defaults: [
+      '只定制手机待办入口，支持编号查找和分页。保留原生录入、详情、电脑复核和图表。按记录权限返回本岗位可读数据。Space 首页给出手机待办、原生备选入口、电脑列表和图表，原生手机列表可返回待办。复核动作只授权给复核员。',
+      'モバイルの確認待ち画面だけをカスタマイズし、番号検索と追加読み込みを用意します。登録、詳細、PCでの確認、グラフは標準画面を使います。レコードの閲覧権限に従って表示します。スペースのトップからモバイルの確認待ち、標準モバイル一覧、PC一覧とグラフに移動できます。標準モバイル一覧から確認待ち画面に戻れます。確認アクションは確認担当者に限ります。',
+      'Customize only the mobile work queue, with exact-number search and pagination. Keep native entry, details, desktop review, and charts. Use record permissions for the queue. Link the mobile queue, native mobile fallback, desktop work list, and chart from the Space. Let users return to the queue from the native mobile list. Restrict the review action to reviewers.',
+    ],
+    acceptance: [
+      '用两个普通岗位核对编号查找和原生详情权限。实点两个窄屏尺寸，检查长文本换行与原生入口往返。手机新增一条，电脑从原生列表复核同一记录 ID。图表分组先增加 1、复核后恢复原数，实点下钻核对新单和较早记录。复核后手机待办移除新单，从原生全部可读仍能打开。记录设备和入口，说明移除手机版自定义后的原生用法。',
+      '2つの一般ユーザーで番号検索と標準詳細画面の閲覧範囲を確認します。2つの狭い画面幅で長い文章の折り返しと標準一覧との往復を確認します。モバイルで1件追加し、PCの標準一覧から同じレコード番号を確認します。グループの件数が1件増え、確認後に元に戻ることを確かめます。グラフをクリックして追加レコードと古い対象レコードを照合します。確認後はモバイルの確認待ちから外れ、標準の全件一覧で開けることを確認します。端末と入口を記録し、モバイルのカスタマイズを外した後の標準画面の使い方を案内します。',
+      'Use two regular roles to check number search and access to native record details. At two narrow viewport sizes, verify that long text wraps and users can move between the queue and the native list. Add an item on mobile and review the same record ID from the native desktop list. Its chart group increases by one and returns to baseline after review. Drill down to check the new record and older matching records. The reviewed item leaves the mobile queue and remains available in the native all-records list. Record the devices and entry points tested, and document the native workflow after removing the mobile customization.',
+    ],
+  },
+  {
     key: 'nativeGroupedForm',
     label: ['手机填多行明细，电脑补备注', 'モバイルで明細を入力し、PCで補足を追記', 'Enter line items on mobile, add notes on desktop'],
     useCase: [

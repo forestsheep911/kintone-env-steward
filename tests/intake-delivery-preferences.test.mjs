@@ -232,6 +232,23 @@ test('expects independent sign-ins and original ZIP handoff in the corresponding
   assert.match(section, /收尾用原基线核对来源/);
 });
 
+test('mobile queue keeps desktop review native and verifies the same record through the chart', () => {
+  const key = 'mobileQueueNativeReview';
+  const selection = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(selection.ui, 'native');
+  assert.equal(selection.mobile, 'dedicated');
+  assert.equal(selection.code, 'custom');
+  assert.equal(selection.permissions, 'role');
+  const section = formatDeliveryPreferences({ presets: [key], ...selection });
+  assert.match(section, /只定制手机待办入口.*保留原生录入、详情、电脑复核和图表/);
+  assert.match(section, /两个普通岗位.*两个窄屏尺寸.*同一记录 ID/);
+  assert.match(section, /先增加 1、复核后恢复原数，实点下钻核对新单和较早记录/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets: [key], mobile: 'native' }), /手机查待办，电脑原生复核/);
+  const { acceptance } = deliveryPresets.find(({ key: presetKey }) => presetKey === key);
+  assert.match(acceptance[1], /同じレコード番号.*古い対象レコード/);
+  assert.match(acceptance[2], /same record ID.*returns to baseline after review/);
+});
+
 test('includes the observed mobile-to-report checks in the selected preset', () => {
   const section = formatDeliveryPreferences({ presets: ['nativeMobileIntake'] });
   assert.match(section, /手机入口、待跟进列表、全部记录和分组计数报表/);
