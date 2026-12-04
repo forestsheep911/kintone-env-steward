@@ -459,6 +459,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeWorkflowCutover',
+    label: ['审批改版时接续旧待办', '承認フロー変更時に処理中の申請を引き継ぐ', 'Finish open requests through an approval change'],
+    useCase: [
+      '适合修改正在使用的审批流程，让在办件继续由原岗位处理，新申请走新版流程。',
+      '運用中の承認フローを変更し、処理中の申請は従来の担当者が引き継ぎ、新規申請は新しいフローで進める場合に。',
+      'For changing a live approval process while existing requests stay with their current assignees and new requests follow the updated route.',
+    ],
+    defaults: [
+      '发布前保存同一 App 的流程设置、在办和已归档样本。为新申请启用新入口，为旧在办保留原状态、办理动作和待办视图。按岗位说明两条路线，旧待办清零后撤下 Space 首页的旧快捷入口。',
+      '公開前に同じアプリのプロセス設定と、処理中・完了済みのサンプルを記録します。新規申請には新しい経路を使い、処理中の申請には従来のステータス、アクション、一覧を残します。担当者別に案内し、旧フローの未処理件数がゼロになってからスペースのトップにある旧リンクを外します。',
+      'Before publishing, capture the same app’s process settings and samples of open and archived requests. Enable the new route for new requests. Keep the legacy status, action, and worklist available to current assignees. Explain both routes by role, then remove the old shortcut from the space home when its queue reaches zero.',
+    ],
+    acceptance: [
+      '发布后先回读原记录编号、状态、作业者、修订和历史。用普通岗位分别走完旧件和新件，检查待办和可用动作。旧待办清零后，从 Space 首页验证新入口，并用原链接打开旧视图和历史。',
+      '公開後に元のレコード番号、ステータス、作業者、リビジョン、履歴を確認します。一般ユーザーで旧申請と新申請をそれぞれ処理し、一覧と利用できるアクションを確認します。旧フローの未処理件数がゼロになったら、スペースのトップから新しい入口を開き、元のリンクから旧一覧と履歴も確認します。',
+      'After publishing, check the original record IDs, statuses, assignees, revisions, and history. Use regular role accounts to finish old and new requests and verify their worklists and available actions. Once the legacy queue is empty, open the active links from the space home and use the original links to open the old view and history.',
+    ],
+  },
+  {
     key: 'nativePreviewRelease',
     label: ['先预演，再发布新版', '動作テストをしてから新版を公開', 'Test the draft before publishing'],
     useCase: [

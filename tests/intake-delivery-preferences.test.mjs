@@ -90,6 +90,13 @@ test('native preview acceptance checks the cross-app write and the live ordinary
   assert.match(request, /发布同一草稿.*普通岗位.*预览源记录未进入正式列表/);
 });
 
+test('approval cutover keeps open requests actionable until the legacy queue is empty', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeWorkflowCutover'] });
+  assert.match(request, /为新申请启用新入口.*为旧在办保留原状态、办理动作和待办视图/);
+  assert.match(request, /用普通岗位分别走完旧件和新件/);
+  assert.match(request, /旧待办清零后.*原链接打开旧视图和历史/);
+});
+
 test('identity presets carry early sign-in and actual role checks into browser acceptance', () => {
   const request = formatDeliveryPreferences({ presets: ['organizationAccess', 'csvOnboarding'] });
   assert.match(request, /需要网页验收时，建号后尽早用这三个账号分别试登录.*各角色的列表和详情/);
