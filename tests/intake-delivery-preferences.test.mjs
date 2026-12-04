@@ -76,6 +76,13 @@ test('native category backfill retains original records and role access in the s
   assert.match(request, /两个普通岗位打开同一类别.*直达权限.*恢复后再导入/);
 });
 
+test('native subtable import checks the upload file and preserves unrelated record contents', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeSubtableCsvUpdate'] });
+  assert.match(request, /核对修订和实际待上传文件摘要.*本批暂停编辑/);
+  assert.match(request, /只映射记录编号和目标子表全部字段.*保留主字段及其它子表/);
+  assert.match(request, /重复导入不新增重复明细.*恢复后再重放/);
+});
+
 test('existing app move verifies original links and membership after recovery', () => {
   const request = formatDeliveryPreferences({ presets: ['nativeSpaceConsolidation'] });
   assert.match(request, /核对现有应用、记录链接、引用关系及两边空间的成员/);

@@ -125,6 +125,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeSubtableCsvUpdate',
+    label: ['用 CSV 补录已有记录的子表', 'CSVで既存レコードのテーブルを補記', 'Update existing subtable rows from CSV'],
+    useCase: [
+      '适合批量更正或追加已有交接单、盘点单的部分明细，保留现场已填的其它内容。',
+      '引き継ぎ票や棚卸票の一部の明細を一括で訂正・追加し、現場で入力済みの内容を残したい場合に。',
+      'For correcting or appending a few lines on existing handovers or inventory counts while preserving other entries made in the field.',
+    ],
+    choices: { permissions: 'role' },
+    defaults: [
+      '以原记录编号和业务明细编号定位，从最新快照合并增量并生成目标子表的完整 CSV。导入前核对修订和实际待上传文件摘要，约定本批暂停编辑。只映射记录编号和目标子表全部字段，保留主字段及其它子表，交付恢复文件的生成方法。',
+      '元のレコード番号と明細番号を使い、最新のスナップショットに差分を反映して対象テーブルの全行を含むCSVを作ります。対象レコードの編集を止め、読み込み前にリビジョンと実際に読み込むファイルのハッシュを確認します。レコード番号と対象テーブルの全項目だけを対応付け、テーブル外の項目や他のテーブルを残します。復元用ファイルの作り方も案内します。',
+      'Match by original record number and business line ID. Merge changes into the latest snapshot to produce a CSV containing all rows and fields for the target table. Pause edits to the affected records and verify their revisions and the actual upload file hash. Map only Record Number and every field of the target table. Document how to generate the recovery file.',
+    ],
+    acceptance: [
+      '用普通岗位实测，过期修订和错文件均拒绝，正确文件由台账员从原生入口导入。对照原记录编号、未改行、现场补记、其它子表及未入批记录。重复导入不新增重复明细，按原批次恢复后再重放。以业务明细编号核对内容，记录原生行 ID 的实际变化。',
+      '一般ユーザーで、古いリビジョンや違うファイルが拒否され、台帳担当が標準画面から正しいファイルを読み込めることを確認します。元のレコード番号、変更対象外の行、現場での追記、別テーブル、対象外レコードを照合します。同じファイルを再度読み込んで明細が重複しないことを確認し、復元後に再適用します。明細番号で内容を照合し、標準の行IDの変化も記録します。',
+      'Use regular role accounts to verify stale revisions and wrong files are rejected and that the ledger operator can import a valid file through the native screen. Check original record numbers, unchanged rows, onsite notes, other tables, and out-of-batch records. Repeat the import without duplicating lines, then restore and replay the batch. Compare contents by business line ID and record any changes in native row IDs.',
+    ],
+  },
+  {
     key: 'roleSpecificLists',
     label: ['各岗位从自己的待办列表开始', '担当ごとに専用の作業一覧から始める', 'Give each role its own work list'],
     useCase: [
