@@ -527,14 +527,14 @@ export const deliveryPresets = [
       'For changing a live approval process while existing requests stay with their current assignees and new requests follow the updated route.',
     ],
     defaults: [
-      '发布前保存同一 App 的流程设置、在办和已归档样本。为新申请启用新入口，为旧在办保留原状态、办理动作和待办视图。按岗位说明两条路线，旧待办清零后撤下 Space 首页的旧快捷入口。',
-      '公開前に同じアプリのプロセス設定と、処理中・完了済みのサンプルを記録します。新規申請には新しい経路を使い、処理中の申請には従来のステータス、アクション、一覧を残します。担当者別に案内し、旧フローの未処理件数がゼロになってからスペースのトップにある旧リンクを外します。',
-      'Before publishing, capture the same app’s process settings and samples of open and archived requests. Enable the new route for new requests. Keep the legacy status, action, and worklist available to current assignees. Explain both routes by role, then remove the old shortcut from the space home when its queue reaches zero.',
+      '发布前保存同一 App 的流程设置、在办和已归档样本。为新申请启用新入口，为旧在办保留原状态、办理动作和待办视图。按岗位说明两条路线，旧待办清零后撤下 Space 首页的旧快捷入口。需要回退时，先核对新版各状态的在办数。恢复新申请的旧提交入口，保留新版在办的状态、执行者、动作和视图。',
+      '公開前に同じアプリのプロセス設定と、処理中・完了済みのサンプルを記録します。新規申請には新しい経路を使い、処理中の申請には従来のステータス、アクション、一覧を残します。担当者別に案内し、旧フローの未処理件数がゼロになってからスペースのトップにある旧リンクを外します。切り戻す場合は、新フローの各ステータスに残る申請を先に数えます。新規申請の入口を旧フローに戻し、処理中の申請には新フローのステータス、作業者、アクション、一覧を残します。',
+      'Before publishing, capture the same app’s process settings and samples of open and archived requests. Enable the new route for new requests. Keep the legacy status, action, and worklist available to current assignees. Explain both routes by role, then remove the old shortcut from the space home when its queue reaches zero. To roll back, first count open requests in each new status. Restore the legacy submission route for new requests. Keep the updated states, assignees, actions, and worklists for requests already on the new route.',
     ],
     acceptance: [
-      '发布后先回读原记录编号、状态、作业者、修订和历史。用普通岗位分别走完旧件和新件，检查待办和可用动作。旧待办清零后，从 Space 首页验证新入口，并用原链接打开旧视图和历史。',
-      '公開後に元のレコード番号、ステータス、作業者、リビジョン、履歴を確認します。一般ユーザーで旧申請と新申請をそれぞれ処理し、一覧と利用できるアクションを確認します。旧フローの未処理件数がゼロになったら、スペースのトップから新しい入口を開き、元のリンクから旧一覧と履歴も確認します。',
-      'After publishing, check the original record IDs, statuses, assignees, revisions, and history. Use regular role accounts to finish old and new requests and verify their worklists and available actions. Once the legacy queue is empty, open the active links from the space home and use the original links to open the old view and history.',
+      '发布后先回读原记录编号、状态、作业者、修订和历史。用普通岗位分别走完旧件和新件，检查待办和可用动作。旧待办清零后，从 Space 首页验证新入口，并用原链接打开旧视图和历史。回退演练中，先用正式回读核对原记录和历史保持，再用普通岗位确认新申请只走旧路线、新版存量仍可逐段办理。新版待办清零后撤首页快捷入口，并验证原视图和已归档历史仍可打开。',
+      '公開後に元のレコード番号、ステータス、作業者、リビジョン、履歴を確認します。一般ユーザーで旧申請と新申請をそれぞれ処理し、一覧と利用できるアクションを確認します。旧フローの未処理件数がゼロになったら、スペースのトップから新しい入口を開き、元のリンクから旧一覧と履歴も確認します。切り戻しの演習では、公開後にレコードと履歴に変化がないことを確認します。一般ユーザーで新規申請が旧経路に入り、新フローの処理中案件をそれぞれ完了できることを試します。新フローの待ち件数がゼロになってからトップのリンクを外し、元の一覧と完了済みの履歴を開きます。',
+      'After publishing, check the original record IDs, statuses, assignees, revisions, and history. Use regular role accounts to finish old and new requests and verify their worklists and available actions. Once the legacy queue is empty, open the active links from the space home and use the original links to open the old view and history. In a rollback rehearsal, read back the original records and history after publishing. Use regular roles to verify that new requests follow the legacy route and open requests on the new route can finish. When the new queue is empty, remove its space shortcut and verify the original worklist links and archived history.',
     ],
   },
   {

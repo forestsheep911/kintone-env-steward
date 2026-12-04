@@ -112,6 +112,8 @@ test('approval cutover keeps open requests actionable until the legacy queue is 
   assert.match(request, /为新申请启用新入口.*为旧在办保留原状态、办理动作和待办视图/);
   assert.match(request, /用普通岗位分别走完旧件和新件/);
   assert.match(request, /旧待办清零后.*原链接打开旧视图和历史/);
+  assert.match(request, /新版各状态的在办数.*保留新版在办的状态、执行者、动作和视图/);
+  assert.match(request, /新申请只走旧路线、新版存量仍可逐段办理.*原视图和已归档历史仍可打开/);
 });
 
 test('identity presets carry early sign-in and actual role checks into browser acceptance', () => {
