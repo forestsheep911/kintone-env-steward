@@ -462,6 +462,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeReadOnlyApiToken',
+    label: ['给外部系统只读数据入口', '外部連携に読み取り専用のデータ入口を用意', 'Give an external system read-only data access'],
+    useCase: [
+      '适合外部工具查询一个 App 的资料或业务记录。需要先明确哪些记录可以通过这个入口读取。',
+      '外部ツールが一つのアプリの資料や業務レコードを参照する場合に。連携から参照できるレコードの範囲を事前に決めます。',
+      'For integrations that look up reference data or records from one app. Decide up front which records the integration can read.',
+    ],
+    defaults: [
+      '用原生 App API 令牌，只开查看记录。分别确认令牌和普通账号的读取范围，再确定对外读取哪些数据。保存配置后更新 App。凭据通过约定的受控方式交接，交付说明记录用途、管理人和撤销路径。',
+      'アプリ標準のAPIトークンを使い、レコード閲覧だけを許可します。トークンと一般ユーザーで閲覧範囲を個別に確認してから、連携するデータを決めます。設定を保存してアプリを更新します。認証情報は合意した方法で受け渡し、用途、管理担当者、失効手順を記録します。',
+      'Use a native App API token with record viewing only. Check the actual scope of the token and of a regular account before deciding what the integration may read. Save and publish the app settings. Hand over credentials through the agreed secure channel and document the purpose, owner, and revocation steps.',
+    ],
+    acceptance: [
+      '用同两条虚构记录分别测试普通账号和只读令牌，记录实际读取范围。用令牌尝试更新一条样本，核对请求被拒且内容和修订保持。删除演练令牌并更新 App，复测旧令牌读取失败、普通账号仍可查阅获准的样本。证据只记录 App 修订、记录 ID、状态码和错误码。',
+      '同じ2件のテストレコードで一般ユーザーと閲覧専用トークンの参照範囲を確かめます。トークンによる更新が拒否され、内容とリビジョンが保持されることを確認します。検証用トークンを削除してアプリを更新し、旧トークンでは参照できず、一般ユーザーは許可されたレコードを引き続き閲覧できることを確かめます。記録には公開リビジョン、レコード番号、HTTPステータス、エラーコードを残します。',
+      'Use the same two test records to compare a regular account with the read-only token. Check that the token cannot update a sample and that the data and revision remain unchanged. Remove the trial token and publish, then verify the old token fails while the regular account still reads its allowed sample. Keep app revisions, record IDs, HTTP statuses, and error codes as evidence.',
+    ],
+  },
+  {
     key: 'uniqueBusinessNumber',
     label: ['同一业务编号只登记一次', '同じ業務番号は一度だけ登録', 'Allow one record per business ID'],
     useCase: [

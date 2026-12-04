@@ -297,6 +297,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #77 用四个普通岗位和独立的三条样本复验。调度员在「全部」看到三条新增通知。维修员在「全部」及「与我相关」收到可读的紧急单和后来转为紧急的原单。指定同一负责人的越区紧急单没有通知，按 ID 打开也被拒。观察员可以查看有权限的样本，未收到定向通知。普通改紧急后，新增通知数及待处理图表分组不变。验收关闭「仅显示未读」核对通知，记录标题、收件账号和通知详情指向的记录 ID。若需要停用，撤下本单两条规则并发布，再回读两种配置。[工单 #77](https://2water.cybozu.com/k/617/show#record=77) · [交付 Space 43](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/43)
 
+### 给外部系统只读数据入口
+
+适合单个 App 提供数据查询。用原生 App API 令牌只开「查看记录」，保存后更新本 App。确认令牌实际能查的记录适合交给该整合，特别是同 App 内有按岗、按区或按字段限制的数据时。中国站说明 API 令牌权限优先于 App、记录和字段权限。要求整合只接触部分数据时，先确定对外提供的数据范围及在 App 层如何隔离，并实测。令牌值走约定的凭据渠道，交付保留用途、管理人和撤销路径。[中国站 API 令牌说明](https://cn.kintone.help/k/zh/app/api/api_token)
+
+#78 在同一私有 App 配置 A、B 两笔样本。普通账号读 A 返回 200，读 B 返回 403 / CB_NO02。独立令牌在 App 修订 11 读两笔均返回 200，更新返回 403 / GAIA_NO01，数据及记录修订保持。删除试验令牌并发布修订 12 后，原令牌对两笔均返回 400 / GAIA_IA02，普通账号仍按原范围读取。正式令牌页回读为空。复用时沿用同一组记录、同一读取端点和授权／拒写／撤销三阶段的验收。[工单 #78](https://2water.cybozu.com/k/617/show#record=78) · [交付 Space 44](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/44)
+
 ### 复用现有应用的表单和列表
 
 适合给另一个门店、展区或项目复用一个原生 App 或一组相互关联的 App。选定已发布的源 App，核对导出窗口的应用清单。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)

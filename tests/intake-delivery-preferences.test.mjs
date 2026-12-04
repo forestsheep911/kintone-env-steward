@@ -352,6 +352,15 @@ test('carries positive and negative checks for native dispatch notifications', (
   assert.match(section, /核对全部和与我相关两页、记录 ID、岗位列表与图表计数/);
 });
 
+test('carries token and ordinary account checks into a read-only integration request', () => {
+  const section = formatDeliveryPreferences({ presets: ['nativeReadOnlyApiToken'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /给外部系统只读数据入口/);
+  assert.match(section, /分别确认令牌和普通账号的读取范围/);
+  assert.match(section, /请求被拒且内容和修订保持/);
+  assert.match(section, /删除演练令牌并更新 App/);
+  assert.match(section, /普通账号仍可查阅获准的样本/);
+});
+
 test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
   const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
   assert.match(numberOnly, /在途时间重叠的新建请求/);
