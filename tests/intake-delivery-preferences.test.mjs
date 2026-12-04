@@ -83,6 +83,13 @@ test('native subtable import checks the upload file and preserves unrelated reco
   assert.match(request, /重复导入不新增重复明细.*恢复后再重放/);
 });
 
+test('guarded subtable updates require whole-batch conflict rejection and receipt-based recovery', () => {
+  const request = formatDeliveryPreferences({ presets: ['guardedSubtableBatch'] });
+  assert.match(request, /按预览修订将目标子表与唯一批次回执一次提交/);
+  assert.match(request, /平台整批拒绝且没有新回执/);
+  assert.match(request, /普通删除被拒、恢复生成失败清除确认/);
+});
+
 test('existing app move verifies original links and membership after recovery', () => {
   const request = formatDeliveryPreferences({ presets: ['nativeSpaceConsolidation'] });
   assert.match(request, /核对现有应用、记录链接、引用关系及两边空间的成员/);

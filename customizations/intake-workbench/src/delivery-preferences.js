@@ -145,6 +145,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'guardedSubtableBatch',
+    label: ['不停编辑时批量更正子表', '編集を止めずに複数レコードのテーブルを訂正', 'Batch-update subtables while people keep editing'],
+    useCase: [
+      '适合现场持续录入、台账员要同时更正多张旧单的业务。',
+      '現場入力を続けながら、台帳担当が複数の既存レコードの明細をまとめて訂正する場合に。',
+      'For ledger teams that need to correct several existing records while other staff continue entering data.',
+    ],
+    choices: { appStructure: 'multiple', code: 'custom', permissions: 'role' },
+    defaults: [
+      '在交付 Space 放业务台账和更正批次。先给普通岗位预览各记录修订和明细差异，确认时按预览修订将目标子表与唯一批次回执一次提交。保留现有行 ID；普通更正只改值或追加。恢复从原回执生成，回执变化或生成失败时使旧确认失效。',
+      '納品スペースに業務台帳と訂正履歴のアプリを置きます。各レコードのリビジョンと明細の差分を確認し、確認時にそのリビジョンで対象テーブルと一意の取込履歴を一括登録します。既存の行IDを維持し、通常の訂正は値の変更または行の追加に限ります。復元内容は元の履歴から生成し、履歴の指定が変わるか生成に失敗したときは前回の確認を無効にします。',
+      'Put the ledger and batch receipts in one delivery Space. Preview each record revision and line change. On confirmation, submit the target tables and a unique receipt in one transaction using the previewed revisions. Keep existing row IDs. Normal corrections can change values or add rows. Generate reversals from the original receipt and invalidate confirmation if the receipt changes or generation fails.',
+    ],
+    acceptance: [
+      '两个普通会话实测，预览两张后修改其中一张，确认平台整批拒绝且没有新回执。重新预览后确认，核对现场补记、原行 ID 和其它子表。跨会话同号同内容返回原回执，同号异内容拒绝。核对普通删除被拒、恢复生成失败清除确认，再用原回执恢复并重放。',
+      '一般ユーザーの2セッションで、2件のプレビュー後に片方を編集し、一括処理全体が拒否されて履歴も増えないことを確認します。再プレビューして確定し、現場での追記、元の行ID、別テーブルを照合します。別セッションで同じ番号と内容なら元の履歴を開き、同じ番号で内容が異なる場合は拒否されることを確認します。通常処理での削除と、復元生成に失敗した後の確定を拒否し、元の履歴から復元・再適用できることを確認します。',
+      'Use two regular sessions. Preview two records, edit one, and verify that the platform rejects the whole batch without creating a receipt. Preview again and check onsite notes, original row IDs, and the untouched table after confirmation. In a fresh session, the same batch and input return the original receipt, while different input is rejected. Check that ordinary deletion and confirmation after a failed reversal are blocked, then restore from the original receipt and replay.',
+    ],
+  },
+  {
     key: 'roleSpecificLists',
     label: ['各岗位从自己的待办列表开始', '担当ごとに専用の作業一覧から始める', 'Give each role its own work list'],
     useCase: [
