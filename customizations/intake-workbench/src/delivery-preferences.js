@@ -154,14 +154,14 @@ export const deliveryPresets = [
     ],
     choices: { appStructure: 'multiple', code: 'custom', permissions: 'role' },
     defaults: [
-      '在交付 Space 放业务台账和更正批次。先给普通岗位预览各记录修订和明细差异，确认时按预览修订将目标子表与唯一批次回执一次提交。保留现有行 ID；普通更正只改值或追加。恢复从原回执生成，回执变化或生成失败时使旧确认失效。',
-      '納品スペースに業務台帳と訂正履歴のアプリを置きます。各レコードのリビジョンと明細の差分を確認し、確認時にそのリビジョンで対象テーブルと一意の取込履歴を一括登録します。既存の行IDを維持し、通常の訂正は値の変更または行の追加に限ります。復元内容は元の履歴から生成し、履歴の指定が変わるか生成に失敗したときは前回の確認を無効にします。',
-      'Put the ledger and batch receipts in one delivery Space. Preview each record revision and line change. On confirmation, submit the target tables and a unique receipt in one transaction using the previewed revisions. Keep existing row IDs. Normal corrections can change values or add rows. Generate reversals from the original receipt and invalidate confirmation if the receipt changes or generation fails.',
+      '在交付 Space 放业务台账和更正批次。提供可下载的 Excel 模板，按原工作表、行列指明错误。换文件、清除文件或修改批次号时撤销旧确认。预览记录修订与明细差异，确认时按预览修订将目标子表与唯一批次回执一次提交。普通更正只改值或追加，保留原行 ID。恢复从原回执生成，回执变化或生成失败时撤销旧确认。',
+      '納品スペースに業務台帳と訂正履歴を置きます。ダウンロードできるExcelテンプレートを用意し、エラーは元のシート名、行、列を表示します。ファイルの差し替え、消去、バッチ番号の変更時に確定を無効にします。各レコードのリビジョンと明細の差分をプレビューし、そのリビジョンで対象テーブルと一意の取込履歴を一括登録します。既存の行IDを維持し、通常の訂正は値の変更と行の追加に限ります。元の履歴から復元し、参照先の変更や生成失敗時には確定を無効にします。',
+      'Put the ledger and batch receipts in one delivery Space. Provide a downloadable Excel template and report errors by original sheet, row, and column. Invalidate confirmation when the file is replaced or cleared, or the batch number changes. Preview record revisions and line changes, then submit the target tables and a unique receipt in one transaction using those revisions. Preserve existing row IDs. Normal corrections can change values or add rows. Generate reversals from the original receipt and invalidate confirmation if the receipt changes or generation fails.',
     ],
     acceptance: [
-      '两个普通会话实测，预览两张后修改其中一张，确认平台整批拒绝且没有新回执。重新预览后确认，核对现场补记、原行 ID 和其它子表。跨会话同号同内容返回原回执，同号异内容拒绝。核对普通删除被拒、恢复生成失败清除确认，再用原回执恢复并重放。',
-      '一般ユーザーの2セッションで、2件のプレビュー後に片方を編集し、一括処理全体が拒否されて履歴も増えないことを確認します。再プレビューして確定し、現場での追記、元の行ID、別テーブルを照合します。別セッションで同じ番号と内容なら元の履歴を開き、同じ番号で内容が異なる場合は拒否されることを確認します。通常処理での削除と、復元生成に失敗した後の確定を拒否し、元の履歴から復元・再適用できることを確認します。',
-      'Use two regular sessions. Preview two records, edit one, and verify that the platform rejects the whole batch without creating a receipt. Preview again and check onsite notes, original row IDs, and the untouched table after confirmation. In a fresh session, the same batch and input return the original receipt, while different input is rejected. Check that ordinary deletion and confirmation after a failed reversal are blocked, then restore from the original receipt and replay.',
+      '用混有坏行的 Excel 样本实测，错误准确定位且整批不可提交。换文件立即撤销确认，读取过程中改批次号仍能读完。两普通会话预览两张后修改其中一张，确认平台整批拒绝且没有新回执。重新预览提交，核对现场补记、原行 ID 和其它子表。重登后改文件名和列顺序，同号同内容返回原回执，同号异内容拒绝。核对普通删除被拒、恢复生成失败清除确认，再用原回执恢复并重放。数量 0 以正式回读核对。',
+      '有効行とエラー行が混在するExcelで、エラー位置が正しく表示され、バッチ全体を確定できないことを確認します。ファイルを替えると確定が無効になり、読込中にバッチ番号を変えてもファイルの読込が完了します。一般ユーザーの2セッションで、2件のプレビュー後に片方を編集し、一括処理が拒否されて履歴が増えないことを確認します。再プレビューして確定し、現場での追記、元の行ID、別テーブルを照合します。再ログイン後にファイル名と列順を変え、同じ番号と内容で元の履歴を開けること、同じ番号で異なる内容は拒否されることを確認します。通常処理での削除と復元生成失敗後の確定を拒否し、元の履歴から復元・再適用します。数量0は保存したレコードを読み直して確認します。',
+      'Use an Excel sample containing valid and invalid rows. Check the error locations and verify the entire file is blocked. Confirm that replacing a file invalidates confirmation at once and that changing the batch number during reading still lets the file finish loading. Use two regular sessions to preview two records, edit one, and verify whole-batch rejection without a receipt. Preview again, confirm, and check onsite notes, original row IDs, and the untouched table. After signing in again, rename the file and reorder columns. The same batch number and content open the original receipt. Different content with that number is rejected. Verify that ordinary deletion and confirmation after a failed reversal are blocked, then restore from the original receipt and replay. Read back the saved quantity of zero.',
     ],
   },
   {

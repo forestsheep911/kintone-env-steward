@@ -88,6 +88,9 @@ test('guarded subtable updates require whole-batch conflict rejection and receip
   assert.match(request, /按预览修订将目标子表与唯一批次回执一次提交/);
   assert.match(request, /平台整批拒绝且没有新回执/);
   assert.match(request, /普通删除被拒、恢复生成失败清除确认/);
+  assert.match(request, /Excel 模板.*按原工作表、行列指明错误/);
+  assert.match(request, /换文件立即撤销确认，读取过程中改批次号仍能读完/);
+  assert.match(request, /改文件名和列顺序，同号同内容返回原回执.*数量 0 以正式回读核对/);
 });
 
 test('existing app move verifies original links and membership after recovery', () => {
