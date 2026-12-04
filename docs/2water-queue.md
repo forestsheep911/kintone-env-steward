@@ -291,6 +291,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #52 的制作轮及独立复验轮分别安排未来时点和独立样本。两轮均只有负责人收到可读的待复查记录提醒，点击进入同一记录。已完成样本、非收件人和无查看权限的指定负责人本轮未收到提醒。独立复验在北京时间 01:30 触发，通知显示 01:32，01:40 后再次核对仍只到一条。复验沿用这三个反例，并记录两名普通账号的触发前基线、实收时间、记录 ID 和发布修订。临时测试规则还原后回读正式配置，确认没有本轮待触发的样本。[工单 #52](https://2water.cybozu.com/k/617/show#record=52)
 
+### 原生新增通知与记录条件通知
+
+适合调度岗位需要掌握每张新单、处理岗位只关心自己有权查看的紧急待办。应用通知只配置新增事件，并发给值班调度。记录条件通知选取紧急待处理记录，收件人从负责人字段取得。Space 说明待处理与紧急列表的可见范围、图表和站内通知入口。[应用通知 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-general-notification-settings/) · [记录条件通知 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/update-per-record-notification-settings/)
+
+#77 用四个普通岗位和独立的三条样本复验。调度员在「全部」看到三条新增通知。维修员在「全部」及「与我相关」收到可读的紧急单和后来转为紧急的原单。指定同一负责人的越区紧急单没有通知，按 ID 打开也被拒。观察员可以查看有权限的样本，未收到定向通知。普通改紧急后，新增通知数及待处理图表分组不变。验收关闭「仅显示未读」核对通知，记录标题、收件账号和通知详情指向的记录 ID。若需要停用，撤下本单两条规则并发布，再回读两种配置。[工单 #77](https://2water.cybozu.com/k/617/show#record=77) · [交付 Space 43](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/43)
+
 ### 复用现有应用的表单和列表
 
 适合给另一个门店、展区或项目复用一个原生 App 或一组相互关联的 App。选定已发布的源 App，核对导出窗口的应用清单。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)

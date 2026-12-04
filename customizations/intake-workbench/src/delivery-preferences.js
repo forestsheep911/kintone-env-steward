@@ -442,6 +442,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeDispatchNotifications',
+    label: ['新单通知调度，紧急单通知负责人', '新規は受付担当、緊急は担当者に通知', 'Notify dispatch of new records and owners of urgent work'],
+    useCase: [
+      '适合报修和现场服务。调度员需要知道每张新单，处理人需要知道自己负责的紧急待办。',
+      '修理依頼や現場対応に。受付担当は新規依頼を、担当者は自分の緊急対応待ちを確認します。',
+      'For repairs and field service where dispatch needs every new request and owners need their own urgent open work.',
+    ],
+    choices: { permissions: 'role' },
+    defaults: [
+      '使用原生应用通知，仅在新增时通知调度员。另设记录条件通知，筛选紧急且待处理的记录，收件人取负责人字段。确认负责人有相应记录的查看权限。在 Space 提供待处理列表、紧急列表和站内通知入口说明。',
+      '標準のアプリ通知で、新規登録時に受付担当へ通知します。別途レコードの条件通知を設定し、緊急かつ対応待ちのレコードを対象に、担当者フィールドのユーザーに通知します。担当者のレコード閲覧権限を確かめます。スペースに対応待ちと緊急の一覧、アプリ内通知の確認方法を案内します。',
+      'Use a native app notification for new records and send it to dispatch. Use a separate record condition for urgent open work and take the recipient from the owner field. Confirm the owner can read the record. Link to both work lists and explain where to find in-app notifications from the Space.',
+    ],
+    acceptance: [
+      '使用普通岗位账号新增普通、可读紧急和越区紧急三条记录，再把普通单改为紧急。调度员收到三条新增通知，编辑后无新通知。负责人收到可读紧急单和转为紧急的原单；越区直达被拒，非收件人仍可看其有权记录。核对全部和与我相关两页、记录 ID、岗位列表与图表计数。',
+      '一般ユーザーで通常、閲覧可能な緊急、担当者に閲覧権限がない緊急の3件を登録し、通常のレコードを緊急に変更します。受付担当は新規の3件を受信し、編集時に新たな通知は届きません。担当者は閲覧可能な緊急の2件を受信します。権限外のレコードへの直接アクセスは拒否され、通知対象外の閲覧者は権限内のレコードを閲覧できます。「すべて」と「自分宛」、レコード番号、役割別一覧およびグラフの件数を確認します。',
+      'Use regular roles to create a routine record, a readable urgent record, and an urgent record the owner cannot access. Then change the routine record to urgent. Verify three creation notices and no edit notice for dispatch, two readable urgent notices for the owner, denied direct access to the restricted record, and no notices for a reader outside the recipient list. Check All and To Me, destination record IDs, the role-specific lists, and chart counts.',
+    ],
+  },
+  {
     key: 'uniqueBusinessNumber',
     label: ['同一业务编号只登记一次', '同じ業務番号は一度だけ登録', 'Allow one record per business ID'],
     useCase: [

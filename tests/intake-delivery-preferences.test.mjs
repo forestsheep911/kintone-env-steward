@@ -340,6 +340,18 @@ test('carries positive and negative delivery checks for the native owner reminde
   assert.match(section, /记录实收时间和发布修订/);
 });
 
+test('carries positive and negative checks for native dispatch notifications', () => {
+  const selection = resolveDeliveryPresetChoices({}, ['nativeDispatchNotifications']);
+  assert.equal(selection.permissions, 'role');
+
+  const section = formatDeliveryPreferences(selection);
+  assert.doesNotMatch(formatDeliveryPreferences(), /新单通知调度/);
+  assert.match(section, /仅在新增时通知调度员/);
+  assert.match(section, /负责人收到可读紧急单和转为紧急的原单/);
+  assert.match(section, /越区直达被拒/);
+  assert.match(section, /核对全部和与我相关两页、记录 ID、岗位列表与图表计数/);
+});
+
 test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
   const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
   assert.match(numberOnly, /在途时间重叠的新建请求/);
