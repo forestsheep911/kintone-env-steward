@@ -123,6 +123,17 @@ test('identity presets carry early sign-in and actual role checks into browser a
   assert.doesNotMatch(request, /下次登录强制改密/);
 });
 
+test('descendant access uses record-level permissions and requires a revocation check', () => {
+  const preset = 'descendantOrganizationAccess';
+  const preferences = resolveDeliveryPresetChoices({}, [preset]);
+  assert.equal(preferences.permissions, 'role');
+  const request = formatDeliveryPreferences(preferences);
+  assert.match(request, /仅为约定的原生记录规则开启「包括下级组织」/);
+  assert.match(request, /上级、直属下级、二级下级和旁支.*列表、实时图表和原记录直达/);
+  assert.match(request, /开启前、开启后、恢复关闭.*原会话刷新和重新登录/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets: [preset], permissions: 'app' }), /包括下级组织/);
+});
+
 test('a preset displaced by a conflicting selection leaves none of its own defaults', () => {
   const explicit = { appStructure: 'single', mobile: 'native' };
   const replaced = resolveDeliveryPresetChoices(explicit, ['businessCsvImport', 'nativeAppTemplate']);

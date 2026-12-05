@@ -86,6 +86,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'descendantOrganizationAccess',
+    label: ['下级部门可查看上级部门的指定记录', '下位組織に上位組織の指定レコードの閲覧を許可', 'Let subdepartments read selected parent department records'],
+    useCase: [
+      '适合总部、区域和门店共用台账，指定通知需要沿组织层级下发的场景。',
+      '本部・エリア・店舗が同じ台帳を使い、組織階層に沿って一部の案内を共有する場合に。',
+      'For a shared ledger where selected notices need to reach departments below the publishing department.',
+    ],
+    choices: { permissions: 'role' },
+    defaults: [
+      '先确认允许查阅的上级组织、下属范围和记录条件。仅为约定的原生记录规则开启「包括下级组织」，授予查阅，按岗位原有的写入范围配置应用权限。发布前记录当前规则及修订，交付 Space 提供台账、图表和撤回步骤。',
+      '閲覧を許可する上位組織、下位組織の範囲、対象レコードの条件を確認します。対象の標準レコード権限だけで「下位組織を含む」を有効にして閲覧を許可し、編集などは各役割に必要なアプリ権限に従います。公開前の設定とリビジョンを控え、納品スペースに台帳、グラフ、解除手順を案内します。',
+      'Confirm the parent department, the descendant scope and the record conditions. Enable Include subdepartments on the agreed native record rule only and grant read access. Set write permissions according to each role. Save the existing rule and revision before publishing, and include the ledger, chart and revocation steps in the delivery Space.',
+    ],
+    acceptance: [
+      '用上级、直属下级、二级下级和旁支的普通账号，从 Space 对照列表、实时图表和原记录直达。开启前、开启后、恢复关闭各验一遍，确认各级显示与预期一致、旁支访问始终稳定。至少一个下级账号同时验证原会话刷新和重新登录，核对只读、原样本修订不变及恢复配置。',
+      '上位組織、直下の組織、さらに一つ下の組織、別系統の組織の一般ユーザーで、納品スペースから一覧、リアルタイム集計、同じレコードの直接表示を確認します。有効化前、有効化後、無効に戻した後を比較し、別系統の閲覧範囲が変わらないことを確認します。下位組織の少なくとも1アカウントで更新と再ログインを試し、閲覧専用の範囲、サンプルのリビジョン、設定の復旧も確認します。',
+      'Use ordinary accounts in the parent department, its child, its grandchild and a separate branch to check the Space list, live chart and original record links. Test before enablement, after enablement and after restoring the prior state. Verify that the separate branch’s access stays the same. For at least one descendant, test both refresh and a fresh sign-in. Verify read-only access, unchanged sample revisions and the restored setting.',
+    ],
+  },
+  {
     key: 'csvOnboarding',
     label: ['按名单批量开户并补录缺项', '名簿から一括登録し、未登録分だけ再登録', 'Create users in bulk and retry missing accounts'],
     useCase: [
