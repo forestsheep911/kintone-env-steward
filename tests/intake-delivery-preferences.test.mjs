@@ -372,6 +372,19 @@ test('carries positive and negative checks for native dispatch notifications', (
   assert.match(section, /核对全部和与我相关两页、记录 ID、岗位列表与图表计数/);
 });
 
+test('native calendar rescheduling ties both day cells and monthly drilldowns to the same record', () => {
+  const selection = resolveDeliveryPresetChoices({}, ['nativeCalendarRescheduling']);
+  assert.equal(selection.mobile, 'native');
+  assert.equal(selection.permissions, 'role');
+
+  const request = formatDeliveryPreferences(selection);
+  assert.doesNotMatch(formatDeliveryPreferences(), /按日历调整巡检排期/);
+  assert.match(request, /同一个原生日期字段配置日历、月列表和按月实时计数图表/);
+  assert.match(request, /旧日期格移出、新日期格打开同一记录 ID/);
+  assert.match(request, /两个月列表、图表计数和下钻记录编号/);
+  assert.match(request, /受限岗位直达越区记录被拒/);
+});
+
 test('native record title checks distinguish existing notifications from new ones', () => {
   const request = formatDeliveryPreferences({ presets: ['nativeRecordTitleChange'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /在通知和搜索中显示好认的业务标题/);

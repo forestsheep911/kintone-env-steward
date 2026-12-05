@@ -345,6 +345,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeCalendarRescheduling',
+    label: ['手机登记，按日历调整巡检排期', 'モバイルで登録し、カレンダーで点検日を調整', 'Log inspections on mobile and reschedule on the calendar'],
+    useCase: [
+      '适合现场人员登记巡检，排程员在电脑改期，各岗位按日期找待巡检记录并按月核数。',
+      '現場担当者が点検予定を登録し、日程担当者がPCで日付を変更し、各担当が日別の予定と月別の件数を確認する業務に。',
+      'For field staff who log inspections, schedulers who change dates on desktop, and teams who track open work by date and count it by month.',
+    ],
+    choices: { mobile: 'native', permissions: 'role' },
+    defaults: [
+      '用同一个原生日期字段配置日历、月列表和按月实时计数图表，日历卡片显示业务编号。三处沿用同一待巡检状态条件。按岗位配置查看和改期权限，在 Space 提供手机、电脑、月列表和图表入口，写明恢复原日期的方法。',
+      '同じ標準の日付フィールドをカレンダー、月別一覧、月別のリアルタイム件数グラフに使い、カレンダーには管理番号を表示します。すべて同じ点検待ちの条件で絞り込みます。役割ごとに閲覧と日程変更の権限を設定します。スペースからモバイル、PC、月別一覧、グラフへ案内し、元の日付に戻す方法を記載します。',
+      'Use the same native date field in the calendar, monthly lists, and live monthly count chart. Show the business reference on calendar cards and apply the same open-status filter to all three. Set role access for viewing and rescheduling. In the Space, link to mobile, desktop, monthly lists, and the chart, and explain how to restore the original date.',
+    ],
+    acceptance: [
+      '用普通岗位账号在手机登记一条，电脑改到下月后再恢复原日期。每次从两端实际点开对应日期格，核对旧日期格移出、新日期格打开同一记录 ID。用已知样本核对两个月列表、图表计数和下钻记录编号。确认已完成项只在全部记录中可见，受限岗位直达越区记录被拒。记录实际设备和入口。',
+      '一般ユーザーがモバイルで1件登録し、PCで翌月に変更してから元の日付に戻します。その都度両方の画面で日付を開き、変更前の日付から消え、変更後の日付から同じレコード番号を開けることを確認します。既知のサンプルで両月の一覧、グラフの件数、明細のレコード番号を照合します。完了済みのサンプルが全件一覧だけに表示され、権限外のレコードを直接開けないことを確認します。使った端末と入口を記録します。',
+      'As regular users, create one record on mobile, move it to the next month on desktop, and restore its original date. Open the actual day cells on both interfaces after each change and verify that the record leaves the old day and opens with the same ID on the new day. Compare both monthly lists and chart totals, then verify the record IDs in each drilldown. Confirm that the completed sample appears only in All records and that direct access outside a role’s scope is denied. Record the devices and entry points used.',
+    ],
+  },
+  {
     key: 'mobileQueueNativeReview',
     label: ['手机查待办，电脑原生复核', 'モバイルで確認待ちを探し、PCの標準画面で確認', 'Find open items on mobile and review on desktop'],
     useCase: [
