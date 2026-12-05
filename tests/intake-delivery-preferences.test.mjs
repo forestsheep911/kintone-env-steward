@@ -393,6 +393,16 @@ test('native record title checks distinguish existing notifications from new one
   assert.match(request, /只切换标题时原记录未变/);
 });
 
+test('view recovery checks both the native history and the actual filter changes', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeViewChangeRecovery'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /保留列表设置基线/);
+  assert.match(request, /保存正式列表的 ID、筛选、列序、排序和应用修订/);
+  assert.match(request, /历史核对时间、操作者和设置类别，用正式与草稿设置核定实际筛选差异/);
+  assert.match(request, /保存并放弃一个测试筛选草稿，再发布同样的筛选并恢复/);
+  assert.match(request, /遗漏项能否通过全部记录打开/);
+  assert.match(request, /普通账号直达历史受限/);
+});
+
 test('carries token and ordinary account checks into a read-only integration request', () => {
   const section = formatDeliveryPreferences({ presets: ['nativeReadOnlyApiToken'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /给外部系统只读数据入口/);

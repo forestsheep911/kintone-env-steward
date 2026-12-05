@@ -521,6 +521,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeViewChangeRecovery',
+    label: ['保留列表设置基线，出错可恢复', '一覧設定の変更前を控え、問題時に復旧', 'Keep a view baseline for recovery'],
+    useCase: [
+      '适合定期调整岗位列表的团队。发布后若有待办消失，维护人需要确认改了哪项筛选，并恢复原入口。',
+      '担当別の一覧を定期的に更新するチームに。公開後に対応待ちの項目が消えた場合に、変更された条件を確認して元の一覧を復旧します。',
+      'For teams that regularly update work lists and need their maintainers to identify and reverse a filter change if open work disappears.',
+    ],
+    defaults: [
+      '发布前保存正式列表的 ID、筛选、列序、排序和应用修订。保留全部记录入口。维护人用原生应用设置历史核对时间、操作者和设置类别，用正式与草稿设置核定实际筛选差异。在 Space 说明维护入口、普通岗位入口和恢复步骤。',
+      '公開前に正式環境の一覧ID、絞り込み条件、列順、ソート順、アプリのリビジョンを控えます。全件一覧への入口を残します。保守担当者は標準の設定変更履歴で日時、操作したユーザー、設定の分類を確認し、公開済みの設定と下書きを照合して変更箇所を特定します。スペースに保守担当者と一般ユーザーの入口、復旧手順を記載します。',
+      'Before publishing, save the live view ID, filter, column order, sort order, and app revision. Keep an all-records entry. Have the maintainer read the native app settings history for time, actor, and category, then compare live and draft settings to identify the actual filter change. Document the maintainer and regular-user entry points and recovery steps in the Space.',
+    ],
+    acceptance: [
+      '在专用 App 保存并放弃一个测试筛选草稿，再发布同样的筛选并恢复。用普通账号逐阶段打开同一列表，核对命中记录以及遗漏项能否通过全部记录打开。用管理员核对历史新增摘要和相应配置差异，实测普通账号直达历史受限。恢复后核对原视图 ID、其它设置及固定记录的内容和修订。',
+      '専用アプリでテスト用の絞り込み条件を保存して破棄し、同じ条件を公開してから復旧します。一般ユーザーで各段階の同じ一覧を開き、表示されるレコードと、絞り込まれたレコードを全件一覧から開けることを確認します。管理者は履歴に追加された概要と設定差分を照合し、一般ユーザーが履歴を直接開けないことを確認します。復旧後は一覧ID、他の設定、サンプルの内容とリビジョンを確認します。',
+      'In a dedicated app, save and discard a test filter draft, then publish that same filter and restore the original. As a regular user, open the same list after each step and check its membership and whether omitted items still open from All records. As an administrator, compare new history entries with the corresponding settings diffs. Verify that direct history access is denied to the regular user. After recovery, verify the original view ID, other settings, and fixture contents and revisions.',
+    ],
+  },
+  {
     key: 'nativeReadOnlyApiToken',
     label: ['给外部系统只读数据入口', '外部連携に読み取り専用のデータ入口を用意', 'Give an external system read-only data access'],
     useCase: [
