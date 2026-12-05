@@ -245,6 +245,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'archivedCatalogSnapshot',
+    label: ['在办可重取主档，归档保留原值', '対応中はマスターを再取得し、完了時の値を保持', 'Refresh open records and preserve archived values'],
+    useCase: [
+      '适合器材、商品或门店主档会调整，办理中的记录要使用新资料，结案后还需要查到当时确认的值。',
+      '備品、商品、拠点などのマスターが変わる業務に。対応中のレコードでは最新情報を取得し、完了済みのレコードでは確定時の値を残します。',
+      'For changing equipment, product, or site catalogs where open work can use new data and completed records must retain the values confirmed at the time.',
+    ],
+    choices: { appStructure: 'multiple', workflow: 'approval', permissions: 'role' },
+    defaults: [
+      '用原生 Lookup 保存本单值，用关联记录显示现行主档，并在详情标明两处用途。经办只读主档，可重取和保存在办单。复核人归档后，用状态对应的记录权限保留经办的查看权并禁止编辑。Space 提供目录、在办及归档入口。',
+      '標準のルックアップでレコードに値を保存し、関連レコード一覧に現在のマスターを表示します。詳細画面ではそれぞれの用途を明示します。登録担当はマスターを閲覧でき、対応中のレコードで再取得して保存できます。確認担当が完了にした後は、ステータスに応じたレコードのアクセス権で登録担当の閲覧を許可し、編集を禁止します。スペースにマスター、対応中、完了済みの入口を用意します。',
+      'Copy the saved values with a native Lookup and display the current master in Related Records. Label both clearly. Let operators read the master and refresh open records. Once the reviewer archives a record, apply status-based record permissions so operators can read it and cannot edit it. Link to the catalog, open work, and archived records from the Space.',
+    ],
+    acceptance: [
+      '更新主档后，用普通经办从在办单重取并保存，再从归档原单打开现行主档。另开一张在办单的原生编辑页，重取后暂不保存，由另一普通复核会话归档同一记录，然后实点旧页保存。再用该经办按当前归档修订提交与在办正例等效的有效更新。核对两次拒绝之后原 ID、保存值、状态、归档历史和修订。',
+      'マスター更新後に一般の登録担当が対応中のレコードで再取得して保存し、完了済みの元レコードから現在のマスターを開きます。別の対応中レコードは標準編集画面で再取得して保存せず、別セッションの一般の確認担当が同じレコードを完了してから、登録担当が開いたままの画面で保存します。同じ登録担当が、対応中のレコードで成功した更新と同じ内容を、完了済みの現在のリビジョンを指定して送ります。両方の更新が拒否された後、レコード番号、保存値、ステータス、履歴、リビジョンを確認します。',
+      'After updating the master, have a regular operator refresh and save an open record, then open the current master from an archived record. In another open record, fetch new values in the native edit form and leave it unsaved. Have a regular reviewer in another session archive that same record, then click Save in the old form. As the operator, try the same valid update that worked on open work using the archived record’s current revision. After both attempts are denied, verify the original record ID, saved values, status, archive history, and revision.',
+    ],
+  },
+  {
     key: 'equipmentRepairHistory',
     label: ['从设备档案查看报修历史', '機器台帳から修理履歴を確認', 'View repair history from an equipment record'],
     useCase: [

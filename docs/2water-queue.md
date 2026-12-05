@@ -279,6 +279,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 若目录维护与日常登记属于不同岗位，开工前确认登记员可读取来源 App、对应目录记录和编号字段，并可在登记 App 编辑 Lookup。#53 用普通登记员从 Space 核对目录只读，再从借用 App 取值、保存并重新打开记录 2。无效编号未入账，两条目录记录的值和修订均保持一致。#22 使用 Space 管理账号验证获取与重取，#53 补齐了普通岗位的权限验收。[Lookup 的权限条件](https://jp.kintone.help/k/en/trouble_shooting/app_trouble/lookup_grayed_out.html) · [工单 #53](https://2water.cybozu.com/k/617/show#record=53)
 
+### 在办可重取主档，归档保留原值
+
+同一张调度单用原生 Lookup 保存办理时的资料，并用关联记录显示现行目录。明确标注保存值和现行值。经办可重取并保存办理中的单据。复核人按流程归档后，通过记录权限让普通经办可读原单并限制写入。面向经办的验收应包含归档前已经打开的原生编辑页，以及归档后持当前修订的有效更新。[按状态限制编辑](https://jp.kintone.help/k/en/trouble_shooting/app_qa/permission_example1) · [原生 Lookup](https://jp.kintone.help/k/en/app/form/lookup/set_lookup) · [关联记录](https://jp.kintone.help/k/en/app/form/related_records/whats_relatedrecords)
+
+#86 在 Space 52 实测。普通复核员把目录 App 74 的独立样本 2 从东柜改为西柜。调度员从 App 75 归档对照 5 打开现行目录，原保存值仍为东柜。办理中记录 4 重取保存为西柜，原 ID 一致。记录 6 的旧编辑页重取西柜后留开，复核员在另一会话完成归档，调度员实际点保存收到 `CB_NO02`。同一调度员用等效的有效更新在办理中获得 200，按归档后的当前修订 3 更新记录 6 得到 403。归档后两次拒写均保持东柜、状态、原 ID 和修订 3，原生历史记录实际归档人。[工单 #86](https://2water.cybozu.com/k/617/show#record=86) · [Space 52](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/52)
+
 ### 从设备档案查看报修历史
 
 适合按设备、器材或设施查当前工单及历史。Space 内分别提供设备档案和报修两个 App。档案使用必填、禁止重复的设备编号，报修通过 Lookup 选择设备。设备详情的原生关联记录列表按设备编号匹配，显示报修单号、当前状态及登记时间，按记录编号从新到旧排。报修 App 负责记录权限。Space 首页说明两个岗位从哪里登记、查找和处理报修。[原生关联记录列表](https://us.kintone.help/k/en/app/form/related_records/set_relatedrecords) · [可用于匹配的字段组合](https://jp.kintone.help/k/en/app/form/related_records/display_relatedrecords)

@@ -403,6 +403,20 @@ test('master reference review checks draft, live, and action dependencies separa
   assert.match(request, /复核关联字段完整设置、应用操作和固定记录/);
 });
 
+test('archived catalog values protect both a stale form and a current-revision update', () => {
+  const selection = resolveDeliveryPresetChoices({}, ['archivedCatalogSnapshot']);
+  assert.equal(selection.appStructure, 'multiple');
+  assert.equal(selection.workflow, 'approval');
+  assert.equal(selection.permissions, 'role');
+
+  const request = formatDeliveryPreferences(selection);
+  assert.doesNotMatch(formatDeliveryPreferences(), /在办可重取主档，归档保留原值/);
+  assert.match(request, /用原生 Lookup 保存本单值，用关联记录显示现行主档/);
+  assert.match(request, /由另一普通复核会话归档同一记录，然后实点旧页保存/);
+  assert.match(request, /按当前归档修订提交与在办正例等效的有效更新/);
+  assert.match(request, /两次拒绝之后原 ID、保存值、状态、归档历史和修订/);
+});
+
 test('view recovery checks both the native history and the actual filter changes', () => {
   const request = formatDeliveryPreferences({ presets: ['nativeViewChangeRecovery'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /保留列表设置基线/);
