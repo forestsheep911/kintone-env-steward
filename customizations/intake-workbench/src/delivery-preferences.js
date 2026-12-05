@@ -521,6 +521,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeAppReferenceReview',
+    label: ['改主档前，查清哪些应用在用', 'マスター変更前に他のアプリへの影響を確認', 'Check which apps rely on a master before changing it'],
+    useCase: [
+      '适合多个应用共用设备、商品或客户主档，准备改字段或引入新版引用的场景。',
+      '複数のアプリで機器、商品、顧客のマスターを共有し、フィールドや参照先を変更する場合に。',
+      'For equipment, product, or customer masters shared by several apps when fields or references are about to change.',
+    ],
+    defaults: [
+      '先从主档的原生应用引用页找候选应用，再逐个读正式和草稿的字段设置，记录 Lookup 和关联记录的来源、字段代码及修订。另查原生应用操作的目标和映射。Space 说明各应用用途、普通入口和恢复步骤。',
+      'まずマスターの標準画面で参照元のアプリを確認し、各アプリの公開済み設定と下書きを比較して、ルックアップと関連レコード一覧の参照先、フィールドコード、リビジョンを控えます。アプリアクションの転記先と項目の対応も別途確認します。スペースに各アプリの用途、一般ユーザーの入口と復旧手順を記載します。',
+      'Start with the master app’s native list of referencing apps. Read both published and draft field settings for each candidate and record the sources, field codes, and revisions for Lookup and Related Records. Check native App Action destinations and mappings separately. In the delivery Space, explain each app, the regular-user entry points, and the recovery steps.',
+    ],
+    acceptance: [
+      '在专用应用分别验证保存草稿、放弃、发布和恢复。逐阶段对照主档引用页与正式和草稿配置。用普通账号从同一记录打开实际关联目标，核对命中记录 ID；实测 Lookup 和应用操作的目标，取消新增演练。恢复后复核关联字段完整设置、应用操作和固定记录。',
+      '専用アプリで下書きの保存、破棄、公開、復旧を順に試し、各段階でマスターの参照元画面と公開済み設定、下書きを照合します。一般ユーザーで同じレコードから関連レコードを開き、実際のレコード番号を確認します。ルックアップとアプリアクションの転記先を確認し、新規登録はキャンセルします。復旧後は関連レコード一覧の設定全体、アプリアクション、固定サンプルを確認します。',
+      'In dedicated apps, save, discard, publish, and restore a trial change. Compare the master’s reference page with live and draft settings at each step. As a regular user, open the actual related record from the same source record and check its ID. Verify Lookup and the App Action destination, then cancel the trial creation. After recovery, verify the complete Related Records field settings, the action, and the fixed sample records.',
+    ],
+  },
+  {
     key: 'nativeViewChangeRecovery',
     label: ['保留列表设置基线，出错可恢复', '一覧設定の変更前を控え、問題時に復旧', 'Keep a view baseline for recovery'],
     useCase: [

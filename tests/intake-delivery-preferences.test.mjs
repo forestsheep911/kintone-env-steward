@@ -393,6 +393,16 @@ test('native record title checks distinguish existing notifications from new one
   assert.match(request, /只切换标题时原记录未变/);
 });
 
+test('master reference review checks draft, live, and action dependencies separately', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeAppReferenceReview'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /改主档前，查清哪些应用在用/);
+  assert.match(request, /再逐个读正式和草稿的字段设置/);
+  assert.match(request, /另查原生应用操作的目标和映射/);
+  assert.match(request, /分别验证保存草稿、放弃、发布和恢复/);
+  assert.match(request, /从同一记录打开实际关联目标，核对命中记录 ID/);
+  assert.match(request, /复核关联字段完整设置、应用操作和固定记录/);
+});
+
 test('view recovery checks both the native history and the actual filter changes', () => {
   const request = formatDeliveryPreferences({ presets: ['nativeViewChangeRecovery'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /保留列表设置基线/);

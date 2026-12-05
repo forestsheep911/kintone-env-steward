@@ -409,6 +409,12 @@ API 复验使用实际查记录的账号，以 `lang=user` 读取对应视图的
 
 #69 在同一私有 Space 用三个原生 App 对照。申请草稿预览能取到正式费率 35，查不到只存在于费率预览的编号。预览转单取消未新增，保存后在正式派工 App 51 留下一条演练记录。申请 V2 发布后，预览申请仍留在测试区。普通调度员另建正式申请并生成日常派工，两处金额均为 125。制作方在发布前和正式回归后分别交接独立复验，正式送验使用两阶段的完整凭据。[工单 #69](https://2water.cybozu.com/k/617/show#record=69)
 
+### 改主档前，查清哪些应用在用
+
+准备改共用主档时，从原生「参照了此应用的应用」记录候选应用及入口，逐个回读正式和草稿字段设置。记录 Lookup 和关联记录的 App、字段代码、条件及生效修订。原生应用操作单独用操作配置核对目标、映射及普通岗位能否打开目标。需要恢复关联记录来源时，保存原来的匹配字段、筛选、显示列、排序和条数，并核对重新发布后的值。普通账号从 Space 打开相关记录并逐条核对原 ID。[应用引用入口](https://jp.kintone.help/k/en/app/manage/reference) · [读取表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/get-form-fields/) · [更新表单字段](https://kintone.dev/en/docs/kintone/rest-api/apps/form/update-form-fields/) · [读取应用操作](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/get-action-settings/)
+
+#85 在 Space 51 用设备主档 71、领用登记 72、巡检归档 73 实测。原生引用页基线只列有正式 Lookup 的 App 72。归档保存指向主档的关联记录草稿后，引用页已列 App 73，普通经办仍从归档记录 1 打开领用记录 1。放弃草稿后只列 App 72。归档正式修订 12 发布后，同一入口打开主档记录 1，同名对照 2 未命中。归档正式修订 13 恢复原配置后，引用页与实际链接回到基线。对照应用操作 3439 在基线已能预填并打开主档新增页，这条关系在基线的原生引用页未列出。两次新增演练取消后，五条固定记录的内容及修订通过对照。[工单 #85](https://2water.cybozu.com/k/617/show#record=85) · [Space 51](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/51)
+
 ### 保留列表设置基线，出错可恢复
 
 岗位列表临时调整前，保留正式视图 ID、筛选、列序和排序，以及对应应用修订。留一个「全部记录」入口核对用户可见的原记录。原生路径为「设置 → 操作管理 → 应用设置的更改历史记录」。将保存、放弃更改和更新应用的摘要按实际发生时段留存，并用正式和预览视图的差异确认改动对象。恢复时在原视图移除误加的条件，重新核对发布预览和普通账号列表。通过 API 恢复列表时，请求包含需要保留的全部视图。[应用设置历史](https://jp.kintone.help/k/en/app/manage/settings_change_history) · [读取视图配置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/get-views/) · [更新视图配置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/update-views/)
