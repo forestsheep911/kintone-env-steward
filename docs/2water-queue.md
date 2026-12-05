@@ -361,6 +361,8 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 API 复验使用实际查记录的账号，以 `lang=user` 读取对应视图的筛选与排序，再用同一身份查询记录并核对 ID。语言词条单独从 `lang=zh`、`ja`、`en` 的设置回读。#42 的三语待处理视图都为 2141，筛选选项分别返回「待处理」「未対応」「Open」。复验账号固定简体中文时，直接用日英筛选查记录返回 400，切换请求头仍是该结果；用同一身份读取的筛选条件则查回记录 #1、#3、#4。三语原生页面的同一记录集合以普通角色实际操作为证。[获取列表设置](https://kintone.dev/en/docs/kintone/rest-api/apps/view/get-views/) · [获取记录](https://kintone.dev/en/docs/kintone/rest-api/records/get-records/)
 
+#79 进一步验证了同一 App 的流程状态、动作、作业者须知和图表。独立轮日文分派员创建并分派记录 4，英文巡检员阅读作业须知并完成同一记录，中文历史核对两次动作及操作者。三语均使用视图 3283 与图表 3285，结案前 A2/B1，结案后三语均 A1/B1，待办只余原有两条对照。日语留空的「事项」实测显示默认词条。用正式流程和图表设置分别核对默认及三语词条，同一普通账号以 `lang=user` 取得实际用于查询的筛选条件。[工单 #79](https://2water.cybozu.com/k/617/show#record=79) · [交付 Space 45](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/45) · [流程设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/get-process-management-settings/) · [图表设置 API](https://kintone.dev/en/docs/kintone/rest-api/apps/report/get-graph-settings/)
+
 ### 把已有应用归入交付空间
 
 在试运行与交付 Space 之间移动已有 App 时，先保存应用、记录编号、旧链接、成员及引用的基线。按原生「更改应用的所属空间」逐张迁移。归属用正式应用元数据及两侧应用列表核对。搜索索引可能稍后更新。交付 Space 写明各应用用途、普通岗位入口和移回原空间的方法。[更改应用所属空间](https://jp.kintone.help/k/en/app/manage/changespace_app_belongsto) · [移动应用接口](https://kintone.dev/en/docs/kintone/rest-api/apps/settings/move-app/)

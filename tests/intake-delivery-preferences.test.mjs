@@ -340,6 +340,15 @@ test('carries positive and negative delivery checks for the native owner reminde
   assert.match(section, /记录实收时间和发布修订/);
 });
 
+test('native app localization includes cross-language workflow and chart checks when in scope', () => {
+  const selection = { presets: ['nativeAppLocalization'] };
+  const request = formatDeliveryPreferences(selection);
+  assert.match(request, /若交付包括流程或图表/);
+  assert.match(request, /两个普通角色跨语言办理同一记录/);
+  assert.match(request, /实际缺译回落/);
+  assert.match(request, /三语待办和图表在办理前后的记录和计数/);
+});
+
 test('carries positive and negative checks for native dispatch notifications', () => {
   const selection = resolveDeliveryPresetChoices({}, ['nativeDispatchNotifications']);
   assert.equal(selection.permissions, 'role');

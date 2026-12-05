@@ -373,14 +373,14 @@ export const deliveryPresets = [
       'Colleagues can enter and hand off records in one list using their preferred language.',
     ],
     defaults: [
-      '用 Kintone 原生多语言设置翻译应用名、字段、下拉选项和列表名。用户用个人显示语言切换，Space 首页说明入口。',
-      'kintone標準の多言語化でアプリ名、フィールド、選択肢、一覧名を翻訳します。利用者は個人設定の表示言語を切り替えます。スペースのトップに手順を案内します。',
-      'Use Kintone’s native localization for app names, fields, dropdown options, and view names. Users change their personal display language. Add directions to the Space home.',
+      '用 Kintone 原生多语言设置翻译应用名、字段、下拉选项和列表名。用户用个人显示语言切换，Space 首页说明入口。若交付包括流程或图表，同时翻译状态、动作、作业者须知和图表名。约定缺译时显示的默认词条。',
+      'kintone標準の多言語化でアプリ名、フィールド、選択肢、一覧名を翻訳します。利用者は個人設定の表示言語を切り替えます。スペースのトップに手順を案内します。プロセス管理やグラフを納品する場合は、ステータス、アクション、作業者への指示、グラフ名も翻訳します。未翻訳時に表示する既定の名称を確認します。',
+      'Use Kintone’s native localization for app names, fields, dropdown options, and view names. Users change their personal display language. Add directions to the Space home. If the delivery includes a workflow or charts, localize statuses, actions, assignee instructions, and chart names. Agree on the default text for untranslated labels.',
     ],
     acceptance: [
-      '由两个普通账号分别用日语和英语保存记录。切换中、日、英，从同一个筛选列表打开同一记录 ID，核对待处理名单、完成项和原始备注。',
-      '一般ユーザー2名が日本語と英語でそれぞれレコードを保存します。中国語、日本語、英語に切り替えて同じ絞り込み一覧から同じレコード番号を開き、対応待ち一覧、完了済みの項目、元の備考を確認します。',
-      'Have two regular users save records in Japanese and English. Switch between Chinese, Japanese, and English, open the same record ID from the same filtered view, and verify the open items, completed items, and original note.',
+      '由两个普通账号分别用日语和英语保存记录。切换中、日、英，从同一个筛选列表打开同一记录 ID，核对待处理名单、完成项和原始备注。若交付包括流程或图表，用两个普通角色跨语言办理同一记录，核对中文历史、实际缺译回落，以及三语待办和图表在办理前后的记录和计数。',
+      '一般ユーザー2名が日本語と英語でそれぞれレコードを保存します。中国語、日本語、英語に切り替えて同じ絞り込み一覧から同じレコード番号を開き、対応待ち一覧、完了済みの項目、元の備考を確認します。プロセス管理やグラフが対象の場合は、表示言語が異なる一般ユーザーで同じレコードを引き継ぎます。中国語の履歴、未翻訳箇所の既定表示、処理前後の一覧とグラフの件数を三言語で確認します。',
+      'Have two regular users save records in Japanese and English. Switch between Chinese, Japanese, and English, open the same record ID from the same filtered view, and verify the open items, completed items, and original note. If the delivery includes a workflow or charts, have two regular roles hand off the same record across languages. Check the Chinese history, the actual fallback for an untranslated label, and the list contents and chart counts before and after the action in all three languages.',
     ],
   },
   {
