@@ -372,6 +372,14 @@ test('carries positive and negative checks for native dispatch notifications', (
   assert.match(section, /核对全部和与我相关两页、记录 ID、岗位列表与图表计数/);
 });
 
+test('native record title checks distinguish existing notifications from new ones', () => {
+  const request = formatDeliveryPreferences({ presets: ['nativeRecordTitleChange'] });
+  assert.doesNotMatch(formatDeliveryPreferences(), /在通知和搜索中显示好认的业务标题/);
+  assert.match(request, /相同搜索词核对改版前后、恢复后的搜索、详情页标题及原记录 ID/);
+  assert.match(request, /先观察旧通知和点击结果，再单独触发新通知/);
+  assert.match(request, /只切换标题时原记录未变/);
+});
+
 test('carries token and ordinary account checks into a read-only integration request', () => {
   const section = formatDeliveryPreferences({ presets: ['nativeReadOnlyApiToken'] });
   assert.doesNotMatch(formatDeliveryPreferences(), /给外部系统只读数据入口/);

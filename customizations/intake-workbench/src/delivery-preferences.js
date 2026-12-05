@@ -482,6 +482,25 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'nativeRecordTitleChange',
+    label: ['在通知和搜索中显示好认的业务标题', '通知と検索に分かりやすい業務名を表示', 'Show recognizable record titles in notifications and search'],
+    useCase: [
+      '适合同名设备、门店或事项需要靠场馆、门店和业务编号区分的台账。',
+      '同名の機器や案件を、拠点名や管理番号で見分けたい台帳向け。',
+      'For ledgers with similar-looking entries that users need to distinguish by site and reference number.',
+    ],
+    defaults: [
+      '选一个本岗位可读的原生字段作为记录标题，带上地点和业务编号。发布前保留原设置及应用修订。Space 说明台账用途、通知和搜索入口，以及恢复原记录标题的方法。',
+      '各担当が閲覧できる標準フィールドに拠点名と管理番号を含め、レコードタイトルに指定します。公開前の設定とアプリのリビジョンを控え、スペースに台帳の用途、通知と検索の入口、元のタイトルに戻す手順を案内します。',
+      'Use a native field the intended roles can read as the record title. Include the site and business reference number. Save the current setting and app revision before publishing. Explain the ledger, notification and search entry points and how to restore the original title in the Space.',
+    ],
+    acceptance: [
+      '用各岗位的普通账号，以相同搜索词核对改版前后、恢复后的搜索、详情页标题及原记录 ID。先观察旧通知和点击结果，再单独触发新通知，核对发出时的标题及访问范围。分别记下配置发布与业务更新的修订，确认只切换标题时原记录未变。',
+      '各担当の一般アカウントで同じ検索語を使い、切り替え前後と復旧後の検索結果、詳細画面のタイトル、元のレコード ID を確認します。既存通知とそのリンク先を先に確認し、次に新しい通知を発生させて、送信時のタイトルと閲覧範囲を確認します。設定公開と業務更新のリビジョンを分けて記録し、タイトル設定の切り替えだけでは元のレコードが変わらないことを確かめます。',
+      'As ordinary users, use the same search term before the change, after it, and after restoration. Compare search results, detail-page titles and original record IDs. Check existing notices and their links before triggering a new notice, then verify the title when sent and the visibility of the linked record. Record the settings and business-write revisions separately and verify that changing the title leaves the original records intact.',
+    ],
+  },
+  {
     key: 'nativeReadOnlyApiToken',
     label: ['给外部系统只读数据入口', '外部連携に読み取り専用のデータ入口を用意', 'Give an external system read-only data access'],
     useCase: [
