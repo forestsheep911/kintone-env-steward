@@ -481,6 +481,26 @@ export const deliveryPresets = [
     ],
   },
   {
+    key: 'existingTableRowCountPlugin',
+    label: ['保存时自动统计明细行数', '保存時に明細行数を自動集計', 'Count detail rows when a record is saved'],
+    useCase: [
+      '适合装箱、盘点或检查清单，桌面用户保存表单时需要把子表行数写入数值字段。',
+      '梱包、棚卸し、点検の一覧で、PCから保存したときにテーブルの行数を数値フィールドに記録する場合に。',
+      'For packing, inventory, or inspection records that need the detail row count stored when a desktop user saves the form.',
+    ],
+    choices: { plugin: 'consider' },
+    defaults: [
+      '从官方来源核对现成插件的版本、插件 ID 和目标应用。系统管理限定使用许可后，在应用绑定并配置来源子表和目标数值字段，再更新应用。交付说明提供桌面入口、启用配置和从应用移除的方法。',
+      '公式配布元で既存プラグインのバージョン、プラグインID、対象アプリを確認します。システム管理で利用範囲を設定し、対象アプリで元のテーブルと書き込み先の数値フィールドを指定してアプリを更新します。PCでの利用、設定、アプリからの取り外し手順を案内します。',
+      'Verify the existing plug-in version, plug-in ID, and target app. Limit use in system administration. Add it to the app, choose the source table and destination number field, then publish. Document the desktop entry point and the steps to enable or remove it from the app.',
+    ],
+    acceptance: [
+      '由普通用户保存三行明细，核对计数 3。删至一行后重存，核对计数 1、同一记录和保留行 ID。移除插件并更新应用，再建两行确认计数仍为默认 0，核对旧单仍为 1。记录启用和移除的正式修订及实际绑定应用。',
+      '一般ユーザーが明細3行を保存し、行数3を確認します。同じレコードを1行に減らして保存し、行数1、元のレコード番号と残った行IDを確かめます。プラグインを外してアプリを更新し、明細2行の新規レコードは初期値0、既存レコードは1のままになることを確認します。各公開リビジョンと実際に追加されたアプリを記録します。',
+      'As a regular user, save three detail rows and verify a count of 3. Keep one row and save again, then check a count of 1, the same record ID, and the retained row ID. Remove the plug-in and publish. Confirm a new two-row record keeps the default 0 and the old record keeps 1. Record both published revisions and the apps that have it attached.',
+    ],
+  },
+  {
     key: 'uniqueBusinessNumber',
     label: ['同一业务编号只登记一次', '同じ業務番号は一度だけ登録', 'Allow one record per business ID'],
     useCase: [

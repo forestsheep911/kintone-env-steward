@@ -370,6 +370,17 @@ test('carries token and ordinary account checks into a read-only integration req
   assert.match(section, /普通账号仍可查阅获准的样本/);
 });
 
+test('existing table row count plug-in checks the desktop save and removal workflow', () => {
+  const key = 'existingTableRowCountPlugin';
+  const selection = resolveDeliveryPresetChoices({}, [key]);
+  assert.equal(selection.plugin, 'consider');
+  const request = formatDeliveryPreferences(selection);
+  assert.match(request, /系统管理限定使用许可/);
+  assert.match(request, /同一记录和保留行 ID/);
+  assert.match(request, /计数仍为默认 0/);
+  assert.doesNotMatch(formatDeliveryPreferences({ presets: [key], plugin: 'avoid' }), /保存时自动统计明细行数/);
+});
+
 test('lets an order opt into duplicate creation and stale-edit checks separately or together', () => {
   const numberOnly = formatDeliveryPreferences({ presets: ['uniqueBusinessNumber'] });
   assert.match(numberOnly, /在途时间重叠的新建请求/);

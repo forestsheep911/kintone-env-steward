@@ -303,6 +303,12 @@ App 617 修订 22 增加「已挂起」筛选并在详情显示实际等待原�
 
 #78 在同一私有 App 配置 A、B 两笔样本。普通账号读 A 返回 200，读 B 返回 403 / CB_NO02。独立令牌在 App 修订 11 读两笔均返回 200，更新返回 403 / GAIA_NO01，数据及记录修订保持。删除试验令牌并发布修订 12 后，原令牌对两笔均返回 400 / GAIA_IA02，普通账号仍按原范围读取。正式令牌页回读为空。复用时沿用同一组记录、同一读取端点和授权／拒写／撤销三阶段的验收。[工单 #78](https://2water.cybozu.com/k/617/show#record=78) · [交付 Space 44](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/44)
 
+### 用现成插件统计桌面明细行数
+
+适合桌面装箱、盘点与点检单在保存时回填子表行数。用已核对版本、插件 ID 和下载摘要的官方包。在此租户中，先把原生表单发布成正式 App，再从插件的使用许可中选择这个 App。核对许可后添加插件、指定来源子表和目标数值字段并更新 App。区分租户中的已安装插件、许可应用和正式应用绑定。普通登记员从 Space 的原生桌面入口复验。[插件管理](https://cn.kintone.help/k/zh/app/plugin/manage) · [官方子表计数插件](https://kintone.dev/en/plugins/simple-samples/table-row-count-plug-in/)
+
+#80 独立轮 App 66 正式修订 11 启用官方原包 v1.1.2。普通账号新建三行计 3，删为一行后计 1，原记录 3、保留行 526 可回读。移除绑定并重发到修订 12 后，旧单保持 1，新记录 4 两行的计数为默认 0。正式 App 插件列表和该插件实际使用的 App 列表均为空，已安装包的许可仍只指向 App 66。原包的计数运行于桌面原生表单保存事件，其他写入入口需另行验证。[工单 #80](https://2water.cybozu.com/k/617/show#record=80) · [交付 Space 46](https://jarvisneighborwhocanlendahand.cybozu.cn/k/#/space/46)
+
 ### 复用现有应用的表单和列表
 
 适合给另一个门店、展区或项目复用一个原生 App 或一组相互关联的 App。选定已发布的源 App，核对导出窗口的应用清单。使用同一 ZIP 从新私有 Space 创建，先回读字段、布局、列表、记录数及初始权限。记录目标 App 的完整地址，再配置新角色。多人协作上线前，从 Space 实点入口，使用普通账号正反各试一条记录。[官方模板下载](https://cn.kintone.help/k/en/app/setup/template/download_apptemplate) · [模板排除的设置](https://cn.kintone.help/k/ja/app/setup/template/template_settings)
