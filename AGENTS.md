@@ -57,3 +57,17 @@ coverage is not a prerequisite for an isolated build.
   policy evaluators.
 - Add scripts only when they can be tested without a production environment.
 
+## Development Experience
+
+Before changing repository deployment, fixture, verification, or recovery code,
+read [the project experience index](docs/development-lessons.md) and the relevant
+incident or deployer document it links to. Keep new lessons tied to their actual
+implementation, regression tests, and verification scope. Record unresolved
+items as unresolved rather than turning a proposed fix into an established rule.
+For source-derived business builds, establish repository-to-business evidence
+before selecting systems. A deployed generic prototype does not complete a
+request to reverse-engineer business systems from supplied repositories.
+
+## kintone frontend styling
+
+Do not use Tailwind or UI libraries that ship Tailwind class names in kintone customizations. They can collide severely with kintone's own CSS. Use handwritten styles with a project-specific prefix, scoped to the custom root container. Do not add global resets or style kintone's internal DOM selectors.

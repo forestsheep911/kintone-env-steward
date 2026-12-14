@@ -15,7 +15,7 @@ const fixture = (...parts) => join(root, 'tests', 'fixtures', 'blueprint-plan', 
 const planPath = fixture('exhibition-plan.synthetic.json');
 const blueprintPath = fixture('exhibition-reports.synthetic.json');
 const blueprint = JSON.parse(readFileSync(blueprintPath));
-const compiled = compileBlueprintConfiguration(blueprint.apps.inspection, blueprint.schema_version);
+const compiled = compileBlueprintConfiguration(blueprint.apps.inspection);
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const draft = () => ({
   schema_version: '0.1', plan_sha256: digest(readFileSync(planPath)), captured_at: '2026-12-02T12:00:00Z',
@@ -100,12 +100,14 @@ test('rejects any current report the replacement would remove', (t) => {
 function reminderBlueprint() {
   const source = structuredClone(blueprint);
   const app = source.apps.inspection;
-  app.fields.deadline = { type: 'date', code: 'due_on', label: '复查日期', required: true };
-  app.fields.owner = { type: 'user_select', code: 'review_owner', label: '负责人', required: true };
-  app.layout.push({ type: 'row', fields: [{ field: 'deadline' }, { field: 'owner' }] });
+  app.fields.deadline = { type: 'date', code: 'due_on', label: '复查日期', required: true, ownership: 'draft' };
+  app.fields.owner = {
+    type: 'user', code: 'review_owner', label: '负责人', required: true, ownership: 'draft', multiple: false,
+  };
+  app.layout.push({ fields: ['deadline', 'owner'] });
   app.reminders = { time_zone: 'Asia/Shanghai', rules: [{
     title: '到期复查', date_field: 'deadline', days_later: 0, time: '14:10', recipient_field: 'owner',
-    filter: { field: 'result', values: ['待跟进'] },
+    filter: { field: 'result', values: ['follow_up'] },
   }] };
   return source;
 }
@@ -122,7 +124,7 @@ function reminderScenario() {
     depends_on: ['layout_inspection'],
   });
   const planBytes = JSON.stringify(plan);
-  const compiled = compileBlueprintConfiguration(source.apps.inspection, source.schema_version);
+  const compiled = compileBlueprintConfiguration(source.apps.inspection);
   const readback = draft();
   readback.plan_sha256 = digest(planBytes);
   readback.draft['app/form/fields'].properties = compiled.properties;

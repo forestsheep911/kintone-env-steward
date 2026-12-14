@@ -65,6 +65,11 @@ It emits fixed safe messages and does not retain upstream stderr or
 raw error payloads. Run metadata records the interruption code and inventory and
 deployment completion flags without credential values.
 
+The analyzer saves successfully collected resources and the partial snapshot in
+the [local scan database](local-scan-storage.md). Optional App settings and
+administration collection in the same run use the selected username and
+password and are skipped after an MCP interruption.
+
 Inventory describes Apps visible to the authenticated principal. A completed run
 does not prove that the principal can see every App in the tenant.
 

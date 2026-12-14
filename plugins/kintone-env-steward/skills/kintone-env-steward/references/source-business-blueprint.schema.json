@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/schemas/source-business-blueprint-0.1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "model",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "kind": {
+      "const": "source-business-blueprint"
+    },
+    "model": {
+      "$ref": "#/$defs/model"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "name",
+        "purpose",
+        "apps",
+        "initial_schema",
+        "rules",
+        "actions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "apps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "https://kintone-env-steward.local/schemas/subsystem-catalog-0.1.json#/$defs/app"
+          }
+        },
+        "initial_schema": {
+          "type": "object"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "classification",
+              "statement"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "classification": {
+                "enum": [
+                  "source-observed",
+                  "new-design"
+                ]
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "payload_schema",
+              "write_roles",
+              "create_roles",
+              "write_fields",
+              "maximum_changes",
+              "rule_ids"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+              },
+              "payload_schema": {
+                "type": "object"
+              },
+              "write_roles": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "create_roles": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "write_fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              },
+              "maximum_changes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 80
+              },
+              "rule_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive_sha256",
+        "repository",
+        "study_path",
+        "study_sha256",
+        "index_path",
+        "index_sha256",
+        "selection_path",
+        "selection_sha256",
+        "source_references",
+        "rule_bindings",
+        "preserved_rules",
+        "design_rules",
+        "excluded_claims",
+        "reread_path",
+        "reread_sha256",
+        "observed_chain"
+      ],
+      "properties": {
+        "archive_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "index_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "selection_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "source_references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file_id",
+              "path",
+              "sha256",
+              "lines"
+            ],
+            "properties": {
+              "file_id": {
+                "type": "string",
+                "pattern": "^[0-9]{6}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "lines": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "rule_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "reference_indexes"
+            ],
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "reference_indexes": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "preserved_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "design_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reread_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reread_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "observed_chain": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

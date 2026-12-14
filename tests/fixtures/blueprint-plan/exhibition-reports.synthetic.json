@@ -6,74 +6,266 @@
     "materials": {
       "name": "物料领用明细",
       "purpose": "按展区核对有权限查看的有效物料数量。",
-      "fields": {
-        "number": { "type": "text", "code": "item_no", "label": "编号", "required": true, "unique": true },
-        "zone": { "type": "dropdown", "code": "zone", "label": "展区", "required": true, "options": ["A", "B"] },
-        "status": { "type": "dropdown", "code": "item_status", "label": "状态", "required": true, "options": ["有效", "作废"] },
-        "quantity": { "type": "number", "code": "quantity", "label": "数量", "required": true }
-      },
-      "layout": [
-        { "type": "row", "fields": [{ "field": "number" }, { "field": "zone" }] },
-        { "type": "row", "fields": [{ "field": "status" }, { "field": "quantity" }] }
-      ],
-      "reports": [
-        {
-          "name": "有效物料按展区",
-          "group_by": "zone",
-          "aggregate": { "type": "sum", "field": "quantity" },
-          "filter": { "field": "status", "values": ["有效"] },
-          "sort": { "by": "group", "direction": "asc" }
-        }
-      ],
       "acceptance": {
         "verify_totals": {
           "criterion": "分别用管理员和普通查看者核对 A、B 两组汇总值和下钻记录。",
           "method": "manual-synthetic-scenario"
         }
-      }
+      },
+      "fields": {
+        "number": {
+          "type": "text",
+          "code": "item_no",
+          "label": "编号",
+          "required": true,
+          "ownership": "draft"
+        },
+        "zone": {
+          "type": "enum",
+          "code": "zone",
+          "label": "展区",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "code": "item_status",
+          "label": "状态",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "active",
+              "label": "有效"
+            },
+            {
+              "value": "void",
+              "label": "作废"
+            }
+          ]
+        },
+        "quantity": {
+          "type": "number",
+          "code": "quantity",
+          "label": "数量",
+          "required": true,
+          "ownership": "draft"
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "number",
+            "zone"
+          ]
+        },
+        {
+          "fields": [
+            "status",
+            "quantity"
+          ]
+        }
+      ],
+      "keys": {
+        "number_unique": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "number"
+            }
+          ],
+          "enforcement": "platform_unique"
+        }
+      },
+      "reports": [
+        {
+          "name": "有效物料按展区",
+          "group_by": "zone",
+          "aggregate": {
+            "type": "sum",
+            "field": "quantity"
+          },
+          "filter": {
+            "field": "status",
+            "values": [
+              "active"
+            ]
+          },
+          "sort": {
+            "by": "group",
+            "direction": "asc"
+          }
+        }
+      ]
     },
     "inspection": {
       "name": "巡场简报",
       "purpose": "在手机网页登记巡查后，按展区核对待跟进的记录数。",
+      "acceptance": {
+        "verify_count": {
+          "criterion": "从原生手机网页新增待跟进记录，核对同一编号和对应展区计数。",
+          "method": "manual-synthetic-scenario"
+        }
+      },
       "fields": {
-        "number": { "type": "text", "code": "brief_no", "label": "巡场编号", "required": true, "unique": true },
-        "zone": { "type": "dropdown", "code": "zone", "label": "展区", "required": true, "options": ["A", "B"] },
-        "result": { "type": "dropdown", "code": "result", "label": "处理结果", "required": true, "options": ["待跟进", "已完成"] },
-        "memo": { "type": "textarea", "code": "memo", "label": "说明", "required": false }
+        "number": {
+          "type": "text",
+          "code": "brief_no",
+          "label": "巡场编号",
+          "required": true,
+          "ownership": "draft"
+        },
+        "zone": {
+          "type": "enum",
+          "code": "zone",
+          "label": "展区",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "a",
+              "label": "A"
+            },
+            {
+              "value": "b",
+              "label": "B"
+            }
+          ]
+        },
+        "result": {
+          "type": "enum",
+          "code": "result",
+          "label": "处理结果",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "follow_up",
+              "label": "待跟进"
+            },
+            {
+              "value": "done",
+              "label": "已完成"
+            }
+          ]
+        },
+        "memo": {
+          "type": "multiline_text",
+          "code": "memo",
+          "label": "说明",
+          "required": false,
+          "ownership": "draft"
+        }
       },
       "layout": [
-        { "type": "row", "fields": [{ "field": "number", "width": 300 }, { "field": "zone", "width": 200 }] },
-        { "type": "row", "fields": [{ "field": "result", "width": 250 }] },
-        { "type": "row", "fields": [{ "field": "memo", "width": 600, "inner_height": 125 }] }
+        {
+          "fields": [
+            {
+              "field": "number",
+              "width": 300
+            },
+            {
+              "field": "zone",
+              "width": 200
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "result",
+              "width": 250
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "memo",
+              "width": 600,
+              "inner_height": 125
+            }
+          ]
+        }
       ],
+      "keys": {
+        "number_unique": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "number"
+            }
+          ],
+          "enforcement": "platform_unique"
+        }
+      },
       "views": [
         {
           "name": "待跟进",
-          "columns": ["number", "zone", "result", "memo"],
-          "filter": { "field": "result", "values": ["待跟进"] },
-          "sort": [{ "field": "number", "direction": "asc" }]
+          "columns": [
+            "number",
+            "zone",
+            "result",
+            "memo"
+          ],
+          "filter": {
+            "field": "result",
+            "values": [
+              "follow_up"
+            ]
+          },
+          "sort": [
+            {
+              "field": "number",
+              "direction": "asc"
+            }
+          ]
         },
         {
           "name": "全部记录",
-          "columns": ["number", "zone", "result", "memo"],
-          "sort": [{ "field": "number", "direction": "asc" }]
+          "columns": [
+            "number",
+            "zone",
+            "result",
+            "memo"
+          ],
+          "sort": [
+            {
+              "field": "number",
+              "direction": "asc"
+            }
+          ]
         }
       ],
       "reports": [
         {
           "name": "展区待跟进数量",
           "group_by": "zone",
-          "aggregate": { "type": "count" },
-          "filter": { "field": "result", "values": ["待跟进"] },
-          "sort": { "by": "group", "direction": "asc" }
+          "aggregate": {
+            "type": "count"
+          },
+          "filter": {
+            "field": "result",
+            "values": [
+              "follow_up"
+            ]
+          },
+          "sort": {
+            "by": "group",
+            "direction": "asc"
+          }
         }
-      ],
-      "acceptance": {
-        "verify_count": {
-          "criterion": "从原生手机网页新增待跟进记录，核对同一编号和对应展区计数。",
-          "method": "manual-synthetic-scenario"
-        }
-      }
+      ]
     }
   }
 }

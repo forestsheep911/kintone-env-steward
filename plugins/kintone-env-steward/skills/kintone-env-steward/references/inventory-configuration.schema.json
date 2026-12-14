@@ -1,0 +1,1570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/inventory-configuration/0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "profile",
+    "native_mapping_profile",
+    "configuration_only",
+    "business_execution_ready",
+    "declared_projection_only",
+    "system_fields_policy",
+    "layout_projection",
+    "inputs",
+    "apps",
+    "transformations",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "kind": {
+      "const": "inventory-configuration-preview"
+    },
+    "profile": {
+      "const": "inventory-six-app/0.1"
+    },
+    "native_mapping_profile": {
+      "const": "kintone-inventory-native/0.2"
+    },
+    "configuration_only": {
+      "const": true
+    },
+    "business_execution_ready": {
+      "const": false
+    },
+    "declared_projection_only": {
+      "const": true
+    },
+    "system_fields_policy": {
+      "const": "future-writer-must-preserve-observed-system-fields-and-compare-declared-projection"
+    },
+    "layout_projection": {
+      "const": "table-child-rows-become-columns-and-grouping-changes"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blueprint",
+        "operations"
+      ],
+      "properties": {
+        "blueprint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blueprint_id",
+            "sha256"
+          ],
+          "properties": {
+            "blueprint_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract_id",
+            "sha256"
+          ],
+          "properties": {
+            "contract_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "apps": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "blueprint_app",
+          "name",
+          "properties",
+          "layout",
+          "acceptance"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "blueprint_app": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "properties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/nativeField"
+            }
+          },
+          "layout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/nativeRow"
+            }
+          },
+          "acceptance": {
+            "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.2#/$defs/app/properties/acceptance"
+          }
+        }
+      }
+    },
+    "transformations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "app",
+              "kind",
+              "source_row"
+            ],
+            "properties": {
+              "app": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "kind": {
+                "const": "split-root-row-around-table"
+              },
+              "source_row": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "app",
+              "table",
+              "kind",
+              "source_rows"
+            ],
+            "properties": {
+              "app": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "table": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "kind": {
+                "const": "flatten-table-rows-to-columns"
+              },
+              "source_rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fields",
+        "tables",
+        "keys",
+        "references",
+        "operations",
+        "profile_requirements"
+      ],
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "binding",
+              "native",
+              "native_configured",
+              "operation_required"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "binding": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/business-operation/0.1#/$defs/fieldPath"
+              },
+              "native": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "type"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                  },
+                  "type": {
+                    "enum": [
+                      "SINGLE_LINE_TEXT",
+                      "MULTI_LINE_TEXT",
+                      "NUMBER",
+                      "DROP_DOWN",
+                      "DATE",
+                      "DATETIME",
+                      "USER_SELECT"
+                    ]
+                  }
+                }
+              },
+              "native_configured": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "required",
+                    "unique",
+                    "maxLength",
+                    "minValue",
+                    "maxValue",
+                    "displayScale",
+                    "options"
+                  ]
+                }
+              },
+              "operation_required": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "implementation",
+                  "ownership"
+                ],
+                "properties": {
+                  "implementation": {
+                    "const": "NOT IMPLEMENTED"
+                  },
+                  "ownership": {
+                    "enum": [
+                      "fixed",
+                      "draft",
+                      "master",
+                      "system",
+                      "derived"
+                    ]
+                  },
+                  "format": {
+                    "enum": [
+                      "uuid",
+                      "sha256",
+                      "lot_code",
+                      "json_tuple"
+                    ]
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minimum": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "maximum": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "scale": {
+                    "enum": [
+                      0,
+                      3
+                    ]
+                  },
+                  "maximum_users": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "native": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "const": "NUMBER"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "operation_required": {
+                      "type": "object",
+                      "properties": {
+                        "minimum": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "maximum": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "scale": {
+                          "enum": [
+                            0,
+                            3
+                          ]
+                        }
+                      },
+                      "required": [
+                        "minimum",
+                        "maximum",
+                        "scale"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "binding",
+              "native_code",
+              "implementation",
+              "min_rows",
+              "max_rows",
+              "row_identity",
+              "stable_nonreused_identity",
+              "retain_platform_row_ids"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "binding": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "app",
+                  "field"
+                ],
+                "properties": {
+                  "app": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                  }
+                }
+              },
+              "native_code": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+              },
+              "implementation": {
+                "const": "NOT IMPLEMENTED"
+              },
+              "min_rows": {
+                "const": 1
+              },
+              "max_rows": {
+                "const": 20
+              },
+              "row_identity": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/business-operation/0.1#/$defs/fieldPath"
+              },
+              "stable_nonreused_identity": {
+                "const": true
+              },
+              "retain_platform_row_ids": {
+                "const": true
+              }
+            }
+          }
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "binding",
+              "definition",
+              "implementation"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "binding": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/business-operation/0.1#/$defs/keyBinding"
+              },
+              "definition": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.2#/$defs/key"
+              },
+              "implementation": {
+                "enum": [
+                  "NATIVE_CONFIGURATION",
+                  "NOT IMPLEMENTED"
+                ]
+              }
+            }
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "binding",
+              "definition",
+              "implementation"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "binding": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/business-operation/0.1#/$defs/referenceBinding"
+              },
+              "definition": {
+                "$ref": "https://kintone-env-steward.invalid/schemas/blueprint/0.2#/$defs/reference"
+              },
+              "implementation": {
+                "const": "NOT IMPLEMENTED"
+              }
+            }
+          }
+        },
+        "operations": {
+          "const": {
+            "po.submit": {
+              "app": "purchase_orders",
+              "from": [
+                "draft"
+              ],
+              "to": "pending",
+              "actor": "purchase_maker",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "validate_positive_inputs",
+                "stable_row_identity",
+                "freeze_submitted_content",
+                "action_audit"
+              ],
+              "required_slots": [
+                "purchase_orders__order_date",
+                "purchase_orders__supplier_label",
+                "purchase_orders__po_lines__line_id",
+                "purchase_orders__po_lines__product_id",
+                "purchase_orders__po_lines__product_code_snap",
+                "purchase_orders__po_lines__product_name_snap",
+                "purchase_orders__po_lines__unit_snap",
+                "purchase_orders__po_lines__ordered_qty"
+              ],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "po.return": {
+              "app": "purchase_orders",
+              "from": [
+                "pending"
+              ],
+              "to": "draft",
+              "actor": "purchase_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "po.publish": {
+              "app": "purchase_orders",
+              "from": [
+                "pending"
+              ],
+              "to": "open",
+              "actor": "purchase_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "active_products",
+                "freeze_po_facts",
+                "action_audit"
+              ],
+              "required_slots": [
+                "purchase_orders__order_date",
+                "purchase_orders__supplier_label",
+                "purchase_orders__po_lines__line_id",
+                "purchase_orders__po_lines__product_id",
+                "purchase_orders__po_lines__product_code_snap",
+                "purchase_orders__po_lines__product_name_snap",
+                "purchase_orders__po_lines__unit_snap",
+                "purchase_orders__po_lines__ordered_qty",
+                "purchase_orders__approved_by",
+                "purchase_orders__approved_at"
+              ],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "po.cancel": {
+              "app": "purchase_orders",
+              "from": [
+                "draft",
+                "pending"
+              ],
+              "to": "cancelled",
+              "actor": "purchase_maker",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "po.close": {
+              "app": "purchase_orders",
+              "from": [
+                "open",
+                "received"
+              ],
+              "to": "closed",
+              "actor": "purchase_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "preserve_po_quantities",
+                "freeze_close_evidence",
+                "action_audit"
+              ],
+              "required_slots": [
+                "purchase_orders__closed_by",
+                "purchase_orders__closed_at",
+                "purchase_orders__close_reason"
+              ],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "receipt.submit": {
+              "app": "receipts",
+              "from": [
+                "draft"
+              ],
+              "to": "pending",
+              "actor": "warehouse_maker",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "validate_positive_inputs",
+                "stable_row_identity",
+                "freeze_submitted_content",
+                "action_audit"
+              ],
+              "required_slots": [
+                "receipts__business_date",
+                "receipts__po_id",
+                "receipts__po_no_snap",
+                "receipts__lines__line_id",
+                "receipts__lines__product_id",
+                "receipts__lines__product_code_snap",
+                "receipts__lines__product_name_snap",
+                "receipts__lines__unit_snap",
+                "receipts__lines__lot_code",
+                "receipts__lines__lot_key",
+                "receipts__lines__qty",
+                "receipts__lines__po_line_id"
+              ],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "receipt.return": {
+              "app": "receipts",
+              "from": [
+                "pending"
+              ],
+              "to": "draft",
+              "actor": "warehouse_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "invalidate_old_revision",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "receipt.cancel": {
+              "app": "receipts",
+              "from": [
+                "draft",
+                "pending"
+              ],
+              "to": "cancelled",
+              "actor": "state_dependent",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "no_stock_posting",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED",
+              "actors_by_state": {
+                "draft": {
+                  "actor": "warehouse_maker",
+                  "maker_separation": false
+                },
+                "pending": {
+                  "actor": "warehouse_confirmer",
+                  "maker_separation": true
+                }
+              }
+            },
+            "receipt.post": {
+              "app": "receipts",
+              "from": [
+                "pending"
+              ],
+              "to": "posted",
+              "actor": "warehouse_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "single_atomic_bulk",
+                "all_existing_record_revisions",
+                "aggregate_by_lot_and_po_line",
+                "exact_bounded_arithmetic",
+                "deterministic_identities",
+                "verify_lot_key_components",
+                "frozen_content_retry",
+                "unknown_result_reconciliation",
+                "immutable_posting_evidence",
+                "verify_persisted_result",
+                "published_unclosed_po",
+                "po_line_membership_and_facts",
+                "create_missing_lot_atomically",
+                "nonnegative_inventory",
+                "po_received_within_ordered"
+              ],
+              "required_slots": [
+                "receipts__business_date",
+                "receipts__po_id",
+                "receipts__po_no_snap",
+                "receipts__lines__line_id",
+                "receipts__lines__product_id",
+                "receipts__lines__product_code_snap",
+                "receipts__lines__product_name_snap",
+                "receipts__lines__unit_snap",
+                "receipts__lines__lot_code",
+                "receipts__lines__lot_key",
+                "receipts__lines__qty",
+                "receipts__lines__po_line_id",
+                "receipts__confirmed_by",
+                "receipts__confirmed_at",
+                "receipts__posting_key",
+                "inventory_postings__operation_key",
+                "inventory_postings__posting_kind",
+                "inventory_postings__source_type",
+                "inventory_postings__source_id",
+                "inventory_postings__source_no_snap",
+                "inventory_postings__source_revision",
+                "inventory_postings__payload_hash",
+                "inventory_postings__business_date",
+                "inventory_postings__confirmed_at",
+                "inventory_postings__confirmed_by",
+                "inventory_postings__movements__source_line_id",
+                "inventory_postings__movements__product_id",
+                "inventory_postings__movements__lot_key",
+                "inventory_postings__movements__product_code_snap",
+                "inventory_postings__movements__product_name_snap",
+                "inventory_postings__movements__unit_snap",
+                "inventory_postings__movements__stock_delta",
+                "inventory_postings__movements__po_id",
+                "inventory_postings__movements__po_line_id",
+                "inventory_postings__movements__po_received_delta"
+              ],
+              "implementation": "NOT IMPLEMENTED",
+              "posting": {
+                "source_type": "receipt",
+                "posting_kind": "receipt",
+                "action": "post",
+                "stock_sign": 1,
+                "po_received_sign": 1,
+                "po_fields": "required"
+              }
+            },
+            "receipt.reverse": {
+              "app": "receipts",
+              "from": [
+                "posted"
+              ],
+              "to": "reversed",
+              "actor": "inventory_supervisor",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "single_atomic_bulk",
+                "all_existing_record_revisions",
+                "aggregate_by_lot_and_po_line",
+                "exact_bounded_arithmetic",
+                "deterministic_identities",
+                "verify_lot_key_components",
+                "frozen_content_retry",
+                "unknown_result_reconciliation",
+                "immutable_posting_evidence",
+                "verify_persisted_result",
+                "original_post_only",
+                "one_whole_reversal",
+                "copy_original_movements_and_snapshots",
+                "inverse_original_deltas",
+                "nonnegative_inventory",
+                "po_received_within_ordered",
+                "preserve_closed_po",
+                "no_repost"
+              ],
+              "required_slots": [
+                "receipts__reversal_key",
+                "receipts__reversed_by",
+                "receipts__reversed_at",
+                "receipts__reversal_reason",
+                "inventory_postings__operation_key",
+                "inventory_postings__posting_kind",
+                "inventory_postings__source_type",
+                "inventory_postings__source_id",
+                "inventory_postings__source_no_snap",
+                "inventory_postings__source_revision",
+                "inventory_postings__payload_hash",
+                "inventory_postings__business_date",
+                "inventory_postings__confirmed_at",
+                "inventory_postings__confirmed_by",
+                "inventory_postings__movements__source_line_id",
+                "inventory_postings__movements__product_id",
+                "inventory_postings__movements__lot_key",
+                "inventory_postings__movements__product_code_snap",
+                "inventory_postings__movements__product_name_snap",
+                "inventory_postings__movements__unit_snap",
+                "inventory_postings__movements__stock_delta",
+                "inventory_postings__movements__po_id",
+                "inventory_postings__movements__po_line_id",
+                "inventory_postings__movements__po_received_delta",
+                "inventory_postings__reverses_key",
+                "inventory_postings__reversal_reason"
+              ],
+              "implementation": "NOT IMPLEMENTED",
+              "posting": {
+                "source_type": "receipt",
+                "posting_kind": "receipt_reversal",
+                "action": "reverse",
+                "stock_sign": -1,
+                "po_received_sign": -1,
+                "po_fields": "required"
+              }
+            },
+            "issue.submit": {
+              "app": "issues",
+              "from": [
+                "draft"
+              ],
+              "to": "pending",
+              "actor": "warehouse_maker",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "validate_positive_inputs",
+                "stable_row_identity",
+                "freeze_submitted_content",
+                "action_audit"
+              ],
+              "required_slots": [
+                "issues__business_date",
+                "issues__recipient",
+                "issues__purpose",
+                "issues__lines__line_id",
+                "issues__lines__product_id",
+                "issues__lines__product_code_snap",
+                "issues__lines__product_name_snap",
+                "issues__lines__unit_snap",
+                "issues__lines__lot_code",
+                "issues__lines__lot_key",
+                "issues__lines__qty"
+              ],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "issue.return": {
+              "app": "issues",
+              "from": [
+                "pending"
+              ],
+              "to": "draft",
+              "actor": "warehouse_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "invalidate_old_revision",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED"
+            },
+            "issue.cancel": {
+              "app": "issues",
+              "from": [
+                "draft",
+                "pending"
+              ],
+              "to": "cancelled",
+              "actor": "state_dependent",
+              "maker_separation": false,
+              "source_revision": "required",
+              "requirements": [
+                "resolved_in_flight_attempts",
+                "no_stock_posting",
+                "action_audit"
+              ],
+              "required_slots": [],
+              "implementation": "NOT IMPLEMENTED",
+              "actors_by_state": {
+                "draft": {
+                  "actor": "warehouse_maker",
+                  "maker_separation": false
+                },
+                "pending": {
+                  "actor": "warehouse_confirmer",
+                  "maker_separation": true
+                }
+              }
+            },
+            "issue.post": {
+              "app": "issues",
+              "from": [
+                "pending"
+              ],
+              "to": "posted",
+              "actor": "warehouse_confirmer",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "single_atomic_bulk",
+                "all_existing_record_revisions",
+                "aggregate_by_lot_and_po_line",
+                "exact_bounded_arithmetic",
+                "deterministic_identities",
+                "verify_lot_key_components",
+                "frozen_content_retry",
+                "unknown_result_reconciliation",
+                "immutable_posting_evidence",
+                "verify_persisted_result",
+                "existing_lots_only",
+                "nonnegative_inventory",
+                "po_received_within_ordered"
+              ],
+              "required_slots": [
+                "issues__business_date",
+                "issues__recipient",
+                "issues__purpose",
+                "issues__lines__line_id",
+                "issues__lines__product_id",
+                "issues__lines__product_code_snap",
+                "issues__lines__product_name_snap",
+                "issues__lines__unit_snap",
+                "issues__lines__lot_code",
+                "issues__lines__lot_key",
+                "issues__lines__qty",
+                "issues__confirmed_by",
+                "issues__confirmed_at",
+                "issues__posting_key",
+                "inventory_postings__operation_key",
+                "inventory_postings__posting_kind",
+                "inventory_postings__source_type",
+                "inventory_postings__source_id",
+                "inventory_postings__source_no_snap",
+                "inventory_postings__source_revision",
+                "inventory_postings__payload_hash",
+                "inventory_postings__business_date",
+                "inventory_postings__confirmed_at",
+                "inventory_postings__confirmed_by",
+                "inventory_postings__movements__source_line_id",
+                "inventory_postings__movements__product_id",
+                "inventory_postings__movements__lot_key",
+                "inventory_postings__movements__product_code_snap",
+                "inventory_postings__movements__product_name_snap",
+                "inventory_postings__movements__unit_snap",
+                "inventory_postings__movements__stock_delta"
+              ],
+              "implementation": "NOT IMPLEMENTED",
+              "posting": {
+                "source_type": "issue",
+                "posting_kind": "issue",
+                "action": "post",
+                "stock_sign": -1,
+                "po_received_sign": null,
+                "po_fields": "absent"
+              }
+            },
+            "issue.reverse": {
+              "app": "issues",
+              "from": [
+                "posted"
+              ],
+              "to": "reversed",
+              "actor": "inventory_supervisor",
+              "maker_separation": true,
+              "source_revision": "required",
+              "requirements": [
+                "single_atomic_bulk",
+                "all_existing_record_revisions",
+                "aggregate_by_lot_and_po_line",
+                "exact_bounded_arithmetic",
+                "deterministic_identities",
+                "verify_lot_key_components",
+                "frozen_content_retry",
+                "unknown_result_reconciliation",
+                "immutable_posting_evidence",
+                "verify_persisted_result",
+                "original_post_only",
+                "one_whole_reversal",
+                "copy_original_movements_and_snapshots",
+                "inverse_original_deltas",
+                "nonnegative_inventory",
+                "po_received_within_ordered",
+                "preserve_closed_po",
+                "no_repost"
+              ],
+              "required_slots": [
+                "issues__reversal_key",
+                "issues__reversed_by",
+                "issues__reversed_at",
+                "issues__reversal_reason",
+                "inventory_postings__operation_key",
+                "inventory_postings__posting_kind",
+                "inventory_postings__source_type",
+                "inventory_postings__source_id",
+                "inventory_postings__source_no_snap",
+                "inventory_postings__source_revision",
+                "inventory_postings__payload_hash",
+                "inventory_postings__business_date",
+                "inventory_postings__confirmed_at",
+                "inventory_postings__confirmed_by",
+                "inventory_postings__movements__source_line_id",
+                "inventory_postings__movements__product_id",
+                "inventory_postings__movements__lot_key",
+                "inventory_postings__movements__product_code_snap",
+                "inventory_postings__movements__product_name_snap",
+                "inventory_postings__movements__unit_snap",
+                "inventory_postings__movements__stock_delta",
+                "inventory_postings__reverses_key",
+                "inventory_postings__reversal_reason"
+              ],
+              "implementation": "NOT IMPLEMENTED",
+              "posting": {
+                "source_type": "issue",
+                "posting_kind": "issue_reversal",
+                "action": "reverse",
+                "stock_sign": 1,
+                "po_received_sign": null,
+                "po_fields": "absent"
+              }
+            }
+          }
+        },
+        "profile_requirements": {
+          "const": {
+            "implementation": "NOT IMPLEMENTED",
+            "execution_readiness": "not-assessed",
+            "arithmetic": {
+              "representation": "exact-decimal-or-thousandth-integer",
+              "rounding": "reject",
+              "inputs": "finite-positive",
+              "intermediate_and_cumulative_bounds": "999999999.999",
+              "aggregate_before_guard": [
+                "lot_key",
+                "po_id+po_line_id"
+              ],
+              "final_stock_minimum": "0",
+              "po_net_received": "between-zero-and-ordered",
+              "remaining": "ordered-minus-net-received",
+              "on_hand": "received-receipt_reversed-issued+issue_reversed"
+            },
+            "po_quantity_state": {
+              "eligible": [
+                "open",
+                "received",
+                "closed"
+              ],
+              "all_lines_received": "received",
+              "otherwise": "open",
+              "preserve": {
+                "closed": "closed"
+              },
+              "close_keeps_remaining_quantity": true
+            },
+            "identity": {
+              "operation_key": [
+                "source_type",
+                "source_id",
+                "action"
+              ],
+              "actions": [
+                "post",
+                "reverse"
+              ],
+              "lot_key": [
+                "warehouse_id",
+                "product_id",
+                "lot_code"
+              ],
+              "encoding": "canonical-json-array-no-whitespace",
+              "lot_key_encoding": "sha256-lowercase-hex-of-utf8-canonical-json-array",
+              "lot_key_lookup": "compare-warehouse-product-lot-components-stop-on-mismatch-never-merge",
+              "unique_text_max_length": 64,
+              "operation_key_max_length": 60,
+              "lot_code": "trimmed-1-to-40-uppercase-ascii-letter-digit-hyphen-underscore-reject-invalid",
+              "copies": "new-document-and-row-uuids",
+              "rows": "stable-nonreused-uuid-within-parent",
+              "retain_platform_row_ids": true
+            },
+            "retry": {
+              "freeze": [
+                "source_content",
+                "stable_row_ids",
+                "original_actor",
+                "reason",
+                "first_confirmation_time"
+              ],
+              "hash": "sha256-canonical-business-payload",
+              "sorted_by": "stable-row-id",
+              "excludes": [
+                "retry_time",
+                "read_revisions",
+                "read_balances"
+              ],
+              "payload_contract": "inventory-payload/0.1",
+              "canonicalization": "offline-implemented-with-synthetic-hash-vectors",
+              "same_key_same_content": "return-existing-result",
+              "same_key_different_content": "conflict",
+              "unknown_response": "reconcile-original-key-content-ledger-and-source-before-edit-cancel-or-retry",
+              "absence_once": "not-proof-of-failure",
+              "conflicts": "bounded-reread-all-and-reaggregate-with-same-key",
+              "omit_revision": "forbidden"
+            },
+            "atomicity": {
+              "boundary": "one-bulk-per-whole-operation",
+              "max_subrequests": 20,
+              "affected": [
+                "ledger_create",
+                "missing_lot_create",
+                "existing_lot_update",
+                "receipt_po_update",
+                "source_state_update"
+              ],
+              "existing_record_revision": "fresh-required-on-every-update",
+              "one_update_per_record": true,
+              "partial_retry": "forbidden",
+              "upsert_overwrite": "forbidden",
+              "source_revision_invalidate_on_return": true
+            },
+            "mutability": {
+              "draft": "only-owner-editable",
+              "pending": "controlled-actions-only",
+              "fixed": "write-once",
+              "master": "controlled-maintenance",
+              "system": "controlled-actions-only",
+              "derived": "calculated-only",
+              "po_publish": "freeze-lines-and-procurement-facts",
+              "snapshots": "retain-historical-values",
+              "postings": "append-only-no-update-no-delete",
+              "non_draft_delete": "forbidden",
+              "zero_balance": "preserve",
+              "product_delete_or_code_reuse": "forbidden",
+              "inactive_product": "no-new-po-publish-existing-po-stock-and-reversal-allowed"
+            },
+            "actors": {
+              "identity": "verified-real-actor-not-service-updater",
+              "confirmers_and_supervisors": "different-from-maker",
+              "recovery_admin": "reconcile-and-propose-repair-never-rewrite-ledger-or-replace-original-actor",
+              "enforcement": "server-controlled-write-boundary-and-direct-api-denial",
+              "action_audit": [
+                "actor",
+                "before_state",
+                "after_state",
+                "time",
+                "reason"
+              ],
+              "credentials": "runtime-key-vault-no-browser-secret"
+            },
+            "reversal": {
+              "original": "post-only-never-reversal",
+              "count": "at-most-one-whole-reversal-per-source",
+              "movements": "all-original-rows-snapshots-and-source-identities-with-exact-inverse-deltas",
+              "issue_po_fields": "absent",
+              "receipt_po_fields": "required",
+              "receipt_stock": "sufficient-current-interchangeable-lot-stock",
+              "closed_po": "update-quantities-preserve-closed",
+              "repost": "forbidden"
+            },
+            "recovery": {
+              "success": "read-back-ledger-and-source-state",
+              "balances": "later-trades-may-change-current-values",
+              "integrity_gap": "stop-system-posting-preserve-evidence-investigate",
+              "reconciliation": "pause-writes-resolve-in-flight-full-pagination-recompute-ledger-by-lot-and-po-line-and-check-four-counters-and-source-reversal-bijection",
+              "ordering": "never-business-date-or-platform-id",
+              "repair": "separate-evidence-revision-and-recovery-plan-no-silent-adjustment"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nativeLeaf": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "unique"
+          ],
+          "properties": {
+            "type": {
+              "const": "SINGLE_LINE_TEXT"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "unique": {
+              "type": "boolean"
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required"
+          ],
+          "properties": {
+            "type": {
+              "const": "MULTI_LINE_TEXT"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "unique",
+            "minValue",
+            "maxValue",
+            "displayScale"
+          ],
+          "properties": {
+            "type": {
+              "const": "NUMBER"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "unique": {
+              "const": false
+            },
+            "minValue": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]*)$"
+            },
+            "maxValue": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]*)$"
+            },
+            "displayScale": {
+              "enum": [
+                0,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "options"
+          ],
+          "properties": {
+            "type": {
+              "const": "DROP_DOWN"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "options": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "index"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required"
+          ],
+          "properties": {
+            "type": {
+              "const": "DATE"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required"
+          ],
+          "properties": {
+            "type": {
+              "const": "DATETIME"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required"
+          ],
+          "properties": {
+            "type": {
+              "const": "USER_SELECT"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "nativeField": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nativeLeaf"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "fields"
+          ],
+          "properties": {
+            "type": {
+              "const": "SUBTABLE"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fields": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/nativeLeaf"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "nativeRow": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fields"
+          ],
+          "properties": {
+            "type": {
+              "const": "ROW"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "code"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "SINGLE_LINE_TEXT",
+                      "MULTI_LINE_TEXT",
+                      "NUMBER",
+                      "DROP_DOWN",
+                      "DATE",
+                      "DATETIME",
+                      "USER_SELECT"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "fields"
+          ],
+          "properties": {
+            "type": {
+              "const": "SUBTABLE"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "code"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "SINGLE_LINE_TEXT",
+                      "MULTI_LINE_TEXT",
+                      "NUMBER",
+                      "DROP_DOWN",
+                      "DATE",
+                      "DATETIME",
+                      "USER_SELECT"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

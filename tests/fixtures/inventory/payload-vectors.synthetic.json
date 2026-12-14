@@ -1,0 +1,194 @@
+[
+  {
+    "name": "receipt.post",
+    "payload": {
+      "schema_version": "0.1",
+      "source_type": "receipt",
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "source_no": "receipt-SYNTHETIC",
+      "action": "post",
+      "business_date": "2026-11-11",
+      "confirmed_at": "2026-11-11T01:00:00Z",
+      "actor": "synthetic.confirmer",
+      "reason": null,
+      "original_posting_key": null,
+      "source": {
+        "business_date": "2026-11-11",
+        "maker": "synthetic.maker",
+        "note": "合成业务内容",
+        "po_id": "22222222-2222-2222-2222-222222222222",
+        "po_no_snap": "PO-SYNTHETIC",
+        "lines": [
+          {
+            "line_id": "00000000-0000-0000-0000-000000000003",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L1",
+            "lot_key": "a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90",
+            "qty": "2.125",
+            "po_line_id": "33333333-3333-3333-3333-333333333333",
+            "supplier_lot_label": null
+          },
+          {
+            "line_id": "00000000-0000-0000-0000-000000000002",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L2",
+            "lot_key": "ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8",
+            "qty": "3",
+            "po_line_id": "33333333-3333-3333-3333-333333333333",
+            "supplier_lot_label": null
+          }
+        ]
+      }
+    },
+    "canonical": "{\"schema_version\":\"0.1\",\"source_type\":\"receipt\",\"source_id\":\"00000000-0000-0000-0000-000000000001\",\"source_no\":\"receipt-SYNTHETIC\",\"action\":\"post\",\"business_date\":\"2026-11-11\",\"confirmed_at\":\"2026-11-11T01:00:00Z\",\"actor\":\"synthetic.confirmer\",\"reason\":null,\"original_posting_key\":null,\"source\":{\"business_date\":\"2026-11-11\",\"maker\":\"synthetic.maker\",\"note\":\"合成业务内容\",\"po_id\":\"22222222-2222-2222-2222-222222222222\",\"po_no_snap\":\"PO-SYNTHETIC\",\"lines\":[{\"line_id\":\"00000000-0000-0000-0000-000000000002\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L2\",\"lot_key\":\"ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8\",\"qty\":\"3\",\"po_line_id\":\"33333333-3333-3333-3333-333333333333\",\"supplier_lot_label\":null},{\"line_id\":\"00000000-0000-0000-0000-000000000003\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L1\",\"lot_key\":\"a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90\",\"qty\":\"2.125\",\"po_line_id\":\"33333333-3333-3333-3333-333333333333\",\"supplier_lot_label\":null}]}}",
+    "sha256": "e10d8d2bb5e06c36c42300db6d899a52f6883c84968847aba1677740c55a7501"
+  },
+  {
+    "name": "receipt.reverse",
+    "payload": {
+      "schema_version": "0.1",
+      "source_type": "receipt",
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "source_no": "receipt-SYNTHETIC",
+      "action": "reverse",
+      "business_date": "2026-11-12",
+      "confirmed_at": "2026-11-12T01:00:00Z",
+      "actor": "synthetic.supervisor",
+      "reason": "Synthetic correction",
+      "original_posting_key": "[\"receipt\",\"00000000-0000-0000-0000-000000000001\",\"post\"]",
+      "source": {
+        "business_date": "2026-11-11",
+        "maker": "synthetic.maker",
+        "note": "合成业务内容",
+        "po_id": "22222222-2222-2222-2222-222222222222",
+        "po_no_snap": "PO-SYNTHETIC",
+        "lines": [
+          {
+            "line_id": "00000000-0000-0000-0000-000000000003",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L1",
+            "lot_key": "a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90",
+            "qty": "2.125",
+            "po_line_id": "33333333-3333-3333-3333-333333333333",
+            "supplier_lot_label": null
+          },
+          {
+            "line_id": "00000000-0000-0000-0000-000000000002",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L2",
+            "lot_key": "ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8",
+            "qty": "3",
+            "po_line_id": "33333333-3333-3333-3333-333333333333",
+            "supplier_lot_label": null
+          }
+        ]
+      }
+    },
+    "canonical": "{\"schema_version\":\"0.1\",\"source_type\":\"receipt\",\"source_id\":\"00000000-0000-0000-0000-000000000001\",\"source_no\":\"receipt-SYNTHETIC\",\"action\":\"reverse\",\"business_date\":\"2026-11-12\",\"confirmed_at\":\"2026-11-12T01:00:00Z\",\"actor\":\"synthetic.supervisor\",\"reason\":\"Synthetic correction\",\"original_posting_key\":\"[\\\"receipt\\\",\\\"00000000-0000-0000-0000-000000000001\\\",\\\"post\\\"]\",\"source\":{\"business_date\":\"2026-11-11\",\"maker\":\"synthetic.maker\",\"note\":\"合成业务内容\",\"po_id\":\"22222222-2222-2222-2222-222222222222\",\"po_no_snap\":\"PO-SYNTHETIC\",\"lines\":[{\"line_id\":\"00000000-0000-0000-0000-000000000002\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L2\",\"lot_key\":\"ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8\",\"qty\":\"3\",\"po_line_id\":\"33333333-3333-3333-3333-333333333333\",\"supplier_lot_label\":null},{\"line_id\":\"00000000-0000-0000-0000-000000000003\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L1\",\"lot_key\":\"a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90\",\"qty\":\"2.125\",\"po_line_id\":\"33333333-3333-3333-3333-333333333333\",\"supplier_lot_label\":null}]}}",
+    "sha256": "3cc6f375ca3117e5f585b8097a5c972f0a028c1cc78efcce37aa0f542bfd4543"
+  },
+  {
+    "name": "issue.post",
+    "payload": {
+      "schema_version": "0.1",
+      "source_type": "issue",
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "source_no": "issue-SYNTHETIC",
+      "action": "post",
+      "business_date": "2026-11-11",
+      "confirmed_at": "2026-11-11T01:00:00Z",
+      "actor": "synthetic.confirmer",
+      "reason": null,
+      "original_posting_key": null,
+      "source": {
+        "business_date": "2026-11-11",
+        "maker": "synthetic.maker",
+        "note": "合成业务内容",
+        "recipient": "Synthetic recipient",
+        "purpose": "Synthetic issue",
+        "lines": [
+          {
+            "line_id": "00000000-0000-0000-0000-000000000003",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L1",
+            "lot_key": "a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90",
+            "qty": "2.125"
+          },
+          {
+            "line_id": "00000000-0000-0000-0000-000000000002",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L2",
+            "lot_key": "ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8",
+            "qty": "3"
+          }
+        ]
+      }
+    },
+    "canonical": "{\"schema_version\":\"0.1\",\"source_type\":\"issue\",\"source_id\":\"00000000-0000-0000-0000-000000000001\",\"source_no\":\"issue-SYNTHETIC\",\"action\":\"post\",\"business_date\":\"2026-11-11\",\"confirmed_at\":\"2026-11-11T01:00:00Z\",\"actor\":\"synthetic.confirmer\",\"reason\":null,\"original_posting_key\":null,\"source\":{\"business_date\":\"2026-11-11\",\"maker\":\"synthetic.maker\",\"note\":\"合成业务内容\",\"recipient\":\"Synthetic recipient\",\"purpose\":\"Synthetic issue\",\"lines\":[{\"line_id\":\"00000000-0000-0000-0000-000000000002\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L2\",\"lot_key\":\"ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8\",\"qty\":\"3\"},{\"line_id\":\"00000000-0000-0000-0000-000000000003\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L1\",\"lot_key\":\"a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90\",\"qty\":\"2.125\"}]}}",
+    "sha256": "6f6ffa3f990d30d5e146bd48d92d962d70d3990c52dab68e8b9c882fa524c47b"
+  },
+  {
+    "name": "issue.reverse",
+    "payload": {
+      "schema_version": "0.1",
+      "source_type": "issue",
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "source_no": "issue-SYNTHETIC",
+      "action": "reverse",
+      "business_date": "2026-11-12",
+      "confirmed_at": "2026-11-12T01:00:00Z",
+      "actor": "synthetic.supervisor",
+      "reason": "Synthetic correction",
+      "original_posting_key": "[\"issue\",\"00000000-0000-0000-0000-000000000001\",\"post\"]",
+      "source": {
+        "business_date": "2026-11-11",
+        "maker": "synthetic.maker",
+        "note": "合成业务内容",
+        "recipient": "Synthetic recipient",
+        "purpose": "Synthetic issue",
+        "lines": [
+          {
+            "line_id": "00000000-0000-0000-0000-000000000003",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L1",
+            "lot_key": "a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90",
+            "qty": "2.125"
+          },
+          {
+            "line_id": "00000000-0000-0000-0000-000000000002",
+            "product_id": "11111111-1111-1111-1111-111111111111",
+            "product_code_snap": "P-SYNTHETIC",
+            "product_name_snap": "合成商品",
+            "unit_snap": "件",
+            "lot_code": "L2",
+            "lot_key": "ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8",
+            "qty": "3"
+          }
+        ]
+      }
+    },
+    "canonical": "{\"schema_version\":\"0.1\",\"source_type\":\"issue\",\"source_id\":\"00000000-0000-0000-0000-000000000001\",\"source_no\":\"issue-SYNTHETIC\",\"action\":\"reverse\",\"business_date\":\"2026-11-12\",\"confirmed_at\":\"2026-11-12T01:00:00Z\",\"actor\":\"synthetic.supervisor\",\"reason\":\"Synthetic correction\",\"original_posting_key\":\"[\\\"issue\\\",\\\"00000000-0000-0000-0000-000000000001\\\",\\\"post\\\"]\",\"source\":{\"business_date\":\"2026-11-11\",\"maker\":\"synthetic.maker\",\"note\":\"合成业务内容\",\"recipient\":\"Synthetic recipient\",\"purpose\":\"Synthetic issue\",\"lines\":[{\"line_id\":\"00000000-0000-0000-0000-000000000002\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L2\",\"lot_key\":\"ab5042a50cc94ff98d2188346431497c69e1da6f1ba81ec90fbe0d41da62c1e8\",\"qty\":\"3\"},{\"line_id\":\"00000000-0000-0000-0000-000000000003\",\"product_id\":\"11111111-1111-1111-1111-111111111111\",\"product_code_snap\":\"P-SYNTHETIC\",\"product_name_snap\":\"合成商品\",\"unit_snap\":\"件\",\"lot_code\":\"L1\",\"lot_key\":\"a37aae2d821b23720f5af16399a2f722160c29cc4586999c0e9aaf31416a3c90\",\"qty\":\"2.125\"}]}}",
+    "sha256": "2b6432de9290bf05a64a8c5504ed281c07fbfe87624e0f773f457d51da25d26d"
+  }
+]

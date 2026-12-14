@@ -46,7 +46,6 @@ function main(args) {
   const [{ value: plan }, { value: blueprint }, { value: readback }] = entries;
   const errors = validateChangePlan(plan, blueprint, sources[1]);
   if (errors.length) return refuse(errors.join('\n'));
-  if (plan.schema_version !== '0.2') return refuse('A scoped change plan v0.2 is required.');
   if (!validateReadback(readback)) return refuse(schemaDiagnostics(validateReadback.errors).join('\n'));
 
   const step = plan.steps.find(({ id }) => id === stepId);
@@ -77,7 +76,7 @@ function main(args) {
     return refuse('The App and draft responses must use valid IDs and one common revision.');
   }
 
-  const compiled = compileBlueprintConfiguration(blueprint.apps[creation.blueprint_app], blueprint.schema_version);
+  const compiled = compileBlueprintConfiguration(blueprint.apps[creation.blueprint_app]);
   const { properties, layout } = compiled;
   const comparison = compareBlueprintReadback({ properties, layout }, readback.draft);
   if (!comparison.matches) return refuse('The draft form must match the blueprint before preparing this step.');

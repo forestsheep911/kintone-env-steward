@@ -6,57 +6,103 @@
     "packing": {
       "name": "展品包装检查",
       "purpose": "检查员在现场逐行记录包装结果，交班时补写备注。",
+      "acceptance": {
+        "mobile_details": {
+          "criterion": "普通检查员在原生手机网页补齐必填项后保存两行明细，从电脑列表打开同一记录并核对行序和值。",
+          "method": "manual-synthetic-scenario"
+        },
+        "desktop_memo": {
+          "criterion": "电脑端两项必填同行，备注分组默认收起。展开并保存备注后，记录 ID、两行 ID、行序和值一致。",
+          "method": "manual-synthetic-scenario"
+        }
+      },
       "fields": {
         "batch": {
           "type": "text",
           "code": "batch",
           "label": "包装批次",
           "required": true,
-          "unique": true
+          "ownership": "draft"
         },
         "zone": {
           "type": "text",
           "code": "zone",
           "label": "展区",
-          "required": true
+          "required": true,
+          "ownership": "draft"
         },
         "details": {
           "type": "table",
           "code": "details",
-          "label": "检查明细"
-        },
-        "part": {
-          "type": "text",
-          "code": "part",
-          "label": "检查部位",
-          "required": true
-        },
-        "outcome": {
-          "type": "dropdown",
-          "code": "result",
-          "label": "结果",
-          "required": true,
-          "options": [
-            "合格",
-            "需跟进"
+          "label": "检查明细",
+          "fields": {
+            "part": {
+              "type": "text",
+              "code": "part",
+              "label": "检查部位",
+              "required": true,
+              "ownership": "draft"
+            },
+            "outcome": {
+              "type": "enum",
+              "code": "result",
+              "label": "结果",
+              "required": true,
+              "ownership": "draft",
+              "options": [
+                {
+                  "value": "pass",
+                  "label": "合格"
+                },
+                {
+                  "value": "needs_follow_up",
+                  "label": "需跟进"
+                }
+              ]
+            }
+          },
+          "layout": [
+            {
+              "fields": [
+                {
+                  "field": "part",
+                  "width": 180
+                },
+                {
+                  "field": "outcome",
+                  "width": 150
+                }
+              ]
+            }
           ]
         },
         "supplement": {
           "type": "group",
           "code": "supplement",
           "label": "补充信息",
-          "open_by_default": false
+          "open_by_default": false,
+          "layout": [
+            {
+              "fields": [
+                {
+                  "field": "memo",
+                  "width": 360,
+                  "inner_height": 100
+                }
+              ]
+            }
+          ]
         },
         "memo": {
-          "type": "textarea",
+          "type": "multiline_text",
           "code": "memo",
           "label": "交接备注",
-          "required": false
+          "required": false,
+          "ownership": "draft"
         }
       },
       "layout": [
         {
-          "type": "row",
           "fields": [
             {
               "field": "batch",
@@ -69,44 +115,25 @@
           ]
         },
         {
-          "type": "table",
-          "field": "details",
           "fields": [
-            {
-              "field": "part",
-              "width": 180
-            },
-            {
-              "field": "outcome",
-              "width": 150
-            }
+            "details"
           ]
         },
         {
-          "type": "group",
-          "field": "supplement",
-          "layout": [
-            {
-              "type": "row",
-              "fields": [
-                {
-                  "field": "memo",
-                  "width": 360,
-                  "inner_height": 100
-                }
-              ]
-            }
+          "fields": [
+            "supplement"
           ]
         }
       ],
-      "acceptance": {
-        "mobile_details": {
-          "criterion": "普通检查员在原生手机网页补齐必填项后保存两行明细，从电脑列表打开同一记录并核对行序和值。",
-          "method": "manual-synthetic-scenario"
-        },
-        "desktop_memo": {
-          "criterion": "电脑端两项必填同行，备注分组默认收起。展开并保存备注后，记录 ID、两行 ID、行序和值一致。",
-          "method": "manual-synthetic-scenario"
+      "keys": {
+        "batch_unique": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "batch"
+            }
+          ],
+          "enforcement": "platform_unique"
         }
       }
     }

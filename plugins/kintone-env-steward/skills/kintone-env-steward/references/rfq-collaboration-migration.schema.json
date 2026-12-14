@@ -1,0 +1,2613 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "kind": {
+          "const": "rfq-collaboration-migration-preview"
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blueprint": {
+              "type": "string",
+              "minLength": 1
+            },
+            "configuration_run": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entry_binding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "policy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "legacy_proofs": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "blueprint",
+            "configuration_run",
+            "entry_binding",
+            "policy",
+            "legacy_proofs"
+          ]
+        },
+        "source_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "original_source_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "inbox_app_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "predecessor_implementation_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "expected_definition": {
+          "type": "object"
+        },
+        "baseline": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "audit": {
+          "type": "object"
+        },
+        "legacy_proofs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_sha": {
+                "$ref": "#/$defs/hash"
+              },
+              "verification_sha": {
+                "$ref": "#/$defs/hash"
+              }
+            },
+            "required": [
+              "run",
+              "preview_sha",
+              "verification_sha"
+            ]
+          }
+        },
+        "legacy_refusals": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_sha": {
+                "$ref": "#/$defs/hash"
+              },
+              "verification_sha": {
+                "$ref": "#/$defs/hash"
+              }
+            },
+            "required": [
+              "run",
+              "preview_sha",
+              "verification_sha"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "created_at",
+        "sources",
+        "source_hashes",
+        "original_source_hashes",
+        "scope",
+        "inbox_app_id",
+        "implementation_sha",
+        "predecessor_implementation_sha",
+        "configuration",
+        "settings",
+        "expected_definition",
+        "baseline",
+        "audit",
+        "legacy_proofs",
+        "legacy_refusals"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "kind": {
+          "const": "rfq-collaboration-activation"
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preview_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "claim_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "baseline": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "audit": {
+          "type": "object"
+        },
+        "legacy_proofs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_sha": {
+                "$ref": "#/$defs/hash"
+              },
+              "verification_sha": {
+                "$ref": "#/$defs/hash"
+              }
+            },
+            "required": [
+              "run",
+              "preview_sha",
+              "verification_sha"
+            ]
+          }
+        },
+        "legacy_refusals": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_sha": {
+                "$ref": "#/$defs/hash"
+              },
+              "verification_sha": {
+                "$ref": "#/$defs/hash"
+              }
+            },
+            "required": [
+              "run",
+              "preview_sha",
+              "verification_sha"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "created_at",
+        "preview_sha",
+        "claim_sha",
+        "settings",
+        "configuration",
+        "baseline",
+        "audit",
+        "legacy_proofs",
+        "legacy_refusals"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "kind": {
+          "const": "rfq-collaboration-migration-claim"
+        },
+        "scope_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "operation_key": {
+          "$ref": "#/$defs/hash"
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preview_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "scope_sha",
+        "operation_key",
+        "run",
+        "preview_sha",
+        "nonce"
+      ]
+    }
+  ],
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "integer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "environment_id",
+        "system_id",
+        "space_id",
+        "thread_id",
+        "apps"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^https://[^/]+$"
+        },
+        "environment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "space_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "thread_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "apps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "app_id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "app_id": {
+                "$ref": "#/$defs/integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "record",
+        "table_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/integer"
+        },
+        "revision": {
+          "$ref": "#/$defs/integer"
+        },
+        "record": {
+          "type": "object"
+        },
+        "table_ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/integer"
+            }
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured_at",
+        "guard",
+        "roles",
+        "manifests"
+      ],
+      "properties": {
+        "captured_at": {
+          "type": "string"
+        },
+        "guard": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/$defs/entity"
+            }
+          }
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manifest"
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "query_id",
+        "parameters",
+        "fields",
+        "page_size",
+        "pages",
+        "total_count",
+        "complete",
+        "result_sha256"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "query_id": {
+          "const": "all-business-records-v1"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "app"
+          ],
+          "properties": {
+            "app": {
+              "$ref": "#/$defs/integer"
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "page_size": {
+          "const": 100
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "offset",
+              "count",
+              "first_id",
+              "last_id"
+            ],
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "first_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "total_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "complete": {
+          "const": true
+        },
+        "result_sha256": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "role",
+        "key",
+        "record"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "create",
+            "update"
+          ]
+        },
+        "role": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "record": {
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/integer"
+        },
+        "revision": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "update"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "revision"
+            ],
+            "properties": {
+              "id": {},
+              "revision": {}
+            }
+          }
+        }
+      ]
+    },
+    "bulk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "api",
+              "payload"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "POST",
+                  "PUT"
+                ]
+              },
+              "api": {
+                "const": "/k/v1/records.json"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "app",
+                  "records"
+                ],
+                "properties": {
+                  "app": {
+                    "$ref": "#/$defs/integer"
+                  },
+                  "records": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "app_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "creator_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "rfq.create",
+                "rfq.dispatch",
+                "quote.feedback",
+                "quote.amend"
+              ]
+            },
+            "rfq_key": {
+              "type": "string"
+            },
+            "quote_key": {
+              "type": "string"
+            },
+            "input_version": {
+              "type": "string"
+            },
+            "input_digest": {
+              "type": "string"
+            },
+            "quote_version": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "requested_date": {
+              "type": "string"
+            },
+            "dispatch_date": {
+              "type": "string"
+            },
+            "feedback_date": {
+              "type": "string"
+            },
+            "material_code": {
+              "type": "string"
+            },
+            "supplier_name": {
+              "type": "string"
+            },
+            "contact_name": {
+              "type": "string"
+            },
+            "contact_phone": {
+              "type": "string"
+            },
+            "manufacturer_model": {
+              "type": "string"
+            },
+            "confirmed_brand": {
+              "type": "string"
+            },
+            "procurement_note": {
+              "type": "string"
+            },
+            "moq": {
+              "type": "string"
+            },
+            "lead_days": {
+              "type": "string"
+            },
+            "purchase_price": {
+              "type": "string"
+            },
+            "sales_price": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "product_name": {
+                    "type": "string"
+                  },
+                  "product_model": {
+                    "type": "string"
+                  },
+                  "product_line": {
+                    "type": "string"
+                  },
+                  "requested_brand": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product_name",
+                  "product_model",
+                  "product_line",
+                  "requested_brand",
+                  "unit",
+                  "quantity"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 10
+            },
+            "amendment_reason": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          "required": [
+            "action",
+            "rfq_key",
+            "quote_key",
+            "input_version",
+            "input_digest",
+            "quote_version",
+            "title",
+            "requested_date",
+            "dispatch_date",
+            "feedback_date",
+            "material_code",
+            "supplier_name",
+            "contact_name",
+            "contact_phone",
+            "manufacturer_model",
+            "confirmed_brand",
+            "procurement_note",
+            "moq",
+            "lead_days",
+            "purchase_price",
+            "sales_price",
+            "lines",
+            "amendment_reason"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "result_status": {
+              "type": "string"
+            },
+            "result_operation_key": {
+              "type": "string"
+            },
+            "result_rfq_key": {
+              "type": "string"
+            },
+            "result_quote_key": {
+              "type": "string"
+            },
+            "result_link": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result_status",
+            "result_operation_key",
+            "result_rfq_key",
+            "result_quote_key",
+            "result_link"
+          ]
+        }
+      },
+      "required": [
+        "app_id",
+        "record_id",
+        "revision",
+        "creator_code",
+        "payload",
+        "result"
+      ]
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rfq_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "requester_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "line_owners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "line_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "buyer_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              }
+            },
+            "required": [
+              "line_key",
+              "buyer_code"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "creation_operation_key": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "rfq_key",
+        "requester_code",
+        "line_owners",
+        "creation_operation_key"
+      ]
+    },
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action_id": {
+              "const": "rfq.create"
+            },
+            "source_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "requested_date": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "product_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "product_model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "product_line": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "requested_brand": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "line_key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "buyer_label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      }
+                    },
+                    "required": [
+                      "product_name",
+                      "product_model",
+                      "product_line",
+                      "requested_brand",
+                      "unit",
+                      "quantity",
+                      "line_key",
+                      "buyer_label"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 10
+                }
+              },
+              "required": [
+                "title",
+                "requested_date",
+                "items"
+              ]
+            }
+          },
+          "required": [
+            "action_id",
+            "source_key",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action_id": {
+              "const": "rfq.dispatch"
+            },
+            "source_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "input_version": {
+                  "const": "1"
+                },
+                "input_digest": {
+                  "$ref": "#/$defs/hash"
+                },
+                "dispatch_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "input_version",
+                "input_digest",
+                "dispatch_date"
+              ]
+            }
+          },
+          "required": [
+            "action_id",
+            "source_key",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action_id": {
+              "const": "quote.feedback"
+            },
+            "source_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "feedback_date": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "material_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "supplier_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "contact_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "contact_phone": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "manufacturer_model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "confirmed_brand": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "procurement_note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "moq": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "lead_days": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "purchase_price": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "sales_price": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "rfq_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "source_input_version": {
+                  "const": "1"
+                },
+                "source_input_digest": {
+                  "$ref": "#/$defs/hash"
+                },
+                "quote_version": {
+                  "const": "1"
+                },
+                "line_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                }
+              },
+              "required": [
+                "feedback_date",
+                "material_code",
+                "supplier_name",
+                "contact_name",
+                "contact_phone",
+                "manufacturer_model",
+                "confirmed_brand",
+                "procurement_note",
+                "moq",
+                "lead_days",
+                "purchase_price",
+                "sales_price",
+                "rfq_key",
+                "source_input_version",
+                "source_input_digest",
+                "quote_version",
+                "line_key"
+              ]
+            }
+          },
+          "required": [
+            "action_id",
+            "source_key",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action_id": {
+              "const": "quote.amend"
+            },
+            "source_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "feedback_date": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "material_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "supplier_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "contact_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "contact_phone": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "manufacturer_model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "confirmed_brand": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "procurement_note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "moq": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "lead_days": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "purchase_price": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "sales_price": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "rfq_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "source_input_version": {
+                  "const": "1"
+                },
+                "source_input_digest": {
+                  "$ref": "#/$defs/hash"
+                },
+                "quote_version": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,8}$"
+                },
+                "line_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "amendment_reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^(?=.*\\S)[^\\r\\n]+$"
+                }
+              },
+              "required": [
+                "feedback_date",
+                "material_code",
+                "supplier_name",
+                "contact_name",
+                "contact_phone",
+                "manufacturer_model",
+                "confirmed_brand",
+                "procurement_note",
+                "moq",
+                "lead_days",
+                "purchase_price",
+                "sales_price",
+                "rfq_key",
+                "source_input_version",
+                "source_input_digest",
+                "quote_version",
+                "line_key",
+                "amendment_reason"
+              ]
+            }
+          },
+          "required": [
+            "action_id",
+            "source_key",
+            "payload"
+          ]
+        }
+      ]
+    },
+    "semantic": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "protocol": {
+              "const": "rfq-native-command/0.3"
+            },
+            "scope_sha": {
+              "$ref": "#/$defs/hash"
+            },
+            "input": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "action_id": {
+                      "const": "rfq.create"
+                    },
+                    "source_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "requested_date": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "product_name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "product_model": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "product_line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "requested_brand": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "quantity": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "line_key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              },
+                              "buyer_label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255
+                              }
+                            },
+                            "required": [
+                              "product_name",
+                              "product_model",
+                              "product_line",
+                              "requested_brand",
+                              "unit",
+                              "quantity",
+                              "line_key",
+                              "buyer_label"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 10
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "requested_date",
+                        "items"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action_id",
+                    "source_key",
+                    "payload"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "action_id": {
+                      "const": "rfq.dispatch"
+                    },
+                    "source_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "input_version": {
+                          "const": "1"
+                        },
+                        "input_digest": {
+                          "$ref": "#/$defs/hash"
+                        },
+                        "dispatch_date": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "input_version",
+                        "input_digest",
+                        "dispatch_date"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action_id",
+                    "source_key",
+                    "payload"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "action_id": {
+                      "const": "quote.feedback"
+                    },
+                    "source_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "payload": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "feedback_date": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "material_code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "supplier_name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "contact_name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "contact_phone": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "manufacturer_model": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "confirmed_brand": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "procurement_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "moq": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "lead_days": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "purchase_price": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "sales_price": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "rfq_key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        },
+                        "source_input_version": {
+                          "const": "1"
+                        },
+                        "source_input_digest": {
+                          "$ref": "#/$defs/hash"
+                        },
+                        "quote_version": {
+                          "const": "1"
+                        },
+                        "line_key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "feedback_date",
+                        "material_code",
+                        "supplier_name",
+                        "contact_name",
+                        "contact_phone",
+                        "manufacturer_model",
+                        "confirmed_brand",
+                        "procurement_note",
+                        "moq",
+                        "lead_days",
+                        "purchase_price",
+                        "sales_price",
+                        "rfq_key",
+                        "source_input_version",
+                        "source_input_digest",
+                        "quote_version",
+                        "line_key"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action_id",
+                    "source_key",
+                    "payload"
+                  ]
+                }
+              ]
+            },
+            "authority": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "protocol": {
+                  "const": "rfq-native-command/0.3"
+                },
+                "initiator_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "executor_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "command": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "app_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "record_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "submitted_revision": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "app_id",
+                    "record_id",
+                    "submitted_revision"
+                  ]
+                },
+                "command_payload_sha": {
+                  "$ref": "#/$defs/hash"
+                },
+                "policy_sha": {
+                  "$ref": "#/$defs/hash"
+                },
+                "policy_version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "ownership": {
+                  "$ref": "#/$defs/ownership"
+                }
+              },
+              "required": [
+                "protocol",
+                "initiator_code",
+                "executor_code",
+                "command",
+                "command_payload_sha",
+                "policy_sha",
+                "policy_version",
+                "ownership"
+              ]
+            }
+          },
+          "required": [
+            "protocol",
+            "scope_sha",
+            "input",
+            "authority"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "protocol": {
+              "const": "rfq-native-command/0.3"
+            },
+            "scope_sha": {
+              "$ref": "#/$defs/hash"
+            },
+            "input": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action_id": {
+                  "const": "quote.amend"
+                },
+                "source_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "feedback_date": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "material_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "supplier_name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "contact_name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "contact_phone": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "manufacturer_model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "confirmed_brand": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "procurement_note": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "moq": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "lead_days": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "purchase_price": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "sales_price": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "rfq_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "source_input_version": {
+                      "const": "1"
+                    },
+                    "source_input_digest": {
+                      "$ref": "#/$defs/hash"
+                    },
+                    "quote_version": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,8}$"
+                    },
+                    "line_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "amendment_reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "pattern": "^(?=.*\\S)[^\\r\\n]+$"
+                    }
+                  },
+                  "required": [
+                    "feedback_date",
+                    "material_code",
+                    "supplier_name",
+                    "contact_name",
+                    "contact_phone",
+                    "manufacturer_model",
+                    "confirmed_brand",
+                    "procurement_note",
+                    "moq",
+                    "lead_days",
+                    "purchase_price",
+                    "sales_price",
+                    "rfq_key",
+                    "source_input_version",
+                    "source_input_digest",
+                    "quote_version",
+                    "line_key",
+                    "amendment_reason"
+                  ]
+                }
+              },
+              "required": [
+                "action_id",
+                "source_key",
+                "payload"
+              ]
+            },
+            "authority": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "protocol": {
+                  "const": "rfq-native-command/0.3"
+                },
+                "initiator_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "executor_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "command": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "app_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "record_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "submitted_revision": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "app_id",
+                    "record_id",
+                    "submitted_revision"
+                  ]
+                },
+                "command_payload_sha": {
+                  "$ref": "#/$defs/hash"
+                },
+                "policy_sha": {
+                  "$ref": "#/$defs/hash"
+                },
+                "policy_version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "ownership": {
+                  "$ref": "#/$defs/ownership"
+                },
+                "amendment": {
+                  "$ref": "#/$defs/amendment"
+                }
+              },
+              "required": [
+                "protocol",
+                "initiator_code",
+                "executor_code",
+                "command",
+                "command_payload_sha",
+                "policy_sha",
+                "policy_version",
+                "ownership",
+                "amendment"
+              ]
+            }
+          },
+          "required": [
+            "protocol",
+            "scope_sha",
+            "input",
+            "authority"
+          ]
+        }
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "semantic": {
+          "$ref": "#/$defs/semantic"
+        },
+        "semantic_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "operation_key": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "scope_sha",
+        "semantic",
+        "semantic_sha",
+        "operation_key"
+      ]
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {
+          "const": "rfq-native-command/0.3"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "source_paths": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "blueprint",
+            "configuration_run",
+            "entry_binding",
+            "policy",
+            "binding"
+          ],
+          "properties": {
+            "blueprint": {
+              "type": "string"
+            },
+            "configuration_run": {
+              "type": "string"
+            },
+            "entry_binding": {
+              "type": "string"
+            },
+            "policy": {
+              "type": "string"
+            },
+            "binding": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "source_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "implementation_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "configuration_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "identity": {
+          "$ref": "#/$defs/identity"
+        },
+        "command_before": {
+          "$ref": "#/$defs/command"
+        },
+        "before": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "planned"
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/change"
+              },
+              "minItems": 1,
+              "maxItems": 11
+            }
+          },
+          "required": [
+            "kind",
+            "changes"
+          ]
+        },
+        "receipt": {
+          "type": "object"
+        },
+        "request": {
+          "$ref": "#/$defs/bulk"
+        }
+      },
+      "required": [
+        "protocol",
+        "scope",
+        "source_paths",
+        "source_hashes",
+        "implementation_sha",
+        "configuration_sha",
+        "identity",
+        "command_before",
+        "before",
+        "plan",
+        "receipt",
+        "request"
+      ]
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preview_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "claim_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "request": {
+          "$ref": "#/$defs/bulk"
+        }
+      },
+      "required": [
+        "preview_sha",
+        "claim_sha",
+        "request"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preview_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "response": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "preview_sha",
+        "response"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preview_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "intent_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "after": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "receipt": {
+          "$ref": "#/$defs/entity"
+        },
+        "command_after": {
+          "$ref": "#/$defs/command"
+        },
+        "operation_status": {
+          "const": "committed"
+        },
+        "reconciled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "preview_sha",
+        "intent_sha",
+        "after",
+        "receipt",
+        "command_after",
+        "operation_status",
+        "reconciled"
+      ]
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": {
+          "enum": [
+            "space",
+            "metadata",
+            "fields",
+            "layout",
+            "records",
+            "users",
+            "appPermissions",
+            "recordPermissions",
+            "fieldPermissions",
+            "spaceMembers"
+          ]
+        },
+        "body": {
+          "type": "object"
+        },
+        "response": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "endpoint",
+        "body",
+        "response"
+      ]
+    },
+    "stop": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preview_sha": {
+              "$ref": "#/$defs/hash"
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "operation_status": {
+              "const": "unresolved"
+            }
+          },
+          "required": [
+            "preview_sha",
+            "reason",
+            "operation_status"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "original_run": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "operation_status": {
+              "const": "unresolved"
+            }
+          },
+          "required": [
+            "original_run",
+            "reason",
+            "operation_status"
+          ]
+        }
+      ]
+    },
+    "refusal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "operation_status": {
+              "const": "refused-no-write"
+            },
+            "current_state_status": {
+              "const": "unverified"
+            }
+          },
+          "required": [
+            "reason",
+            "operation_status",
+            "current_state_status"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "const": "server-rejected-and-rollback-verified"
+            },
+            "before": {
+              "$ref": "#/$defs/snapshot"
+            },
+            "after": {
+              "$ref": "#/$defs/snapshot"
+            },
+            "command_before": {
+              "$ref": "#/$defs/command"
+            },
+            "command_after": {
+              "$ref": "#/$defs/command"
+            },
+            "operation_status": {
+              "const": "refused-no-write"
+            },
+            "current_state_status": {
+              "const": "unchanged"
+            }
+          },
+          "required": [
+            "reason",
+            "before",
+            "after",
+            "command_before",
+            "command_after",
+            "operation_status",
+            "current_state_status"
+          ]
+        }
+      ]
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original_run": {
+          "type": "string"
+        },
+        "operation_key": {
+          "$ref": "#/$defs/hash"
+        },
+        "receipt": {
+          "$ref": "#/$defs/entity"
+        },
+        "command_after": {
+          "$ref": "#/$defs/command"
+        },
+        "after": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "current_state_status": {
+          "enum": [
+            "unchanged",
+            "changed"
+          ]
+        }
+      },
+      "required": [
+        "original_run",
+        "operation_key",
+        "receipt",
+        "command_after",
+        "after",
+        "current_state_status"
+      ]
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_key": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "rfq_key": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "line_key": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "source_input_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "source_input_digest": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "quote_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_model": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_line": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "requested_brand": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "buyer_label": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "quantity": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "material_code": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "supplier_name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "contact_name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "contact_phone": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "manufacturer_model": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "confirmed_brand": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "procurement_note": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "moq": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lead_days": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "purchase_price": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "sales_price": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "feedback_date": {
+          "type": "string",
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "record_key",
+        "rfq_key",
+        "line_key",
+        "source_input_version",
+        "source_input_digest",
+        "quote_version",
+        "state",
+        "product_name",
+        "product_model",
+        "product_line",
+        "requested_brand",
+        "unit",
+        "buyer_label",
+        "quantity",
+        "material_code",
+        "supplier_name",
+        "contact_name",
+        "contact_phone",
+        "manufacturer_model",
+        "confirmed_brand",
+        "procurement_note",
+        "moq",
+        "lead_days",
+        "purchase_price",
+        "sales_price",
+        "feedback_date"
+      ]
+    },
+    "sourceLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "line_key": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_model": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "product_line": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "requested_brand": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "buyer_label": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "quantity": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "quote_key": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "feedback_state": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "material_code": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "manufacturer_model": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "confirmed_brand": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "procurement_note": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "moq": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lead_days": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "purchase_price": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "sales_price": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "feedback_date": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "feedback_version": {
+          "type": "string",
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "line_key",
+        "product_name",
+        "product_model",
+        "product_line",
+        "requested_brand",
+        "unit",
+        "buyer_label",
+        "quantity",
+        "quote_key",
+        "feedback_state",
+        "material_code",
+        "manufacturer_model",
+        "confirmed_brand",
+        "procurement_note",
+        "moq",
+        "lead_days",
+        "purchase_price",
+        "sales_price",
+        "feedback_date",
+        "feedback_version"
+      ]
+    },
+    "amendment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "creation_operation_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "original_feedback_operation_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previous_operation_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previous_receipt_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previous_quote": {
+          "$ref": "#/$defs/quote"
+        },
+        "previous_source_line": {
+          "$ref": "#/$defs/sourceLine"
+        },
+        "previous_quote_revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$"
+        },
+        "previous_rfq_revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$"
+        },
+        "from_quote_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$"
+        },
+        "to_quote_version": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^(?=.*\\S)[^\\r\\n]+$"
+        },
+        "replacement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feedback_date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "material_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "supplier_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "contact_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "contact_phone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "manufacturer_model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "confirmed_brand": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "procurement_note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "moq": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "lead_days": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "purchase_price": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sales_price": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          },
+          "required": [
+            "feedback_date",
+            "material_code",
+            "supplier_name",
+            "contact_name",
+            "contact_phone",
+            "manufacturer_model",
+            "confirmed_brand",
+            "procurement_note",
+            "moq",
+            "lead_days",
+            "purchase_price",
+            "sales_price"
+          ]
+        }
+      },
+      "required": [
+        "creation_operation_key",
+        "original_feedback_operation_key",
+        "previous_operation_key",
+        "previous_receipt_sha",
+        "previous_quote",
+        "previous_source_line",
+        "previous_quote_revision",
+        "previous_rfq_revision",
+        "from_quote_version",
+        "to_quote_version",
+        "reason",
+        "replacement"
+      ]
+    }
+  }
+}

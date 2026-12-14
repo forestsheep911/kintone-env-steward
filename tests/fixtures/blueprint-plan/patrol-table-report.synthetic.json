@@ -6,38 +6,81 @@
     "patrol": {
       "name": "现场巡查台账",
       "purpose": "汇总不同展区在同一业务日内的巡查次数。",
+      "acceptance": {
+        "daily_counts": {
+          "criterion": "按每条记录的 UTC 时刻独立计算上海业务日，逐组核对报表的业务日、展区和条数。",
+          "method": "manual-synthetic-scenario"
+        }
+      },
       "fields": {
-        "visit": { "type": "datetime", "code": "when", "label": "现场时间", "required": true },
+        "visit": {
+          "type": "datetime",
+          "code": "when",
+          "label": "现场时间",
+          "required": true,
+          "ownership": "draft"
+        },
         "day": {
           "type": "text",
           "code": "day",
           "label": "上海业务日",
           "required": false,
-          "business_date": { "datetime": "visit", "time_zone": "Asia/Shanghai" }
+          "ownership": "derived",
+          "business_date": {
+            "datetime": "visit",
+            "time_zone": "Asia/Shanghai"
+          }
         },
-        "zone": { "type": "dropdown", "code": "zone", "label": "展区", "required": true, "options": ["A区", "B区"] }
+        "zone": {
+          "type": "enum",
+          "code": "zone",
+          "label": "展区",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "zone_a",
+              "label": "A区"
+            },
+            {
+              "value": "zone_b",
+              "label": "B区"
+            }
+          ]
+        }
       },
       "layout": [
-        { "type": "row", "fields": [{ "field": "visit" }, { "field": "zone" }] },
-        { "type": "row", "fields": [{ "field": "day" }] }
+        {
+          "fields": [
+            "visit",
+            "zone"
+          ]
+        },
+        {
+          "fields": [
+            "day"
+          ]
+        }
       ],
       "reports": [
         {
           "name": "每日各展区巡查次数",
           "chart": "table",
           "group_by": [
-            { "field": "day", "direction": "asc" },
-            { "field": "zone", "direction": "asc" }
+            {
+              "field": "day",
+              "direction": "asc"
+            },
+            {
+              "field": "zone",
+              "direction": "asc"
+            }
           ],
-          "aggregate": { "type": "count" }
+          "aggregate": {
+            "type": "count"
+          }
         }
-      ],
-      "acceptance": {
-        "daily_counts": {
-          "criterion": "按每条记录的 UTC 时刻独立计算上海业务日，逐组核对报表的业务日、展区和条数。",
-          "method": "manual-synthetic-scenario"
-        }
-      }
+      ]
     }
   }
 }

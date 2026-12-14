@@ -6,47 +6,212 @@
     "handover": {
       "name": "展馆物料交接",
       "purpose": "现场先分派优先事项，库房按截止日期发放。",
-      "fields": {
-        "number": { "type": "text", "code": "item_no", "label": "编号", "required": true, "unique": true },
-        "item": { "type": "text", "code": "subject", "label": "事项", "required": true, "unique": false },
-        "stage": { "type": "dropdown", "code": "stage", "label": "阶段", "required": true, "options": ["待分派", "待发放", "已完成"] },
-        "audience": { "type": "dropdown", "code": "scope", "label": "可见范围", "required": true, "options": ["现场", "库房", "共用"] },
-        "priority": { "type": "number", "code": "priority", "label": "优先级", "required": true },
-        "deadline": { "type": "date", "code": "due", "label": "截止日期", "required": true }
-      },
-      "layout": [
-        { "type": "row", "fields": [{ "field": "number", "width": 193 }] },
-        { "type": "row", "fields": [{ "field": "item", "width": 193 }] },
-        { "type": "row", "fields": [{ "field": "stage", "width": 196 }] },
-        { "type": "row", "fields": [{ "field": "audience", "width": 196 }] },
-        { "type": "row", "fields": [{ "field": "priority", "width": 193 }] },
-        { "type": "row", "fields": [{ "field": "deadline", "width": 117 }] }
-      ],
-      "views": [
-        {
-          "name": "现场｜待分派",
-          "columns": ["number", "item", "priority", "stage"],
-          "filter": { "field": "stage", "values": ["待分派"] },
-          "sort": [{ "field": "priority", "direction": "desc" }, { "field": "number", "direction": "asc" }]
-        },
-        {
-          "name": "库房｜待发放",
-          "columns": ["number", "item", "deadline", "stage"],
-          "filter": { "field": "stage", "values": ["待发放"] },
-          "sort": [{ "field": "deadline", "direction": "asc" }, { "field": "number", "direction": "asc" }]
-        },
-        {
-          "name": "全部记录",
-          "columns": ["number", "item", "stage", "audience"],
-          "sort": [{ "field": "number", "direction": "asc" }]
-        }
-      ],
       "acceptance": {
         "role_entry": {
           "criterion": "分别打开现场、库房和全部记录的原生列表，核对显示列、排序与已完成的共用样本。",
           "method": "manual-synthetic-scenario"
         }
-      }
+      },
+      "fields": {
+        "number": {
+          "type": "text",
+          "code": "item_no",
+          "label": "编号",
+          "required": true,
+          "ownership": "draft"
+        },
+        "item": {
+          "type": "text",
+          "code": "subject",
+          "label": "事项",
+          "required": true,
+          "ownership": "draft"
+        },
+        "stage": {
+          "type": "enum",
+          "code": "stage",
+          "label": "阶段",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "unassigned",
+              "label": "待分派"
+            },
+            {
+              "value": "pending_issue",
+              "label": "待发放"
+            },
+            {
+              "value": "done",
+              "label": "已完成"
+            }
+          ]
+        },
+        "audience": {
+          "type": "enum",
+          "code": "scope",
+          "label": "可见范围",
+          "required": true,
+          "ownership": "draft",
+          "options": [
+            {
+              "value": "site",
+              "label": "现场"
+            },
+            {
+              "value": "warehouse",
+              "label": "库房"
+            },
+            {
+              "value": "shared",
+              "label": "共用"
+            }
+          ]
+        },
+        "priority": {
+          "type": "number",
+          "code": "priority",
+          "label": "优先级",
+          "required": true,
+          "ownership": "draft"
+        },
+        "deadline": {
+          "type": "date",
+          "code": "due",
+          "label": "截止日期",
+          "required": true,
+          "ownership": "draft"
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            {
+              "field": "number",
+              "width": 193
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "item",
+              "width": 193
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "stage",
+              "width": 196
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "audience",
+              "width": 196
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "priority",
+              "width": 193
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "deadline",
+              "width": 117
+            }
+          ]
+        }
+      ],
+      "keys": {
+        "number_unique": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "number"
+            }
+          ],
+          "enforcement": "platform_unique"
+        }
+      },
+      "views": [
+        {
+          "name": "现场｜待分派",
+          "columns": [
+            "number",
+            "item",
+            "priority",
+            "stage"
+          ],
+          "filter": {
+            "field": "stage",
+            "values": [
+              "unassigned"
+            ]
+          },
+          "sort": [
+            {
+              "field": "priority",
+              "direction": "desc"
+            },
+            {
+              "field": "number",
+              "direction": "asc"
+            }
+          ]
+        },
+        {
+          "name": "库房｜待发放",
+          "columns": [
+            "number",
+            "item",
+            "deadline",
+            "stage"
+          ],
+          "filter": {
+            "field": "stage",
+            "values": [
+              "pending_issue"
+            ]
+          },
+          "sort": [
+            {
+              "field": "deadline",
+              "direction": "asc"
+            },
+            {
+              "field": "number",
+              "direction": "asc"
+            }
+          ]
+        },
+        {
+          "name": "全部记录",
+          "columns": [
+            "number",
+            "item",
+            "stage",
+            "audience"
+          ],
+          "sort": [
+            {
+              "field": "number",
+              "direction": "asc"
+            }
+          ]
+        }
+      ]
     }
   }
 }

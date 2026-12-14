@@ -1,0 +1,1192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/blueprint/0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "blueprint_id",
+    "description",
+    "apps"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "blueprint_id": {
+      "$ref": "#/$defs/logicalId"
+    },
+    "description": {
+      "$ref": "#/$defs/text"
+    },
+    "apps": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/logicalId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/app"
+      },
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "logicalId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "leaf": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "format": {
+              "enum": [
+                "uuid",
+                "sha256",
+                "lot_code",
+                "json_tuple"
+              ]
+            },
+            "max_length": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "business_date": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "datetime",
+                "time_zone"
+              ],
+              "properties": {
+                "datetime": {
+                  "$ref": "#/$defs/logicalId"
+                },
+                "time_zone": {
+                  "$ref": "#/$defs/timeZone"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiline_text"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "number"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "scale": {
+              "enum": [
+                0,
+                3
+              ]
+            },
+            "minimum": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"
+            },
+            "maximum": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership",
+            "options"
+          ],
+          "properties": {
+            "type": {
+              "const": "enum"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/logicalId"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "date"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "datetime"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "default_now": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership",
+            "multiple"
+          ],
+          "properties": {
+            "type": {
+              "const": "user"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "multiple": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "ownership",
+            "calculation"
+          ],
+          "properties": {
+            "type": {
+              "const": "calculated"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "ownership": {
+              "const": "derived"
+            },
+            "calculation": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "input",
+                    "divisor",
+                    "display_scale"
+                  ],
+                  "properties": {
+                    "input": {
+                      "$ref": "#/$defs/logicalId"
+                    },
+                    "divisor": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "display_scale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "elapsed_minutes"
+                    },
+                    "start": {
+                      "$ref": "#/$defs/logicalId"
+                    },
+                    "end": {
+                      "$ref": "#/$defs/logicalId"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "layout": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/logicalId"
+                },
+                {
+                  "$ref": "#/$defs/placement"
+                }
+              ]
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "localPath": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "table",
+            "field"
+          ],
+          "properties": {
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            },
+            "field": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record"
+          ],
+          "properties": {
+            "record": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "table"
+          ],
+          "properties": {
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "key"
+      ],
+      "properties": {
+        "app": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "key": {
+          "$ref": "#/$defs/logicalId"
+        }
+      }
+    },
+    "key": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "fields",
+            "enforcement"
+          ],
+          "properties": {
+            "scope": {
+              "const": "record"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "enforcement": {
+              "enum": [
+                "platform_unique",
+                "operation"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "table",
+            "fields",
+            "enforcement"
+          ],
+          "properties": {
+            "scope": {
+              "const": "row"
+            },
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "enforcement": {
+              "const": "operation"
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "to": {
+              "$ref": "#/$defs/target"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "from",
+            "discriminator",
+            "targets"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "discriminator": {
+              "$ref": "#/$defs/localPath"
+            },
+            "targets": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/logicalId"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/target"
+              },
+              "minProperties": 1
+            }
+          }
+        }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "code",
+        "label",
+        "fields",
+        "layout"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "min_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "row_identity": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/leaf"
+          },
+          "minProperties": 1
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      }
+    },
+    "field": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/leaf"
+        },
+        {
+          "$ref": "#/$defs/table"
+        },
+        {
+          "$ref": "#/$defs/group"
+        }
+      ]
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "acceptance",
+        "fields",
+        "layout"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "purpose": {
+          "$ref": "#/$defs/text"
+        },
+        "acceptance": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion",
+              "method"
+            ],
+            "properties": {
+              "criterion": {
+                "$ref": "#/$defs/text"
+              },
+              "method": {
+                "const": "manual-synthetic-scenario"
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          },
+          "minProperties": 1
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "references": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "views": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/view"
+          }
+        },
+        "reports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/report"
+          }
+        },
+        "reminders": {
+          "$ref": "#/$defs/reminders"
+        }
+      }
+    },
+    "timeZone": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]+(?:/[A-Za-z0-9_+.-]+)+$"
+    },
+    "pixels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "integerString": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "width": {
+          "$ref": "#/$defs/pixels"
+        },
+        "inner_height": {
+          "$ref": "#/$defs/pixels"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "code",
+        "label",
+        "open_by_default",
+        "layout"
+      ],
+      "properties": {
+        "type": {
+          "const": "group"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "open_by_default": {
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      }
+    },
+    "optionFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "values"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/logicalId"
+          }
+        }
+      }
+    },
+    "numericFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "operator",
+        "value"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "operator": {
+          "enum": [
+            "=",
+            "!=",
+            ">=",
+            "<="
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/integerString"
+        }
+      }
+    },
+    "businessDateFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "business_date"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "business_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "columns",
+        "sort"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/logicalId"
+          }
+        },
+        "filter": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/optionFilter"
+            },
+            {
+              "$ref": "#/$defs/numericFilter"
+            },
+            {
+              "$ref": "#/$defs/businessDateFilter"
+            }
+          ]
+        },
+        "sort": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "direction"
+            ],
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/logicalId"
+              },
+              "direction": {
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "group_by",
+        "aggregate"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text",
+          "type": "string",
+          "maxLength": 64
+        },
+        "chart": {
+          "const": "table"
+        },
+        "group_by": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/logicalId"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "direction"
+                ],
+                "properties": {
+                  "field": {
+                    "$ref": "#/$defs/logicalId"
+                  },
+                  "direction": {
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "aggregate": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "count"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "field"
+              ],
+              "properties": {
+                "type": {
+                  "const": "sum"
+                },
+                "field": {
+                  "$ref": "#/$defs/logicalId"
+                }
+              }
+            }
+          ]
+        },
+        "filter": {
+          "$ref": "#/$defs/optionFilter"
+        },
+        "sort": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "direction"
+          ],
+          "properties": {
+            "by": {
+              "enum": [
+                "group",
+                "total"
+              ]
+            },
+            "direction": {
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "chart"
+        ],
+        "properties": {
+          "chart": true
+        }
+      },
+      "then": {
+        "properties": {
+          "group_by": {
+            "type": "array"
+          },
+          "sort": false
+        }
+      },
+      "else": {
+        "required": [
+          "sort"
+        ],
+        "properties": {
+          "group_by": {
+            "type": "string"
+          },
+          "sort": true
+        }
+      }
+    },
+    "reminders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_zone",
+        "rules"
+      ],
+      "properties": {
+        "time_zone": {
+          "$ref": "#/$defs/timeZone"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "date_field",
+              "days_later",
+              "time",
+              "recipient_field",
+              "filter"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/text",
+                "type": "string",
+                "maxLength": 100
+              },
+              "date_field": {
+                "$ref": "#/$defs/logicalId"
+              },
+              "days_later": {
+                "type": "integer",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "time": {
+                "type": "string",
+                "pattern": "^(?:[01][0-9]|2[0-3]):[0-5]0$"
+              },
+              "recipient_field": {
+                "$ref": "#/$defs/logicalId"
+              },
+              "filter": {
+                "$ref": "#/$defs/optionFilter"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

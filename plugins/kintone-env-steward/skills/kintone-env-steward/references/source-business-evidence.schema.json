@@ -1,0 +1,829 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/schemas/source-business-evidence-0.1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "kind": {
+      "enum": [
+        "source-business-preview",
+        "source-business-intent",
+        "source-business-response",
+        "source-business-verification",
+        "source-business-refusal",
+        "source-business-stop",
+        "source-business-history-check",
+        "source-business-read",
+        "source-business-unavailable"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 20
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "actor_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blueprint",
+        "configuration_run",
+        "input"
+      ],
+      "properties": {
+        "blueprint": {
+          "type": "string"
+        },
+        "configuration_run": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string"
+        }
+      }
+    },
+    "source_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/hash"
+      }
+    },
+    "implementation_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "semantic_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "configuration_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "operation_key": {
+      "$ref": "#/$defs/hash"
+    },
+    "scope_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "semantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_sha",
+        "input"
+      ],
+      "properties": {
+        "scope_sha": {
+          "$ref": "#/$defs/hash"
+        },
+        "input": {
+          "$ref": "https://kintone-env-steward.local/schemas/source-business-input-0.1.json"
+        }
+      }
+    },
+    "observation_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "effects_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "before": {
+      "$ref": "#/$defs/snapshot"
+    },
+    "after": {
+      "$ref": "#/$defs/snapshot"
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "changes"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "planned",
+            "refused"
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "expected_receipt": {
+      "type": "object"
+    },
+    "receipt": {
+      "$ref": "#/$defs/entity"
+    },
+    "preview_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "intent_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "response_sha": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claim_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "request": {
+      "$ref": "#/$defs/bulk"
+    },
+    "response": {
+      "type": "object"
+    },
+    "operation_status": {
+      "enum": [
+        "committed",
+        "refused-no-write",
+        "unresolved"
+      ]
+    },
+    "current_state_status": {
+      "enum": [
+        "unchanged",
+        "changed",
+        "unverified"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reconciled": {
+      "type": "boolean"
+    },
+    "original_run": {
+      "type": "string"
+    },
+    "original_verification_sha": {
+      "$ref": "#/$defs/hash"
+    },
+    "endpoint": {
+      "enum": [
+        "space",
+        "metadata",
+        "fields",
+        "layout",
+        "records",
+        "users"
+      ]
+    },
+    "request_body": {
+      "type": "object"
+    },
+    "projection": {
+      "enum": [
+        "complete-response",
+        "identity-code-valid-only"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-preview"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "actor_code",
+          "source_paths",
+          "source_hashes",
+          "implementation_sha",
+          "configuration_sha",
+          "semantic",
+          "semantic_sha",
+          "scope_sha",
+          "operation_key",
+          "observation_sha",
+          "effects_sha",
+          "before",
+          "plan",
+          "expected_receipt",
+          "request"
+        ],
+        "properties": {
+          "scope": {},
+          "actor_code": {},
+          "source_paths": {},
+          "source_hashes": {},
+          "implementation_sha": {},
+          "configuration_sha": {},
+          "semantic": {},
+          "semantic_sha": {},
+          "scope_sha": {},
+          "operation_key": {},
+          "observation_sha": {},
+          "effects_sha": {},
+          "before": {},
+          "plan": {},
+          "expected_receipt": {},
+          "request": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-intent"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "actor_code",
+          "preview_sha",
+          "semantic_sha",
+          "operation_key",
+          "observation_sha",
+          "effects_sha",
+          "claim_sha",
+          "request"
+        ],
+        "properties": {
+          "scope": {},
+          "actor_code": {},
+          "preview_sha": {},
+          "semantic_sha": {},
+          "operation_key": {},
+          "observation_sha": {},
+          "effects_sha": {},
+          "claim_sha": {},
+          "request": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-response"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "preview_sha",
+          "response"
+        ],
+        "properties": {
+          "preview_sha": {},
+          "response": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-verification"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "preview_sha",
+          "intent_sha",
+          "response_sha",
+          "semantic_sha",
+          "operation_key",
+          "effects_sha",
+          "after",
+          "receipt",
+          "operation_status",
+          "current_state_status",
+          "reconciled"
+        ],
+        "properties": {
+          "operation_status": {
+            "const": "committed"
+          },
+          "scope": {},
+          "preview_sha": {},
+          "intent_sha": {},
+          "response_sha": {},
+          "semantic_sha": {},
+          "operation_key": {},
+          "effects_sha": {},
+          "after": {},
+          "receipt": {},
+          "current_state_status": {},
+          "reconciled": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-refusal"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "semantic_sha",
+          "operation_key",
+          "before",
+          "after",
+          "operation_status",
+          "current_state_status",
+          "reason"
+        ],
+        "properties": {
+          "operation_status": {
+            "const": "refused-no-write"
+          },
+          "scope": {},
+          "semantic_sha": {},
+          "operation_key": {},
+          "before": {},
+          "after": {},
+          "current_state_status": {},
+          "reason": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-stop"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "preview_sha",
+          "operation_status",
+          "reason"
+        ],
+        "properties": {
+          "operation_status": {
+            "const": "unresolved"
+          },
+          "preview_sha": {},
+          "reason": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-history-check"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scope",
+          "semantic_sha",
+          "operation_key",
+          "original_run",
+          "original_verification_sha",
+          "after",
+          "receipt",
+          "operation_status",
+          "current_state_status"
+        ],
+        "properties": {
+          "operation_status": {
+            "const": "committed"
+          },
+          "scope": {},
+          "semantic_sha": {},
+          "operation_key": {},
+          "original_run": {},
+          "original_verification_sha": {},
+          "after": {},
+          "receipt": {},
+          "current_state_status": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-read"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "endpoint",
+          "request_body",
+          "response",
+          "projection"
+        ],
+        "properties": {
+          "endpoint": {},
+          "request_body": {},
+          "response": {},
+          "projection": {}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source-business-unavailable"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason",
+          "operation_status",
+          "current_state_status"
+        ],
+        "properties": {
+          "reason": {},
+          "operation_status": {
+            "const": "refused-no-write"
+          },
+          "current_state_status": {
+            "const": "unverified"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "integer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "environment_id",
+        "system_id",
+        "space_id",
+        "thread_id",
+        "apps"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^https://[^/]+$"
+        },
+        "environment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "space_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "thread_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "apps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "app_id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "app_id": {
+                "$ref": "#/$defs/integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "record",
+        "table_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/integer"
+        },
+        "revision": {
+          "$ref": "#/$defs/integer"
+        },
+        "record": {
+          "type": "object"
+        },
+        "table_ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/integer"
+            }
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured_at",
+        "guard",
+        "roles",
+        "manifests"
+      ],
+      "properties": {
+        "captured_at": {
+          "type": "string"
+        },
+        "guard": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/$defs/entity"
+            }
+          }
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manifest"
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "query_id",
+        "parameters",
+        "fields",
+        "page_size",
+        "pages",
+        "total_count",
+        "complete",
+        "result_sha256"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "query_id": {
+          "const": "all-business-records-v1"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "app"
+          ],
+          "properties": {
+            "app": {
+              "$ref": "#/$defs/integer"
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "page_size": {
+          "const": 100
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "offset",
+              "count",
+              "first_id",
+              "last_id"
+            ],
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "first_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "total_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "complete": {
+          "const": true
+        },
+        "result_sha256": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "role",
+        "key",
+        "record"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "create",
+            "update"
+          ]
+        },
+        "role": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "record": {
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/integer"
+        },
+        "revision": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "update"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "revision"
+            ],
+            "properties": {
+              "id": {},
+              "revision": {}
+            }
+          }
+        }
+      ]
+    },
+    "bulk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "api",
+              "payload"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "POST",
+                  "PUT"
+                ]
+              },
+              "api": {
+                "const": "/k/v1/records.json"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "app",
+                  "records"
+                ],
+                "properties": {
+                  "app": {
+                    "$ref": "#/$defs/integer"
+                  },
+                  "records": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

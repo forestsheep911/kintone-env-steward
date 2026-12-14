@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "kind": {
+      "const": "rfq-entry-configuration-preview"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "origin": {
+      "const": "https://ndxlpzp2vhiq.cybozu.com"
+    },
+    "space_id": {
+      "const": "17"
+    },
+    "thread_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "base_scope_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "existing_app_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "capacity_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "configuration_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "implementation_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "creator_executor": {
+      "const": "moreish337@tutamail.com"
+    },
+    "recovery": {
+      "const": "stop-preserve-private-no-delete"
+    },
+    "capacity_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "space_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "members_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "base_permissions_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "created_at",
+    "origin",
+    "space_id",
+    "thread_id",
+    "base_scope_sha",
+    "existing_app_ids",
+    "capacity_sha",
+    "configuration_sha",
+    "implementation_sha",
+    "creator_executor",
+    "recovery",
+    "capacity_path",
+    "space_sha",
+    "source_hashes",
+    "members_sha",
+    "base_permissions_sha"
+  ]
+}

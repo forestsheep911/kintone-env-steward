@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "kind": {
+      "const": "rfq-collaboration-evolution"
+    },
+    "active_protocol": {
+      "const": "rfq-native-command/0.3"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "environment_id",
+        "system_id",
+        "space_id",
+        "thread_id",
+        "apps"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "pattern": "^https://[^/]+$"
+        },
+        "environment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "space_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "thread_id": {
+          "$ref": "#/$defs/integer"
+        },
+        "apps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "app_id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "app_id": {
+                "$ref": "#/$defs/integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inbox_app_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blueprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_binding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacy_proofs": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "blueprint",
+        "configuration_run",
+        "entry_binding",
+        "policy",
+        "legacy_proofs"
+      ]
+    },
+    "original_source_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "migration_run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "activation_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "predecessor_implementation_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "successor_implementation_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "active_protocol",
+    "scope",
+    "inbox_app_id",
+    "sources",
+    "original_source_hashes",
+    "migration_run",
+    "preview_sha",
+    "activation_sha",
+    "predecessor_implementation_sha",
+    "successor_implementation_sha"
+  ],
+  "$defs": {
+    "integer": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    }
+  }
+}

@@ -88,8 +88,17 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 - [能力路线图](docs/roadmap.md)
 - [能力目录契约与离线验证](docs/capability-catalog.md)
 - [蓝图与变更计划的离线契约](docs/blueprint-change-plan.md)
+- [六对象库存业务操作契约](docs/business-operation-contract.md)
+- [库存原生配置预览](docs/inventory-configuration-preview.md)
+- [库存开发环境配置部署命令](docs/inventory-development-deployer.md)
+- [库存平台约束与修正](docs/inventory-platform-issues.md)
+- [六对象库存样板：字段、关系与流程](docs/inventory-sample-design.md)
+- [库存样板的开发环境验证计划](docs/inventory-development-validation.md)
 - [运行时凭据与读取限速](docs/runtime-credentials.md)
 - [开发环境接入与基线](docs/development-baseline.md)
+- [kintone 开发知识来源](docs/knowledge-sources.md)
+- [从固定源码材料构建业务样板](docs/source-business-development.md)
+- [开发实践中的困难与处理办法](docs/development-lessons.md)
 - [参考项目结论](docs/reference-projects.md)
 - [官方 MCP 接入](docs/mcp-integration.md)
 - [多环境治理工作流](docs/multi-environment-workflow.md)
@@ -123,9 +132,10 @@ node plugins/kintone-env-steward/skills/kintone-env-steward/scripts/analyze-envi
   --environment customer-source
 ```
 
-若要补充管理页可见的全量 App 目录、容量和管理页覆盖状态，可显式增加
-`--include-admin-ui`。该层通过经审查的内部只读适配器采集，并在快照中标记为
-`ui-derived`；它不替代官方 MCP/REST 的已发布配置采集。
+当前开发分支的只读采集器需要 Node.js 24.16 或更高版本。扫描证据保存在工作区 SQLite，
+并继续导出 JSON 与本地报告。[本地扫描存储](docs/local-scan-storage.md)说明历史复核和中断续跑。
+用 `--include-admin-ui` 补充管理页可见的 App 目录、容量和管理设置摘要，
+快照将这部分标记为 `ui-derived`。用 `--include-app-settings` 补充官方 REST 应用设置。
 
 身份治理已进入快照契约，但 `0.0.17` 仍明确标记为未采集。下一步先为样板系统
 补齐所需覆盖、版本化契约、差异比较与离线验证，再打通隔离环境新建及第二版升级。
@@ -135,7 +145,27 @@ M1 首个单元已提供能力目录 v0.1 Schema、合成样例与开发期离�
 `npm ci --ignore-scripts` 后使用 `npm test` 检查；详见
 [能力目录契约](docs/capability-catalog.md)。合成写能力状态不代表真实支持，插件运行时仍只读。
 
-M1 也已提供蓝图与变更计划 v0.1 Schema、合成样例和开发期离线验证器。
-蓝图描述要建设的系统，计划绑定新建位置、步骤和恢复边界。验证器检查文件一致性、
-引用与依赖顺序，不访问 kintone 或修改现有 App。详见
+M1 也已提供蓝图 v0.1/v0.2、变更计划 v0.2 与库存业务操作契约 v0.1 的 Schema、完整合成样例和开发期离线验证器。
+计划绑定既有普通 Space 与线程、系统 App 清单、步骤和恢复边界，并评估声明的环境
+App 数量容量。无复核时间的有效计划返回容量未知，退出码为 `3`；容量充足为 `0`，
+不足为 `4`。工具不访问 kintone 或修改现有 App，也不判断执行就绪。详见
 [蓝图与变更计划的离线契约](docs/blueprint-change-plan.md)。
+
+
+`npm run preview:inventory -- <blueprint.json> --operations <operations.json> --output <new-file.json>`
+生成绑定两个精确输入摘要的六 App 原生配置预览。它不访问环境或读取凭据，拒绝覆盖已有输出。
+配置预览不代表部署或业务执行就绪，业务执行仍为 `NOT IMPLEMENTED`。
+详见[原生配置预览](docs/inventory-configuration-preview.md)。
+
+仓库内独立的[库存开发部署器](docs/inventory-development-deployer.md)已在授权开发环境
+完成六 App、107 个业务叶字段及布局的部署和回读；全套 660 项测试通过。
+这不改变已发布插件 v0.0.17 的只读边界，业务记录操作仍为 `NOT IMPLEMENTED`。
+实际结果和下一阶段验收见[开发环境验证](docs/inventory-development-validation.md)。
+
+2026-11-14 已增加[库存桌面草稿工作台](docs/inventory-customization.md)，提供统一导航、
+身份生成、商品带入和精确数量校验；手写 CSS 使用专属前缀，不引入 Tailwind。
+六个 App 已发布，实际商品和采购草稿保存通过，库存过账与服务端权限仍未实现。
+
+2026-11-15 已增加[库存业务核心与本机状态入口](docs/inventory-business-runtime.md)，
+15 个动作可生成受约束的业务计划，本机入口已真实验证采购提交与取消。
+[业务工作逻辑与状态图](docs/inventory-how-it-works.md)区分已验证能力与待开放的收发货、冲销和权限。

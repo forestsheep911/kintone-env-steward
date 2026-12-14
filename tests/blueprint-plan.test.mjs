@@ -134,7 +134,8 @@ const invalidPlans = [
   ['digest mismatch', (p) => p.blueprint.sha256 = 'f'.repeat(64), /digest mismatch/],
   ['digest syntax', (p) => p.blueprint.sha256 = 'F'.repeat(64), /pattern/],
   ['existing App preservation change', (p) => p.target.existing_apps_policy = 'replace', /const/],
-  ['Space location', (p) => p.target.creation_location = { kind: 'space', space_id: '1' }, /const/],
+  ['unsupported Space location form', (p) => p.target.creation_location = { kind: 'space', space_id: '1' }, /const/],
+  ['environment-root location', (p) => p.target.creation_location = { kind: 'environment' }, /const/],
   ['guest location', (p) => p.target.creation_location = { kind: 'guest-space', space_id: '1' }, /const/],
   ['target physical App ID', (p) => p.target.app_id = '123', /additionalProperties/],
   ['baseline coverage claim', (p) => p.baseline.coverage = 'complete', /const/],
@@ -218,6 +219,7 @@ function multipleApps() {
   });
   p.steps = p.steps.flatMap((step, i) => [step, otherSteps[i]]);
   p.verification.acceptance.push({ blueprint_app: 'activities', criterion: 'capture_contact' });
+  p.system.apps.push({ blueprint_app: 'activities', created_by: 'create_activities' });
   return { b, p, source: bound(p, b) };
 }
 
@@ -266,6 +268,7 @@ test('inherited object names resolve only when explicitly declared', () => {
   b.apps.constructor.layout[0].fields[1] = 'constructor';
   const p = copy(plan);
   p.steps[0].blueprint_app = 'constructor';
+  p.system.apps[0].blueprint_app = 'constructor';
   p.verification.acceptance[0].blueprint_app = 'constructor';
   assert.deepEqual(check(p, b, bound(p, b)), []);
 });
@@ -273,10 +276,10 @@ test('inherited object names resolve only when explicitly declared', () => {
 test('drafts allow absent baseline, unknown dependencies and declared real provenance', () => {
   const p = copy(plan);
   p.baseline = { status: 'absent' };
-  p.provenance = 'real';
+  p.provenance = p.capacity.provenance = 'real';
   assert.deepEqual(check(p), []);
   const referenced = copy(plan);
-  referenced.provenance = referenced.baseline.provenance = 'real';
+  referenced.provenance = referenced.baseline.provenance = referenced.capacity.provenance = 'real';
   assert.deepEqual(check(referenced), []);
 });
 
@@ -323,8 +326,8 @@ test('real CLIs accept fixtures from another directory without changing inputs',
   assert.equal(bp.status, 0, bp.stderr);
   assert.match(bp.stdout, /Valid blueprint; execution readiness not assessed/);
   const result = cli('plan', p, '--blueprint', b);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), 'Valid draft change plan; execution readiness not assessed.');
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(result.stdout.trim(), 'Draft valid; declared App capacity unknown (capacity-review-missing); execution readiness not assessed.\nCapacity counts: App additions=1; Space additions=0; projected Apps=unknown; App headroom=unknown.');
   assert.deepEqual([readFileSync(b), readFileSync(p)], before);
 }));
 
@@ -409,7 +412,7 @@ test('real plan CLI verifies byte binding and leaves inert baseline references u
   const draft = copy(plan);
   draft.baseline.source_ref = '/definitely/missing/baseline.json';
   writeFileSync(p, JSON.stringify(draft));
-  assert.equal(cli('plan', p, '--blueprint', b).status, 0);
+  assert.equal(cli('plan', p, '--blueprint', b).status, 3);
   writeFileSync(b, Buffer.concat([bytes, Buffer.from('\n')]));
   const result = cli('plan', p, '--blueprint', b);
   assert.equal(result.status, 1);
@@ -471,18 +474,17 @@ test('compiler still accepts v0.1 flat rows and rejects an absent App', () => {
 
 test('v0.2 rejects misbound, repeated and missing nested fields and invalid field settings', () => {
   const invalid = [
-    [(a) => { a.layout[1].field = 'batch'; }, /field type must match/],
-    [(a) => { a.layout[2].layout[0].fields.push({ field: 'part' }); }, /repeated field reference/],
-    [(a) => { a.layout[1].fields.push({ field: 'outside' }); }, /unknown local field reference/],
-    [(a) => { a.layout[1].fields.pop(); }, /every declared field/],
-    [(a) => { a.layout[0].fields.push({ field: 'details' }); }, /containers require/],
-    [(a) => { a.layout[2].layout[0].fields[0].field = 'supplement'; }, /containers require/],
-    [(a) => { a.layout[2].layout.push(a.layout[1]); }, /const/],
+    [(a) => { a.fields.supplement.layout[0].fields.push('batch'); }, /repeated field reference/],
+    [(a) => { a.fields.details.layout[0].fields.push('outside'); }, /unknown local field reference/],
+    [(a) => { a.fields.details.layout[0].fields.pop(); }, /every declared field/],
+    [(a) => { a.layout[1].fields[0] = { field: 'details', width: 300 }; }, /take no placement size/],
+    [(a) => { a.layout.splice(1, 1); a.fields.supplement.layout[0].fields.push('details'); }, /groups may contain only leaf fields/],
+    [(a) => { a.layout.splice(2, 1); }, /every declared field/],
     [(a) => { a.layout[0].fields[1].inner_height = 100; }, /inner height requires/],
-    [(a) => { a.fields.part.code = 'memo'; }, /duplicate field code/],
-    [(a) => { a.fields.outcome.options.push('合格'); }, /uniqueItems/],
-    [(a) => { delete a.fields.outcome.options; }, /required/],
-    [(a) => { a.fields.outcome.unique = true; }, /false schema/],
+    [(a) => { a.fields.details.fields.part.code = 'memo'; }, /duplicate field code/],
+    [(a) => { const { options } = a.fields.details.fields.outcome; options.push({ ...options[0], label: '重复' }); }, /enum-values/],
+    [(a) => { delete a.fields.details.fields.outcome.options; }, /required/],
+    [(a) => { a.fields.details.fields.outcome.unique = true; }, /additionalProperties/],
     [(a) => { delete a.fields.supplement.open_by_default; }, /required/],
   ];
   for (const [alter, diagnostic] of invalid) {
@@ -492,11 +494,12 @@ test('v0.2 rejects misbound, repeated and missing nested fields and invalid fiel
   }
 });
 
-test('a v0.1 draft binds a v0.2 form and each of its acceptance references', () => {
+test('a plan binds the packing form and each of its acceptance references', () => {
   const source = readFileSync(packingPath);
   const draft = copy(plan);
   draft.blueprint = { blueprint_id: packing.blueprint_id, sha256: blueprintSha256(source) };
   draft.steps[0].blueprint_app = 'packing';
+  draft.system.apps[0].blueprint_app = 'packing';
   draft.verification.acceptance = Object.keys(packingApp(packing).acceptance).map((criterion) => ({
     blueprint_app: 'packing', criterion,
   }));
@@ -513,13 +516,13 @@ test('v0.2 compiles a native conversion and verifies its published display scale
   const path = join(dir, 'blueprint.json');
   const b = copy(handover);
   const { fields, layout } = handoverApp(b);
-  fields.priority.min_value = '25';
+  fields.priority.minimum = '25';
   fields.priority.code = 'actual_cm';
   fields.converted = {
-    type: 'calculated', code: 'converted', label: '换算长度（米）',
+    type: 'calculated', code: 'converted', label: '换算长度（米）', ownership: 'derived',
     calculation: { input: 'priority', divisor: 100, display_scale: 2 },
   };
-  layout.push({ type: 'row', fields: [{ field: 'converted' }] });
+  layout.push({ fields: ['converted'] });
   writeFileSync(path, JSON.stringify(b));
   const result = compile(path, 'handover');
   assert.equal(result.status, 0, result.stderr);
@@ -545,24 +548,27 @@ test('v0.2 compiles a native conversion and verifies its published display scale
 test('v0.2 binds conversion fields to a number in their own layout scope', () => {
   const b = copy(packing);
   const { fields, layout } = packingApp(b);
-  fields.part.type = 'number';
+  const table = fields.details;
+  table.fields.part.type = 'number';
   const calculation = { input: 'part', divisor: 1000, display_scale: 2 };
-  fields.converted = { type: 'calculated', code: 'converted', label: '换算重量', calculation };
-  const table = layout.find(({ type }) => type === 'table');
-  table.fields.push({ field: 'converted' });
+  const converted = { type: 'calculated', code: 'converted', label: '换算重量', ownership: 'derived', calculation };
+  table.fields.converted = converted;
+  table.layout[0].fields.push('converted');
   assert.deepEqual(validateBlueprint(b), []);
 
   for (const input of ['missing', 'converted', 'memo']) {
     calculation.input = input;
-    assert.match(validateBlueprint(b).join('\n'), /calculation\/input: reference a number field/);
+    assert.match(validateBlueprint(b).join('\n'), /calculation\/input: reference a number field at the same table level/);
   }
   calculation.input = 'part';
   calculation.divisor = 0;
   assert.match(validateBlueprint(b).join('\n'), /divisor: minimum/);
   calculation.divisor = 1000;
-  table.fields.pop();
-  layout.push({ type: 'row', fields: [{ field: 'converted' }] });
-  assert.match(validateBlueprint(b).join('\n'), /both fields must be outside tables or in the same table/);
+  delete table.fields.converted;
+  table.layout[0].fields.pop();
+  fields.converted = converted;
+  layout.push({ fields: ['converted'] });
+  assert.match(validateBlueprint(b).join('\n'), /calculation\/input: reference a number field at the same table level/);
 });
 
 test('v0.2 compiles native whole-unit limits and detects missing limits after publishing', (t) => {
@@ -570,7 +576,7 @@ test('v0.2 compiles native whole-unit limits and detects missing limits after pu
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const path = join(dir, 'blueprint.json');
   const b = copy(handover);
-  Object.assign(handoverApp(b).fields.priority, { min_value: '100', max_value: '9223372036854775807' });
+  Object.assign(handoverApp(b).fields.priority, { minimum: '100', maximum: '9223372036854775807' });
   writeFileSync(path, JSON.stringify(b));
   const result = compile(path, 'handover');
   assert.equal(result.status, 0, result.stderr);
@@ -589,11 +595,12 @@ test('v0.2 compiles native whole-unit limits and detects missing limits after pu
 
 test('v0.2 rejects unrepresentable native bounds before requests can be compiled', () => {
   const invalid = [
-    [{ min_value: '0.10' }, /native number bounds require integer strings/],
-    [{ min_value: 100 }, /native number bounds require integer strings/],
-    [{ min_value: '-9223372036854775809' }, /min_value: outside the signed 64-bit integer range/],
-    [{ max_value: '9223372036854775808' }, /max_value: outside the signed 64-bit integer range/],
-    [{ min_value: '100', max_value: '99' }, /max_value: must be greater than or equal to min_value/],
+    [{ minimum: '0.1' }, /decimal-bounds constraint failed/],
+    [{ minimum: '0.1235', scale: 3 }, /decimal-bounds constraint failed/],
+    [{ minimum: 100 }, /type constraint failed/],
+    [{ minimum: '-9223372036854775809' }, /signed 64-bit integer range/],
+    [{ maximum: '9223372036854775808' }, /signed 64-bit integer range/],
+    [{ minimum: '100', maximum: '99' }, /decimal-bounds constraint failed/],
   ];
   for (const [bounds, diagnostic] of invalid) {
     const b = copy(handover);
@@ -601,8 +608,16 @@ test('v0.2 rejects unrepresentable native bounds before requests can be compiled
     assert.match(validateBlueprint(b).join('\n'), diagnostic);
   }
   const b = copy(handover);
-  handoverApp(b).fields.item.min_value = '100';
-  assert.match(validateBlueprint(b).join('\n'), /min_value: false schema/);
+  handoverApp(b).fields.item.minimum = '100';
+  assert.match(validateBlueprint(b).join('\n'), /additionalProperties/);
+});
+
+test('decimal bounds widen to the nearest native whole units', () => {
+  const b = copy(handover);
+  Object.assign(handoverApp(b).fields.priority, { scale: 3, minimum: '-1.5', maximum: '2.25' });
+  assert.deepEqual(validateBlueprint(b), []);
+  const { priority } = compileBlueprintConfiguration(handoverApp(b)).properties;
+  assert.deepEqual([priority.minValue, priority.maxValue, priority.displayScale], ['-2', '3', '3']);
 });
 
 test('compiler preserves the three native views, filter values and sort directions', () => {
@@ -635,8 +650,8 @@ test('compiler escapes literal Kintone query values without changing dropdown la
   const path = join(dir, 'blueprint.json');
   const b = copy(handover);
   const special = '引号"及\\反斜线';
-  handoverApp(b).fields.stage.options.push(special);
-  handoverApp(b).views[0].filter.values.push(special);
+  handoverApp(b).fields.stage.options.push({ value: 'special', label: special });
+  handoverApp(b).views[0].filter.values.push('special');
   writeFileSync(path, JSON.stringify(b));
   const result = compile(path, 'handover');
   assert.equal(result.status, 0, result.stderr);
@@ -649,8 +664,9 @@ test('blueprint validates view names, field references, dropdown values and sort
   const invalid = [
     [(app) => { app.views[1].name = app.views[0].name; }, /duplicate view name/],
     [(app) => { app.views[0].columns[0] = 'absent'; }, /view columns/],
-    [(app) => { app.views[0].filter.field = 'priority'; }, /drop-down field/],
-    [(app) => { app.views[0].filter.values.push('不存在'); }, /drop-down field/],
+    [(app) => { app.views[0].filter.field = 'priority'; }, /option values of an enum field/],
+    [(app) => { app.views[0].filter.values.push('missing'); }, /option values of an enum field/],
+    [(app) => { app.views[0].filter.values[0] = '待分派'; }, /pattern/],
     [(app) => { app.views[0].sort[0].field = 'stage'; }, /date or date-time field/],
     [(app) => { app.views[0].sort[0].field = 'number'; }, /repeated sort field/],
     [(app) => { app.views[0].sort[0].direction = 'other'; }, /enum/],
@@ -666,26 +682,20 @@ test('blueprint validates view names, field references, dropdown values and sort
   assert.match(validateBlueprint(nested).join('\n'), /outside tables/);
 });
 
-test('v0.1 plan requires coverage before accepting a blueprint with views', () => {
-  const p = copy(plan);
-  const source = bound(p, handover);
-  p.steps[0].blueprint_app = 'handover';
-  p.verification.acceptance = [{ blueprint_app: 'handover', criterion: 'role_entry' }];
-  assert.match(validateChangePlan(p, handover, source).join('\n'), /does not cover view configuration/);
-});
-
 const reportsPath = fixturePath('exhibition-reports');
 const reportsBlueprint = JSON.parse(readFileSync(reportsPath));
 
 test('a required user selection compiles into the form, layout and view columns', () => {
   const draft = copy(reportsBlueprint);
   const inspection = draft.apps.inspection;
-  inspection.fields.owner = { type: 'user_select', code: 'review_owner', label: '负责人', required: true };
+  inspection.fields.owner = {
+    type: 'user', code: 'review_owner', label: '负责人', required: true, ownership: 'draft', multiple: false,
+  };
   inspection.layout[0].fields.push({ field: 'owner', width: 220 });
   inspection.views[0].columns.push('owner');
 
   assert.deepEqual(validateBlueprint(draft), []);
-  const compiled = compileBlueprintConfiguration(inspection, draft.schema_version);
+  const compiled = compileBlueprintConfiguration(inspection);
   assert.deepEqual(compiled.properties.review_owner, {
     type: 'USER_SELECT', code: 'review_owner', label: '负责人', required: true,
   });
@@ -770,7 +780,7 @@ test('blueprint rejects invalid report field references, chart names and arbitra
     [(report) => { report.aggregate.field = 'zone'; }, /sum requires a number field/],
     [(report) => { report.aggregate.field = 'missing'; }, /sum requires a number field/],
     [(report) => { report.aggregate = { type: 'count', field: 'quantity' }; }, /oneOf/],
-    [(report) => { report.filter.values.push('未知'); }, /drop-down field/],
+    [(report) => { report.filter.values.push('unknown'); }, /option values of an enum field/],
     [(report) => { report.filterCond = 'user = "admin"'; }, /additionalProperties/],
     [(report) => { report.sort.by = 'group3'; }, /enum/],
     [(report) => { report.name = 'A'.repeat(65); }, /maxLength/],
@@ -792,18 +802,8 @@ test('blueprint rejects invalid report field references, chart names and arbitra
     aggregate: { type: 'sum', field: 'quantity' }, sort: { by: 'group', direction: 'asc' },
   }];
   const errors = validateBlueprint(nested).join('\n');
-  assert.match(errors, /group_by: a drop-down field outside a table/);
+  assert.match(errors, /group_by: an enum field outside a table/);
   assert.match(errors, /aggregate: sum requires a number field outside a table/);
-});
-
-test('v0.1 plan requires coverage before accepting a blueprint with reports', () => {
-  const blueprint = copy(reportsBlueprint);
-  delete blueprint.apps.inspection;
-  const draft = copy(plan);
-  const source = bound(draft, blueprint);
-  draft.steps[0].blueprint_app = 'materials';
-  draft.verification.acceptance = [{ blueprint_app: 'materials', criterion: 'verify_totals' }];
-  assert.match(validateChangePlan(draft, blueprint, source).join('\n'), /does not cover report configuration/);
 });
 
 const exhibitionPlanPath = fixturePath('exhibition-plan');
@@ -814,8 +814,8 @@ const planStep = (draft, id) => draft.steps.find((step) => step.id === id);
 
 test('v0.2 plan covers the mobile intake form, lists and count report in a Space', () => {
   const result = cli('plan', exhibitionPlanPath, '--blueprint', reportsPath);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Valid draft change plan/);
+  assert.equal(result.status, 3, result.stderr);
+  assert.match(result.stdout, /Draft valid; declared App capacity unknown/);
 
   const alternative = copy(exhibitionPlan);
   const first = alternative.steps.findIndex(({ id }) => id === 'lists_inspection');
@@ -824,14 +824,15 @@ test('v0.2 plan covers the mobile intake form, lists and count report in a Space
   assert.equal(exhibitionCheck(alternative), '');
 });
 
-test('v0.2 requires a normal Space with a positive decimal ID', () => {
+test('v0.2 requires an existing ordinary Space and thread with positive decimal IDs', () => {
+  const kind = 'existing-ordinary-space';
   for (const location of [
     { kind: 'environment' },
-    { kind: 'guest-space', space_id: '12' },
-    { kind: 'space' },
-    { kind: 'space', space_id: 12 },
-    { kind: 'space', space_id: '012' },
-    { kind: 'space', space_id: '0' },
+    { kind: 'guest-space', space_id: '12', thread_id: '21' },
+    { kind, space_id: '12' },
+    { kind, space_id: 12, thread_id: '21' },
+    { kind, space_id: '012', thread_id: '21' },
+    { kind, space_id: '12', thread_id: '0' },
   ]) {
     const draft = copy(exhibitionPlan);
     draft.target.creation_location = location;
@@ -839,11 +840,11 @@ test('v0.2 requires a normal Space with a positive decimal ID', () => {
   }
 });
 
-test('v0.1 still rejects a native list or report step', () => {
-  for (const action of ['apply_views', 'apply_reports']) {
+test('settings steps require a matching blueprint configuration', () => {
+  for (const action of ['apply_views', 'apply_reports', 'apply_reminders']) {
     const draft = copy(plan);
     draft.steps.push({ id: 'settings', action, target: { created_by: 'create_contacts' }, depends_on: ['layout_contacts'] });
-    assert.match(check(draft).join('\n'), /\/steps\/4\/action/);
+    assert.match(check(draft).join('\n'), new RegExp(`${action} requires a matching blueprint configuration`));
   }
 });
 

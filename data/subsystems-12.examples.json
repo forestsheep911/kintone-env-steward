@@ -1,0 +1,1126 @@
+{
+  "schema_version": "0.1",
+  "catalog_id": "steward_subsystems_12",
+  "synthetic_only": true,
+  "business_execution": "MANUAL_RECORD_KEEPING_ONLY",
+  "systems": [
+    {
+      "id": "sales",
+      "records": [
+        {
+          "app_id": "customers",
+          "example_id": "C-DEMO-001",
+          "values": {
+            "customer_code": "C-DEMO-001",
+            "customer_name": "样板机械",
+            "industry": "制造",
+            "source": "展会",
+            "region": "样板区域",
+            "address": "虚构联系地址",
+            "customer_state": "潜在",
+            "owner": [],
+            "first_contact_date": "2026-11-15",
+            "website": "https://example.invalid",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "contacts",
+          "example_id": "CT-DEMO-001",
+          "values": {
+            "contact_code": "CT-DEMO-001",
+            "customer_code": "C-DEMO-001",
+            "contact_name": "样板联系人甲",
+            "department": "样板采购部",
+            "position": "采购经办",
+            "business_phone": "",
+            "business_email": "sample@example.invalid",
+            "contact_role": "采购",
+            "contact_state": "有效",
+            "owner": [],
+            "last_contact_date": "2026-11-15",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "opportunities",
+          "example_id": "OPP-DEMO-001",
+          "values": {
+            "opportunity_no": "OPP-DEMO-001",
+            "customer_code": "C-DEMO-001",
+            "opportunity_name": "样板设备改造",
+            "contact_code": "CT-DEMO-001",
+            "stage": "需求确认",
+            "estimated_amount": "12000.00",
+            "currency": "CNY",
+            "probability": "50",
+            "expected_close_date": "2026-12-15",
+            "owner": [],
+            "loss_reason": "",
+            "requirements": "虚构样板项目，采购十套组件。"
+          }
+        },
+        {
+          "app_id": "activities",
+          "example_id": "ACT-DEMO-001",
+          "values": {
+            "activity_no": "ACT-DEMO-001",
+            "customer_code": "C-DEMO-001",
+            "opportunity_no": "OPP-DEMO-001",
+            "contact_code": "CT-DEMO-001",
+            "activity_date": "2026-11-15",
+            "activity_type": "线上会议",
+            "subject": "确认样板需求",
+            "content": "确认十套组件及交付计划。",
+            "next_action": "发送报价草稿。",
+            "next_action_date": "2026-11-18",
+            "performed_by": [],
+            "result": "继续跟进"
+          }
+        },
+        {
+          "app_id": "quotes",
+          "example_id": "Q-DEMO-001",
+          "values": {
+            "quote_no": "Q-DEMO-001",
+            "opportunity_no": "OPP-DEMO-001",
+            "customer_code": "C-DEMO-001",
+            "quote_date": "2026-11-15",
+            "valid_until": "2026-12-15",
+            "quote_state": "已发送",
+            "net_amount": "10000.00",
+            "tax_amount": "600.00",
+            "total_amount": "10600.00",
+            "currency": "CNY",
+            "version_label": "v1.0",
+            "owner": [],
+            "scope": "十套样板组件，虚构报价，不构成真实承诺。"
+          }
+        }
+      ],
+      "assertions": [
+        "创建 C-DEMO-001、CT-DEMO-001、OPP-DEMO-001、跟进记录和 Q-DEMO-001。",
+        "分别按客户编号和商机编号筛选，确认五个对象中的关联编号一致。",
+        "人工核对报价 10000 + 600 = 10600 CNY；状态变更不触发自动审批。"
+      ]
+    },
+    {
+      "id": "contracts",
+      "records": [
+        {
+          "app_id": "contracts",
+          "example_id": "CON-DEMO-001",
+          "values": {
+            "contract_no": "CON-DEMO-001",
+            "contract_name": "样板服务合同",
+            "counterparty": "虚构样板公司",
+            "contract_type": "服务",
+            "signed_date": "2026-11-15",
+            "start_date": "2026-11-15",
+            "end_date": "2026-12-31",
+            "contract_amount": "20000.00",
+            "currency": "CNY",
+            "contract_state": "履约中",
+            "owner": [],
+            "scope": "虚构样板服务及交付验收。"
+          }
+        },
+        {
+          "app_id": "milestones",
+          "example_id": "CM-DEMO-001",
+          "values": {
+            "milestone_no": "CM-DEMO-001",
+            "contract_no": "CON-DEMO-001",
+            "milestone_name": "样板交付",
+            "planned_date": "2026-11-15",
+            "actual_date": "2026-11-15",
+            "planned_amount": "12000.00",
+            "currency": "CNY",
+            "milestone_state": "已完成",
+            "owner": [],
+            "deliverable": "样板配置说明及演示成果。",
+            "acceptance_no": "ACC-DEMO-001",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "changes",
+          "example_id": "CHG-DEMO-001",
+          "values": {
+            "change_no": "CHG-DEMO-001",
+            "contract_no": "CON-DEMO-001",
+            "request_date": "2026-11-15",
+            "change_title": "样板交付延期说明",
+            "reason": "模拟客户安排变化。",
+            "before_text": "11月20日交付。",
+            "after_text": "11月25日交付。",
+            "amount_delta": "0.00",
+            "currency": "CNY",
+            "effective_date": "2026-11-25",
+            "change_state": "拟议",
+            "owner": []
+          }
+        },
+        {
+          "app_id": "acceptances",
+          "example_id": "ACC-DEMO-001",
+          "values": {
+            "acceptance_no": "ACC-DEMO-001",
+            "contract_no": "CON-DEMO-001",
+            "milestone_no": "CM-DEMO-001",
+            "delivery_date": "2026-11-15",
+            "acceptance_date": "2026-11-15",
+            "deliverable_name": "样板配置说明",
+            "result": "通过",
+            "counterparty_representative": "虚构验收代表甲",
+            "accepted_by": [],
+            "criteria": "文档齐全、演示可完成。",
+            "findings": "样板演示已完成，无待整改事项。",
+            "followup_date": "2026-11-15"
+          }
+        },
+        {
+          "app_id": "milestones",
+          "example_id": "CM-DEMO-002",
+          "values": {
+            "milestone_no": "CM-DEMO-002",
+            "contract_no": "CON-DEMO-001",
+            "milestone_name": "样板验收",
+            "planned_date": "2026-11-15",
+            "actual_date": "2026-11-15",
+            "planned_amount": "8000.00",
+            "currency": "CNY",
+            "milestone_state": "已完成",
+            "owner": [],
+            "deliverable": "样板配置说明及演示成果。",
+            "acceptance_no": "ACC-DEMO-001",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 CON-DEMO-001 及两个履约节点。",
+        "登记 CHG-DEMO-001，再建立 ACC-DEMO-001 并填写对应节点编号。",
+        "人工核对合同、变更、节点和验收的关联编号。"
+      ]
+    },
+    {
+      "id": "projects",
+      "records": [
+        {
+          "app_id": "projects",
+          "example_id": "PRJ-DEMO-001",
+          "values": {
+            "project_code": "PRJ-DEMO-001",
+            "project_name": "样板上线",
+            "customer_label": "虚构委托方",
+            "start_date": "2026-11-15",
+            "end_date": "2026-12-01",
+            "actual_end_date": "2026-11-15",
+            "budget": "30000.00",
+            "currency": "CNY",
+            "project_state": "已完成",
+            "manager": [],
+            "scope": "建立样板配置并演示。",
+            "success_criteria": "任务和问题完成，里程碑达成。"
+          }
+        },
+        {
+          "app_id": "tasks",
+          "example_id": "TASK-DEMO-001",
+          "values": {
+            "task_no": "TASK-DEMO-001",
+            "project_code": "PRJ-DEMO-001",
+            "task_title": "建立样板配置",
+            "milestone_no": "MS-DEMO-001",
+            "task_state": "已完成",
+            "priority": "中",
+            "start_date": "2026-11-15",
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "estimated_hours": "8.0",
+            "assignee": [],
+            "description": "根据样板字段说明建立配置。"
+          }
+        },
+        {
+          "app_id": "milestones",
+          "example_id": "MS-DEMO-001",
+          "values": {
+            "milestone_no": "MS-DEMO-001",
+            "project_code": "PRJ-DEMO-001",
+            "milestone_name": "配置验收",
+            "planned_date": "2026-11-15",
+            "actual_date": "2026-11-15",
+            "milestone_state": "已达成",
+            "owner": [],
+            "deliverable": "样板配置与操作说明。",
+            "criteria": "字段正确，任务已完成，问题已关闭。",
+            "acceptance_label": "虚构样板验收通过",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "time_entries",
+          "example_id": "TIME-DEMO-001",
+          "values": {
+            "time_no": "TIME-DEMO-001",
+            "project_code": "PRJ-DEMO-001",
+            "task_no": "TASK-DEMO-001",
+            "work_date": "2026-11-15",
+            "worker": [],
+            "hours": "6.00",
+            "work_type": "开发",
+            "summary": "完成样板字段及布局配置。",
+            "entry_state": "已确认登记",
+            "reviewer_label": "虚构核对人",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "issues",
+          "example_id": "ISSUE-DEMO-001",
+          "values": {
+            "issue_no": "ISSUE-DEMO-001",
+            "project_code": "PRJ-DEMO-001",
+            "task_no": "TASK-DEMO-001",
+            "issue_title": "样板字段说明待明确",
+            "severity": "中",
+            "issue_state": "已关闭",
+            "reported_date": "2026-11-15",
+            "target_date": "2026-11-15",
+            "closed_date": "2026-11-15",
+            "owner": [],
+            "description": "模拟字段标签歧义。",
+            "resolution": "核对业务说明后统一字段标签。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 PRJ-DEMO-001、MS-DEMO-001 和 TASK-DEMO-001。",
+        "登记 6 小时工时及 ISSUE-DEMO-001，核对相同项目编号。",
+        "关闭问题、完成任务并将里程碑登记为已达成，三类记录均能回查。"
+      ]
+    },
+    {
+      "id": "service",
+      "records": [
+        {
+          "app_id": "service_accounts",
+          "example_id": "SA-DEMO-001",
+          "values": {
+            "service_account_code": "SA-DEMO-001",
+            "account_name": "虚构样板服务对象",
+            "product_label": "样板服务产品",
+            "service_contact": "样板联系人甲",
+            "service_channel": "仅演示记录，不实际联系。",
+            "service_level": "标准",
+            "service_start_date": "2026-11-15",
+            "service_end_date": "2027-11-14",
+            "account_state": "有效",
+            "owner": [],
+            "scope": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "tickets",
+          "example_id": "TKT-DEMO-001",
+          "values": {
+            "ticket_no": "TKT-DEMO-001",
+            "service_account_code": "SA-DEMO-001",
+            "subject": "样板账号登录咨询",
+            "category": "咨询",
+            "priority": "普通",
+            "ticket_state": "已解决",
+            "opened_date": "2026-11-15",
+            "due_date": "2026-11-15",
+            "resolved_date": "2026-11-15",
+            "assignee": [],
+            "description": "虚构样板账号无法找到登录入口。",
+            "knowledge_code": "KB-DEMO-001"
+          }
+        },
+        {
+          "app_id": "responses",
+          "example_id": "RESP-DEMO-001",
+          "values": {
+            "response_no": "RESP-DEMO-001",
+            "ticket_no": "TKT-DEMO-001",
+            "handled_date": "2026-11-15",
+            "handler": [],
+            "action_type": "解决",
+            "subject": "提供样板登录指引",
+            "details": "核对入口说明并提供知识条目编号。",
+            "result": "虚构问题已解决。",
+            "next_contact_date": "2026-11-15",
+            "visibility_label": "内部处理说明",
+            "knowledge_code": "KB-DEMO-001"
+          }
+        },
+        {
+          "app_id": "knowledge",
+          "example_id": "KB-DEMO-001",
+          "values": {
+            "knowledge_code": "KB-DEMO-001",
+            "title": "样板登录入口排查",
+            "category": "操作指引",
+            "product_label": "样板服务产品",
+            "version_label": "v1.0",
+            "symptoms": "找不到登录入口。",
+            "solution": "核对环境域名和约定入口。",
+            "knowledge_state": "有效",
+            "owner": [],
+            "review_date": "2026-11-15",
+            "source_ticket_no": "TKT-DEMO-001"
+          }
+        }
+      ],
+      "assertions": [
+        "创建 SA-DEMO-001 和 TKT-DEMO-001。",
+        "记录处理过程，建立 KB-DEMO-001，再将工单登记为已解决。",
+        "按工单编号查出全部处理记录，核对引用知识。"
+      ]
+    },
+    {
+      "id": "assets",
+      "records": [
+        {
+          "app_id": "assets",
+          "example_id": "AST-DEMO-001",
+          "values": {
+            "asset_code": "AST-DEMO-001",
+            "asset_name": "样板笔记本",
+            "category": "电脑",
+            "model": "DEMO-NOTEBOOK",
+            "serial_no": "SYNTHETIC-0001",
+            "acquired_date": "2026-11-15",
+            "purchase_amount": "6000.00",
+            "currency": "CNY",
+            "location": "样板仓位A",
+            "asset_state": "闲置",
+            "custodian": [],
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "assignments",
+          "example_id": "ASG-DEMO-001",
+          "values": {
+            "assignment_no": "ASG-DEMO-001",
+            "asset_code": "AST-DEMO-001",
+            "action_type": "领用",
+            "action_date": "2026-11-15",
+            "user": [],
+            "from_location": "样板仓位A",
+            "to_location": "样板工位B",
+            "expected_return_date": "2026-11-20",
+            "condition_label": "完好",
+            "record_state": "已完成登记",
+            "handover_note": "虚构样板设备领用，已核对外观。"
+          }
+        },
+        {
+          "app_id": "repairs",
+          "example_id": "REP-DEMO-001",
+          "values": {
+            "repair_no": "REP-DEMO-001",
+            "asset_code": "AST-DEMO-001",
+            "reported_date": "2026-11-15",
+            "fault": "模拟键盘按键异常。",
+            "repair_vendor": "虚构维修单位",
+            "repair_cost": "200.00",
+            "currency": "CNY",
+            "sent_date": "2026-11-15",
+            "returned_date": "2026-11-15",
+            "repair_state": "已完成",
+            "owner": [],
+            "result": "更换样板按键，测试通过。"
+          }
+        },
+        {
+          "app_id": "stocktakes",
+          "example_id": "STK-DEMO-001",
+          "values": {
+            "stocktake_no": "STK-DEMO-001",
+            "asset_code": "AST-DEMO-001",
+            "campaign_code": "COUNT-DEMO-202611",
+            "stocktake_date": "2026-11-15",
+            "expected_location": "样板仓位A",
+            "actual_location": "样板仓位A",
+            "result": "相符",
+            "condition_label": "完好",
+            "checker": [],
+            "difference_reason": "",
+            "followup_state": "无需处理"
+          }
+        },
+        {
+          "app_id": "assignments",
+          "example_id": "ASG-DEMO-002",
+          "values": {
+            "assignment_no": "ASG-DEMO-002",
+            "asset_code": "AST-DEMO-001",
+            "action_type": "归还",
+            "action_date": "2026-11-15",
+            "user": [],
+            "from_location": "样板工位B",
+            "to_location": "样板仓位A",
+            "expected_return_date": "2026-11-20",
+            "condition_label": "完好",
+            "record_state": "已完成登记",
+            "handover_note": "虚构样板设备归还，配件齐全。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 AST-DEMO-001，登记一次领用和一次归还。",
+        "记录 REP-DEMO-001 维修，再建立盘点记录。",
+        "核对同一资产的三类历史记录，不自动改写资产状态。"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "records": [
+        {
+          "app_id": "equipment",
+          "example_id": "EQ-DEMO-001",
+          "values": {
+            "equipment_code": "EQ-DEMO-001",
+            "equipment_name": "样板包装机",
+            "model": "DEMO-PACKER",
+            "manufacturer": "虚构制造商",
+            "serial_no": "DEMO-EQ-0001",
+            "location": "样板车间A",
+            "commissioned_date": "2026-11-15",
+            "equipment_state": "运行",
+            "owner": [],
+            "warranty_until": "2027-11-15",
+            "specification": "仅用于维保流程演示。"
+          }
+        },
+        {
+          "app_id": "plans",
+          "example_id": "PM-DEMO-001",
+          "values": {
+            "plan_no": "PM-DEMO-001",
+            "equipment_code": "EQ-DEMO-001",
+            "plan_title": "月度清洁润滑",
+            "cycle_type": "每月",
+            "planned_date": "2026-11-15",
+            "last_done_date": "2026-11-15",
+            "next_due_date": "2026-12-15",
+            "technician": [],
+            "plan_state": "已完成",
+            "work_content": "清洁设备、检查紧固件和润滑点。",
+            "safety_note": "本记录仅演示，不指挥真实设备作业。"
+          }
+        },
+        {
+          "app_id": "inspections",
+          "example_id": "INSP-DEMO-001",
+          "values": {
+            "inspection_no": "INSP-DEMO-001",
+            "equipment_code": "EQ-DEMO-001",
+            "inspection_date": "2026-11-15",
+            "inspector": [],
+            "inspection_item": "运行噪声",
+            "measured_value": "模拟异常噪声",
+            "standard": "无异常噪声",
+            "result": "异常",
+            "abnormality": "样板轴承处出现异常声响。",
+            "repair_no": "MW-DEMO-001",
+            "followup_state": "已完成"
+          }
+        },
+        {
+          "app_id": "work_orders",
+          "example_id": "MW-DEMO-001",
+          "values": {
+            "repair_no": "MW-DEMO-001",
+            "equipment_code": "EQ-DEMO-001",
+            "source_inspection_no": "INSP-DEMO-001",
+            "reported_date": "2026-11-15",
+            "severity": "一般",
+            "fault": "模拟轴承异响。",
+            "repair_work": "检查并更换样板轴承，试机正常。",
+            "completed_date": "2026-11-15",
+            "downtime_hours": "2.00",
+            "repair_cost": "500.00",
+            "currency": "CNY",
+            "repair_state": "已完成",
+            "technician": []
+          }
+        }
+      ],
+      "assertions": [
+        "创建 EQ-DEMO-001 与 PM-DEMO-001。",
+        "登记异常点检，并建立 MW-DEMO-001。",
+        "完成维修并记录试机结果，再人工更新保养完成情况。"
+      ]
+    },
+    {
+      "id": "quality",
+      "records": [
+        {
+          "app_id": "inspections",
+          "example_id": "QI-DEMO-001",
+          "values": {
+            "inspection_no": "QI-DEMO-001",
+            "item_code": "ITEM-DEMO-001",
+            "item_name": "样板组件",
+            "batch_no": "BATCH-DEMO-001",
+            "supplier_code": "SQ-DEMO-001",
+            "inspection_type": "来料",
+            "inspection_date": "2026-11-15",
+            "sample_qty": "20",
+            "defect_qty": "2",
+            "result": "不合格",
+            "inspector": [],
+            "criteria": "外观无破损。",
+            "findings": "样板抽检2件外观破损。"
+          }
+        },
+        {
+          "app_id": "nonconformities",
+          "example_id": "NC-DEMO-001",
+          "values": {
+            "nc_no": "NC-DEMO-001",
+            "inspection_no": "QI-DEMO-001",
+            "supplier_code": "SQ-DEMO-001",
+            "item_code": "ITEM-DEMO-001",
+            "batch_no": "BATCH-DEMO-001",
+            "severity": "主要",
+            "description": "样板组件外观破损。",
+            "affected_qty": "2",
+            "disposition": "隔离",
+            "nc_state": "已关闭",
+            "owner": [],
+            "target_date": "2026-11-15"
+          }
+        },
+        {
+          "app_id": "corrective_actions",
+          "example_id": "CA-DEMO-001",
+          "values": {
+            "action_no": "CA-DEMO-001",
+            "nc_no": "NC-DEMO-001",
+            "root_cause": "样板治具接触面磨损。",
+            "containment": "隔离2件不合格样板组件。",
+            "corrective_action": "更换样板治具并复检。",
+            "owner": [],
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "verified_date": "2026-11-15",
+            "verification_result": "有效",
+            "action_state": "已关闭",
+            "evidence": "模拟复检20件均合格。"
+          }
+        },
+        {
+          "app_id": "supplier_quality",
+          "example_id": "SQ-DEMO-001",
+          "values": {
+            "supplier_code": "SQ-DEMO-001",
+            "supplier_name": "虚构样板供应商",
+            "supplied_items": "样板组件",
+            "quality_level": "重点关注",
+            "assessment_date": "2026-11-15",
+            "score": "85",
+            "received_batches": "10",
+            "failed_batches": "1",
+            "next_review_date": "2026-12-15",
+            "owner": [],
+            "assessment_note": "样板期间1批不合格。",
+            "improvement_request": "改善包装和搬运。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 SQ-DEMO-001 和 QI-DEMO-001，抽样 20 件、不合格 2 件。",
+        "登记 NC-DEMO-001，再建立 CA-DEMO-001 并验证有效。",
+        "按供应商和检验编号追溯记录；不自动更新任何库存。"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "records": [
+        {
+          "app_id": "people",
+          "example_id": "P-DEMO-001",
+          "values": {
+            "person_code": "P-DEMO-001",
+            "display_name": "样板员工甲",
+            "department": "样板支持组",
+            "position": "样板专员",
+            "manager_label": "虚构主管甲",
+            "join_date": "2026-11-15",
+            "leave_date": "2026-11-15",
+            "employment_type": "正式",
+            "person_state": "已离职",
+            "hr_owner": [],
+            "work_location": "样板办公区",
+            "scope_note": "虚构人员，不含真实身份、薪酬或私人联系方式。"
+          }
+        },
+        {
+          "app_id": "onboarding_tasks",
+          "example_id": "ONB-DEMO-001",
+          "values": {
+            "task_no": "ONB-DEMO-001",
+            "person_code": "P-DEMO-001",
+            "task_title": "设备领取",
+            "task_category": "设备",
+            "department": "样板行政组",
+            "owner": [],
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "task_state": "已完成",
+            "requirements": "核对样板设备交接清单。",
+            "result": "虚构样板设备已领用登记。"
+          }
+        },
+        {
+          "app_id": "transfers",
+          "example_id": "TR-DEMO-001",
+          "values": {
+            "transfer_no": "TR-DEMO-001",
+            "person_code": "P-DEMO-001",
+            "transfer_type": "部门调整",
+            "effective_date": "2026-11-15",
+            "from_department": "样板实施组",
+            "to_department": "样板支持组",
+            "from_position": "样板实施专员",
+            "to_position": "样板支持专员",
+            "record_state": "已确认登记",
+            "owner": [],
+            "reason": "虚构组织调整演示。",
+            "handover": "完成样板项目说明交接。"
+          }
+        },
+        {
+          "app_id": "offboarding",
+          "example_id": "OFF-DEMO-001",
+          "values": {
+            "handover_no": "OFF-DEMO-001",
+            "person_code": "P-DEMO-001",
+            "handover_item": "样板设备归还",
+            "category": "资产",
+            "receiver_label": "虚构接收人甲",
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "handover_state": "已完成",
+            "owner": [],
+            "content": "样板笔记本及配件。",
+            "confirmation": "虚构接收方确认齐全。"
+          }
+        },
+        {
+          "app_id": "onboarding_tasks",
+          "example_id": "ONB-DEMO-002",
+          "values": {
+            "task_no": "ONB-DEMO-002",
+            "person_code": "P-DEMO-001",
+            "task_title": "入职培训",
+            "task_category": "培训",
+            "department": "样板人事组",
+            "owner": [],
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "task_state": "已完成",
+            "requirements": "完成样板入门培训。",
+            "result": "虚构培训已完成登记。"
+          }
+        },
+        {
+          "app_id": "offboarding",
+          "example_id": "OFF-DEMO-002",
+          "values": {
+            "handover_no": "OFF-DEMO-002",
+            "person_code": "P-DEMO-001",
+            "handover_item": "样板项目文档交接",
+            "category": "文档",
+            "receiver_label": "虚构接收人甲",
+            "due_date": "2026-11-15",
+            "completed_date": "2026-11-15",
+            "handover_state": "已完成",
+            "owner": [],
+            "content": "样板项目说明和交接清单。",
+            "confirmation": "虚构接收方确认齐全。"
+          }
+        }
+      ],
+      "assertions": [
+        "使用虚构人员 P-DEMO-001 建档并完成两项入职任务。",
+        "登记 TR-DEMO-001，再记录设备与文档离职交接。",
+        "按人员编号查到全部任务；不会修改真实人员账号或权限。"
+      ]
+    },
+    {
+      "id": "expenses",
+      "records": [
+        {
+          "app_id": "requests",
+          "example_id": "ER-DEMO-001",
+          "values": {
+            "request_no": "ER-DEMO-001",
+            "subject": "样板办公费用预算",
+            "applicant": [],
+            "department": "样板行政组",
+            "request_date": "2026-11-15",
+            "category": "办公",
+            "requested_amount": "1000.00",
+            "currency": "CNY",
+            "expected_date": "2026-11-15",
+            "request_state": "已确认登记",
+            "purpose": "虚构办公用品费用预算。",
+            "project_label": "样板演示"
+          }
+        },
+        {
+          "app_id": "claims",
+          "example_id": "CL-DEMO-001",
+          "values": {
+            "claim_no": "CL-DEMO-001",
+            "request_no": "ER-DEMO-001",
+            "subject": "样板办公费用报销",
+            "claimant": [],
+            "claim_date": "2026-11-15",
+            "claimed_amount": "800.00",
+            "currency": "CNY",
+            "receipt_count": "2",
+            "claim_state": "已支付登记",
+            "department": "样板行政组",
+            "review_note": "300+500=800 CNY，凭证为虚构样板。",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "items",
+          "example_id": "EI-DEMO-001",
+          "values": {
+            "item_no": "EI-DEMO-001",
+            "claim_no": "CL-DEMO-001",
+            "expense_date": "2026-11-15",
+            "category": "办公",
+            "merchant_label": "虚构样板商户甲",
+            "description": "样板办公用品第一笔",
+            "net_amount": "283.02",
+            "tax_amount": "16.98",
+            "gross_amount": "300.00",
+            "currency": "CNY",
+            "receipt_no": "RECEIPT-DEMO-001",
+            "receipt_state": "已核对",
+            "owner": []
+          }
+        },
+        {
+          "app_id": "payments",
+          "example_id": "PAY-DEMO-001",
+          "values": {
+            "payment_no": "PAY-DEMO-001",
+            "claim_no": "CL-DEMO-001",
+            "payment_date": "2026-11-15",
+            "paid_amount": "800.00",
+            "currency": "CNY",
+            "payment_method": "银行转账登记",
+            "reference_label": "PAY-REFERENCE-DEMO-001",
+            "record_state": "已核对登记",
+            "registrar": [],
+            "payee_label": "虚构收款人甲",
+            "reconciliation": "仅登记虚构付款事实，无真实支付或账户信息。",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "items",
+          "example_id": "EI-DEMO-002",
+          "values": {
+            "item_no": "EI-DEMO-002",
+            "claim_no": "CL-DEMO-001",
+            "expense_date": "2026-11-15",
+            "category": "办公",
+            "merchant_label": "虚构样板商户甲",
+            "description": "样板办公用品第二笔",
+            "net_amount": "471.70",
+            "tax_amount": "28.30",
+            "gross_amount": "500.00",
+            "currency": "CNY",
+            "receipt_no": "RECEIPT-DEMO-002",
+            "receipt_state": "已核对",
+            "owner": []
+          }
+        }
+      ],
+      "assertions": [
+        "申请 ER-DEMO-001 预算 1000 CNY。",
+        "建立 CL-DEMO-001 和 300、500 CNY 两笔费用，人工核对合计 800。",
+        "登记 PAY-DEMO-001 为 800 CNY，核对报销余额为零；不执行真实支付。"
+      ]
+    },
+    {
+      "id": "travel",
+      "records": [
+        {
+          "app_id": "requests",
+          "example_id": "TRIP-DEMO-001",
+          "values": {
+            "trip_no": "TRIP-DEMO-001",
+            "subject": "样板客户拜访",
+            "traveler": [],
+            "department": "样板销售组",
+            "destination": "样板城市",
+            "start_date": "2026-11-15",
+            "end_date": "2026-11-16",
+            "budget_amount": "2000.00",
+            "currency": "CNY",
+            "trip_state": "已结束",
+            "purpose": "虚构客户拜访和产品演示。",
+            "project_label": "样板演示"
+          }
+        },
+        {
+          "app_id": "itineraries",
+          "example_id": "ITI-DEMO-001",
+          "values": {
+            "itinerary_no": "ITI-DEMO-001",
+            "trip_no": "TRIP-DEMO-001",
+            "travel_date": "2026-11-15",
+            "segment_type": "交通",
+            "from_location": "样板出发地",
+            "to_location": "样板目的地",
+            "schedule_label": "样板上午行程",
+            "provider_label": "虚构交通服务方",
+            "planned_cost": "600.00",
+            "currency": "CNY",
+            "itinerary_state": "已完成",
+            "owner": [],
+            "details": "虚构行程，不对应实际预订。"
+          }
+        },
+        {
+          "app_id": "advances",
+          "example_id": "ADV-DEMO-001",
+          "values": {
+            "advance_no": "ADV-DEMO-001",
+            "trip_no": "TRIP-DEMO-001",
+            "borrower": [],
+            "request_date": "2026-11-15",
+            "advance_amount": "1500.00",
+            "currency": "CNY",
+            "paid_date": "2026-11-15",
+            "due_date": "2026-11-20",
+            "advance_state": "已结清",
+            "reference_label": "ADV-REFERENCE-DEMO-001",
+            "purpose": "虚构差旅借款。",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "settlements",
+          "example_id": "TS-DEMO-001",
+          "values": {
+            "settlement_no": "TS-DEMO-001",
+            "trip_no": "TRIP-DEMO-001",
+            "advance_no": "ADV-DEMO-001",
+            "settlement_date": "2026-11-15",
+            "actual_expense": "1800.00",
+            "advance_amount": "1500.00",
+            "reimbursement_due": "300.00",
+            "refund_due": "0.00",
+            "currency": "CNY",
+            "settlement_state": "已结清登记",
+            "owner": [],
+            "details": "1800-1500=300 CNY，仅虚构差额登记。"
+          }
+        },
+        {
+          "app_id": "itineraries",
+          "example_id": "ITI-DEMO-002",
+          "values": {
+            "itinerary_no": "ITI-DEMO-002",
+            "trip_no": "TRIP-DEMO-001",
+            "travel_date": "2026-11-15",
+            "segment_type": "拜访",
+            "from_location": "样板目的地",
+            "to_location": "虚构样板客户办公点",
+            "schedule_label": "样板下午拜访",
+            "provider_label": "虚构样板客户",
+            "planned_cost": "0.00",
+            "currency": "CNY",
+            "itinerary_state": "已完成",
+            "owner": [],
+            "details": "虚构客户拜访，不发送邀请。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 TRIP-DEMO-001 和两条行程。",
+        "登记 ADV-DEMO-001 借款 1500 CNY。",
+        "结算实际费用 1800 CNY，人工核对应补 300 CNY，不执行预订或付款。"
+      ]
+    },
+    {
+      "id": "training",
+      "records": [
+        {
+          "app_id": "courses",
+          "example_id": "COURSE-DEMO-001",
+          "values": {
+            "course_code": "COURSE-DEMO-001",
+            "course_name": "样板操作入门",
+            "category": "业务",
+            "instructor_label": "虚构讲师甲",
+            "duration_hours": "2.0",
+            "delivery_mode": "现场",
+            "target_audience": "虚构样板学员",
+            "course_state": "有效",
+            "owner": [],
+            "updated_date": "2026-11-15",
+            "objectives": "完成样板操作演示。",
+            "outline": "字段录入、查找与结果核对。"
+          }
+        },
+        {
+          "app_id": "plans",
+          "example_id": "TP-DEMO-001",
+          "values": {
+            "plan_no": "TP-DEMO-001",
+            "course_code": "COURSE-DEMO-001",
+            "plan_name": "样板操作培训第一期",
+            "training_date": "2026-11-15",
+            "time_label": "09:00-11:00",
+            "location": "虚构样板教室",
+            "capacity": "10",
+            "instructor_label": "虚构讲师甲",
+            "plan_state": "已完成",
+            "owner": [],
+            "requirements": "使用虚构账号和样板数据。",
+            "registration_deadline": "2026-11-15"
+          }
+        },
+        {
+          "app_id": "registrations",
+          "example_id": "REG-DEMO-001",
+          "values": {
+            "registration_no": "REG-DEMO-001",
+            "plan_no": "TP-DEMO-001",
+            "participant_code": "LEARNER-DEMO-001",
+            "participant_name": "样板学员甲",
+            "department": "样板业务组",
+            "registration_date": "2026-11-15",
+            "registration_state": "已确认",
+            "registrar": [],
+            "role_label": "样板专员",
+            "learning_need": "掌握样板操作。",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "assessments",
+          "example_id": "ASSESS-DEMO-001",
+          "values": {
+            "assessment_no": "ASSESS-DEMO-001",
+            "plan_no": "TP-DEMO-001",
+            "registration_no": "REG-DEMO-001",
+            "participant_code": "LEARNER-DEMO-001",
+            "attendance": "出勤",
+            "attended_hours": "2.0",
+            "score": "90",
+            "assessment_result": "通过",
+            "assessment_date": "2026-11-15",
+            "assessor": [],
+            "feedback": "样板操作已完成。",
+            "certificate_label": "仅虚构考核记录，不发真实证书。"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 COURSE-DEMO-001 和 TP-DEMO-001。",
+        "为虚构学员报名，记录出勤 2 小时及考核 90 分。",
+        "按报名编号核对出勤考核记录，人工确认结果通过。"
+      ]
+    },
+    {
+      "id": "documents",
+      "records": [
+        {
+          "app_id": "documents",
+          "example_id": "DOC-DEMO-001",
+          "values": {
+            "document_code": "DOC-DEMO-001",
+            "document_title": "样板设备借用制度",
+            "category": "制度",
+            "current_version": "v1.1",
+            "owning_department": "样板行政组",
+            "owner": [],
+            "document_state": "有效",
+            "effective_date": "2026-11-15",
+            "review_due_date": "2027-11-15",
+            "purpose": "虚构样板设备借用。",
+            "source_location": "样板正文位置说明，不含外部共享文件。",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "revisions",
+          "example_id": "REV-DEMO-001",
+          "values": {
+            "revision_no": "REV-DEMO-001",
+            "document_code": "DOC-DEMO-001",
+            "from_version": "v1.0",
+            "to_version": "v1.1",
+            "request_date": "2026-11-15",
+            "editor": [],
+            "reason": "补充样板归还期限。",
+            "change_summary": "增加应在五个工作日内归还的说明。",
+            "revision_state": "已完成",
+            "reviewer_label": "虚构核对人甲",
+            "completed_date": "2026-11-15",
+            "notes": "虚构样板说明，仅用于流程演示。"
+          }
+        },
+        {
+          "app_id": "publications",
+          "example_id": "PUB-DEMO-001",
+          "values": {
+            "publication_no": "PUB-DEMO-001",
+            "document_code": "DOC-DEMO-001",
+            "revision_no": "REV-DEMO-001",
+            "version_label": "v1.1",
+            "publication_date": "2026-11-15",
+            "effective_date": "2026-11-15",
+            "publisher": [],
+            "audience": "虚构样板成员",
+            "review_reference": "虚构人工核对记录 REVIEW-DEMO-001",
+            "publication_state": "已发布登记",
+            "announcement": "样板v1.1版本发布登记。",
+            "location_label": "仅演示发布事实，不发送消息。"
+          }
+        },
+        {
+          "app_id": "acknowledgements",
+          "example_id": "ACK-DEMO-001",
+          "values": {
+            "ack_no": "ACK-DEMO-001",
+            "publication_no": "PUB-DEMO-001",
+            "document_code": "DOC-DEMO-001",
+            "version_label": "v1.1",
+            "reader_code": "READER-DEMO-001",
+            "reader_label": "样板读者甲",
+            "required_date": "2026-11-15",
+            "ack_date": "2026-11-15",
+            "ack_state": "已阅读确认",
+            "registrar": [],
+            "questions": "无样板疑问。",
+            "department": "样板行政组"
+          }
+        }
+      ],
+      "assertions": [
+        "建立 DOC-DEMO-001，登记 REV-DEMO-001 从 v1.0 到 v1.1。",
+        "记录 PUB-DEMO-001 已发布登记，并将文档台账当前版本人工更新为 v1.1。",
+        "建立阅读确认并核对发布编号和版本一致，不改变外部文件权限。"
+      ]
+    }
+  ]
+}

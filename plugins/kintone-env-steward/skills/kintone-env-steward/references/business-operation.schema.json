@@ -1,0 +1,800 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/business-operation/0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_id",
+    "profile",
+    "blueprint",
+    "apps",
+    "slots",
+    "keys",
+    "references",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "profile": {
+      "const": "inventory-six-app/0.1"
+    },
+    "blueprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blueprint_id",
+        "sha256"
+      ],
+      "properties": {
+        "blueprint_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "products",
+        "purchase_orders",
+        "receipts",
+        "issues",
+        "lot_balances",
+        "inventory_postings"
+      ],
+      "properties": {
+        "products": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "purchase_orders": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "receipts": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "issues": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "lot_balances": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "inventory_postings": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      }
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "products__product_id",
+        "products__product_code",
+        "products__product_name",
+        "products__base_unit",
+        "products__product_state",
+        "products__note",
+        "purchase_orders__po_id",
+        "purchase_orders__po_no",
+        "purchase_orders__order_date",
+        "purchase_orders__supplier_label",
+        "purchase_orders__maker",
+        "purchase_orders__po_state",
+        "purchase_orders__approved_by",
+        "purchase_orders__approved_at",
+        "purchase_orders__closed_by",
+        "purchase_orders__closed_at",
+        "purchase_orders__close_reason",
+        "purchase_orders__po_lines__line_id",
+        "purchase_orders__po_lines__product_id",
+        "purchase_orders__po_lines__product_code_snap",
+        "purchase_orders__po_lines__product_name_snap",
+        "purchase_orders__po_lines__unit_snap",
+        "purchase_orders__po_lines__ordered_qty",
+        "purchase_orders__po_lines__expected_date",
+        "purchase_orders__po_lines__net_received_qty",
+        "purchase_orders__po_lines__remaining_qty",
+        "receipts__document_id",
+        "receipts__document_no",
+        "receipts__business_date",
+        "receipts__business_state",
+        "receipts__maker",
+        "receipts__confirmed_by",
+        "receipts__confirmed_at",
+        "receipts__posting_key",
+        "receipts__reversal_key",
+        "receipts__reversed_by",
+        "receipts__reversed_at",
+        "receipts__reversal_reason",
+        "receipts__note",
+        "receipts__po_id",
+        "receipts__po_no_snap",
+        "receipts__lines__line_id",
+        "receipts__lines__product_id",
+        "receipts__lines__product_code_snap",
+        "receipts__lines__product_name_snap",
+        "receipts__lines__unit_snap",
+        "receipts__lines__lot_code",
+        "receipts__lines__lot_key",
+        "receipts__lines__qty",
+        "receipts__lines__po_line_id",
+        "receipts__lines__supplier_lot_label",
+        "issues__document_id",
+        "issues__document_no",
+        "issues__business_date",
+        "issues__business_state",
+        "issues__maker",
+        "issues__confirmed_by",
+        "issues__confirmed_at",
+        "issues__posting_key",
+        "issues__reversal_key",
+        "issues__reversed_by",
+        "issues__reversed_at",
+        "issues__reversal_reason",
+        "issues__note",
+        "issues__recipient",
+        "issues__purpose",
+        "issues__lines__line_id",
+        "issues__lines__product_id",
+        "issues__lines__product_code_snap",
+        "issues__lines__product_name_snap",
+        "issues__lines__unit_snap",
+        "issues__lines__lot_code",
+        "issues__lines__lot_key",
+        "issues__lines__qty",
+        "lot_balances__lot_key",
+        "lot_balances__warehouse_id",
+        "lot_balances__product_id",
+        "lot_balances__lot_code",
+        "lot_balances__product_code_snap",
+        "lot_balances__unit_snap",
+        "lot_balances__received_total",
+        "lot_balances__issued_total",
+        "lot_balances__receipt_reversed_total",
+        "lot_balances__issue_reversed_total",
+        "lot_balances__on_hand_qty",
+        "inventory_postings__operation_key",
+        "inventory_postings__posting_kind",
+        "inventory_postings__source_type",
+        "inventory_postings__source_id",
+        "inventory_postings__source_no_snap",
+        "inventory_postings__source_revision",
+        "inventory_postings__payload_hash",
+        "inventory_postings__business_date",
+        "inventory_postings__confirmed_at",
+        "inventory_postings__confirmed_by",
+        "inventory_postings__reverses_key",
+        "inventory_postings__reversal_reason",
+        "inventory_postings__movements__source_line_id",
+        "inventory_postings__movements__product_id",
+        "inventory_postings__movements__lot_key",
+        "inventory_postings__movements__product_code_snap",
+        "inventory_postings__movements__product_name_snap",
+        "inventory_postings__movements__unit_snap",
+        "inventory_postings__movements__stock_delta",
+        "inventory_postings__movements__po_id",
+        "inventory_postings__movements__po_line_id",
+        "inventory_postings__movements__po_received_delta"
+      ],
+      "properties": {
+        "products__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "products__product_code": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "products__product_name": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "products__base_unit": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "products__product_state": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "products__note": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_no": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__order_date": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__supplier_label": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__maker": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_state": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__approved_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__approved_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__closed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__closed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__close_reason": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__product_code_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__product_name_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__unit_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__ordered_qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__expected_date": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__net_received_qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "purchase_orders__po_lines__remaining_qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__document_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__document_no": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__business_date": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__business_state": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__maker": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__confirmed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__confirmed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__posting_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__reversal_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__reversed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__reversed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__reversal_reason": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__note": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__po_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__po_no_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__product_code_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__product_name_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__unit_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__lot_code": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__lot_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__po_line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "receipts__lines__supplier_lot_label": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__document_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__document_no": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__business_date": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__business_state": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__maker": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__confirmed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__confirmed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__posting_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__reversal_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__reversed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__reversed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__reversal_reason": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__note": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__recipient": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__purpose": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__product_code_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__product_name_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__unit_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__lot_code": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__lot_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "issues__lines__qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__lot_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__warehouse_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__lot_code": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__product_code_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__unit_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__received_total": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__issued_total": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__receipt_reversed_total": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__issue_reversed_total": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "lot_balances__on_hand_qty": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__operation_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__posting_kind": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__source_type": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__source_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__source_no_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__source_revision": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__payload_hash": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__business_date": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__confirmed_at": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__confirmed_by": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__reverses_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__reversal_reason": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__source_line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__product_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__lot_key": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__product_code_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__product_name_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__unit_snap": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__stock_delta": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__po_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__po_line_id": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "inventory_postings__movements__po_received_delta": {
+          "$ref": "#/$defs/fieldPath"
+        }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "products__identity",
+        "products__code",
+        "purchase_orders__identity",
+        "purchase_orders__number",
+        "purchase_orders__line",
+        "lot_balances__identity",
+        "lot_balances__tuple",
+        "inventory_postings__identity",
+        "inventory_postings__movement",
+        "receipts__identity",
+        "receipts__number",
+        "receipts__posting",
+        "receipts__reversal",
+        "receipts__line",
+        "issues__identity",
+        "issues__number",
+        "issues__posting",
+        "issues__reversal",
+        "issues__line"
+      ],
+      "properties": {
+        "products__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "products__code": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "purchase_orders__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "purchase_orders__number": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "purchase_orders__line": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "lot_balances__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "lot_balances__tuple": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "inventory_postings__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "inventory_postings__movement": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "receipts__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "receipts__number": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "receipts__posting": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "receipts__reversal": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "receipts__line": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "issues__identity": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "issues__number": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "issues__posting": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "issues__reversal": {
+          "$ref": "#/$defs/keyBinding"
+        },
+        "issues__line": {
+          "$ref": "#/$defs/keyBinding"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purchase_orders__product",
+        "receipts__po",
+        "receipts__po_line",
+        "lot_balances__product",
+        "inventory_postings__product",
+        "inventory_postings__lot",
+        "inventory_postings__po_line",
+        "inventory_postings__reverses",
+        "inventory_postings__source",
+        "inventory_postings__source_line",
+        "receipts__product",
+        "receipts__lot",
+        "receipts__posting",
+        "receipts__reversal",
+        "issues__product",
+        "issues__lot",
+        "issues__posting",
+        "issues__reversal"
+      ],
+      "properties": {
+        "purchase_orders__product": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__po": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__po_line": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "lot_balances__product": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__product": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__lot": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__po_line": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__reverses": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__source": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "inventory_postings__source_line": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__product": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__lot": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__posting": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "receipts__reversal": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "issues__product": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "issues__lot": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "issues__posting": {
+          "$ref": "#/$defs/referenceBinding"
+        },
+        "issues__reversal": {
+          "$ref": "#/$defs/referenceBinding"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "warehouse_id",
+        "max_document_lines",
+        "max_lots_per_operation",
+        "quantity_scale",
+        "max_abs_quantity",
+        "business_timezone"
+      ],
+      "properties": {
+        "warehouse_id": {
+          "const": "main"
+        },
+        "max_document_lines": {
+          "const": 20
+        },
+        "max_lots_per_operation": {
+          "const": 10
+        },
+        "quantity_scale": {
+          "const": 3
+        },
+        "max_abs_quantity": {
+          "const": "999999999.999"
+        },
+        "business_timezone": {
+          "const": "Asia/Shanghai"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fieldPath": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "app",
+            "field"
+          ],
+          "properties": {
+            "app": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "app",
+            "table",
+            "field"
+          ],
+          "properties": {
+            "app": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "table": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          }
+        }
+      ]
+    },
+    "keyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "key"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      }
+    },
+    "referenceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "reference"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "reference": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      }
+    }
+  }
+}

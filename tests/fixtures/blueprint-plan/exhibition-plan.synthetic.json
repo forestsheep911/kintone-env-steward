@@ -5,13 +5,14 @@
   "provenance": "synthetic",
   "blueprint": {
     "blueprint_id": "exhibition_reports",
-    "sha256": "25c297e00dc37ec03de9e215cd769011f477bd082edf9936cffa19393e5b98b6"
+    "sha256": "54e2533f77931ef521c04b710aeff75c38307a206bea701ced594e0b225940c1"
   },
   "target": {
     "environment_origin": "https://synthetic.example.invalid",
     "creation_location": {
-      "kind": "space",
-      "space_id": "12"
+      "kind": "existing-ordinary-space",
+      "space_id": "12",
+      "thread_id": "21"
     },
     "existing_apps_policy": "preserve-all"
   },
@@ -165,5 +166,22 @@
         "criterion": "verify_count"
       }
     ]
+  },
+  "system": {
+    "system_id": "exhibition_reports",
+    "space_policy": "dedicated-intent",
+    "apps": [
+      {
+        "blueprint_app": "materials",
+        "created_by": "create_materials"
+      },
+      {
+        "blueprint_app": "inspection",
+        "created_by": "create_inspection"
+      }
+    ]
+  },
+  "capacity": {
+    "status": "absent"
   }
 }

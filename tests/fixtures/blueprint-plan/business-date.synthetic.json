@@ -6,46 +6,139 @@
     "patrol": {
       "name": "夜间巡场记录",
       "purpose": "登记实际巡查时刻与展区，按上海业务日查找和更正记录。",
-      "fields": {
-        "patrol_no": { "type": "text", "code": "patrol_no", "label": "巡场编号", "required": false },
-        "area": { "type": "text", "code": "area", "label": "展区", "required": false },
-        "visit": { "type": "datetime", "code": "visit_at", "label": "现场时间", "required": true, "default_now": false },
-        "note": { "type": "textarea", "code": "note", "label": "说明", "required": false },
-        "day": {
-          "type": "text",
-          "code": "business_day",
-          "label": "业务日",
-          "required": false,
-          "business_date": { "datetime": "visit", "time_zone": "Asia/Shanghai" }
-        }
-      },
-      "layout": [
-        { "type": "row", "fields": [{ "field": "patrol_no", "width": 193 }] },
-        { "type": "row", "fields": [{ "field": "area", "width": 193 }] },
-        { "type": "row", "fields": [{ "field": "visit", "width": 196 }] },
-        { "type": "row", "fields": [{ "field": "note", "width": 315, "inner_height": 125 }] },
-        { "type": "row", "fields": [{ "field": "day", "width": 193 }] }
-      ],
-      "views": [
-        {
-          "name": "2026-12-31 巡场记录",
-          "columns": ["patrol_no", "area", "visit", "day", "note"],
-          "filter": { "field": "day", "business_date": "2026-12-31" },
-          "sort": [{ "field": "visit", "direction": "desc" }]
-        },
-        {
-          "name": "2027-01-01 巡场记录",
-          "columns": ["patrol_no", "area", "visit", "day", "note"],
-          "filter": { "field": "day", "business_date": "2027-01-01" },
-          "sort": [{ "field": "visit", "direction": "desc" }]
-        }
-      ],
       "acceptance": {
         "shanghai_midnight": {
           "criterion": "上海 23:59 与次日 00:00 的样本分属两天。把第一条更正为次日 00:01，确认原 ID 保留且两条记录均归入第二天。",
           "method": "manual-synthetic-scenario"
         }
-      }
+      },
+      "fields": {
+        "patrol_no": {
+          "type": "text",
+          "code": "patrol_no",
+          "label": "巡场编号",
+          "required": false,
+          "ownership": "draft"
+        },
+        "area": {
+          "type": "text",
+          "code": "area",
+          "label": "展区",
+          "required": false,
+          "ownership": "draft"
+        },
+        "visit": {
+          "type": "datetime",
+          "code": "visit_at",
+          "label": "现场时间",
+          "required": true,
+          "ownership": "draft",
+          "default_now": false
+        },
+        "note": {
+          "type": "multiline_text",
+          "code": "note",
+          "label": "说明",
+          "required": false,
+          "ownership": "draft"
+        },
+        "day": {
+          "type": "text",
+          "code": "business_day",
+          "label": "业务日",
+          "required": false,
+          "ownership": "derived",
+          "business_date": {
+            "datetime": "visit",
+            "time_zone": "Asia/Shanghai"
+          }
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            {
+              "field": "patrol_no",
+              "width": 193
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "area",
+              "width": 193
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "visit",
+              "width": 196
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "note",
+              "width": 315,
+              "inner_height": 125
+            }
+          ]
+        },
+        {
+          "fields": [
+            {
+              "field": "day",
+              "width": 193
+            }
+          ]
+        }
+      ],
+      "views": [
+        {
+          "name": "2026-12-31 巡场记录",
+          "columns": [
+            "patrol_no",
+            "area",
+            "visit",
+            "day",
+            "note"
+          ],
+          "filter": {
+            "field": "day",
+            "business_date": "2026-12-31"
+          },
+          "sort": [
+            {
+              "field": "visit",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "name": "2027-01-01 巡场记录",
+          "columns": [
+            "patrol_no",
+            "area",
+            "visit",
+            "day",
+            "note"
+          ],
+          "filter": {
+            "field": "day",
+            "business_date": "2027-01-01"
+          },
+          "sort": [
+            {
+              "field": "visit",
+              "direction": "desc"
+            }
+          ]
+        }
+      ]
     }
   }
 }

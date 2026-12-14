@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/inventory-platform-probe-v0.1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "origin",
+    "space_id",
+    "created_at",
+    "implementation",
+    "observations",
+    "records",
+    "tests",
+    "recovery",
+    "business_execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "kind": {
+      "const": "inventory-platform-probe"
+    },
+    "origin": {
+      "const": "https://ndxlpzp2vhiq.cybozu.com"
+    },
+    "space_id": {
+      "const": "3"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "implementation": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "app",
+          "metadata",
+          "fields"
+        ],
+        "properties": {
+          "app": {
+            "enum": [
+              "3",
+              "4"
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "fields": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "app",
+          "record"
+        ],
+        "properties": {
+          "app": {
+            "enum": [
+              "3",
+              "4"
+            ]
+          },
+          "record": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "string"
+      }
+    },
+    "recovery": {
+      "type": "string"
+    },
+    "business_execution": {
+      "const": "NOT IMPLEMENTED"
+    }
+  }
+}

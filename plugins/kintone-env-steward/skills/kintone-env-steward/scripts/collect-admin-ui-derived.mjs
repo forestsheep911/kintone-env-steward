@@ -296,16 +296,21 @@ function updateOptionSummary(value) {
   return { update_channel: setting.updateChannel ?? null, new_feature_disabled_by_default: setting.newFeatureDisabledByDefault ?? null, categories };
 }
 
-export async function collectAdminUiDerived({ workspace, environmentId, outputDir, checkpoint = () => {} }) {
+async function localAdminConnection(workspace, environmentId) {
   const config = parseYaml(await readFile(path.join(workspace, ".kintone-env-steward", "environments.yaml"), "utf8"));
   const environment = config.environments?.find(({ id }) => id === environmentId);
   if (!environment) throw new Error(`Unknown environment: ${environmentId}`);
   const credentials = JSON.parse(await readFile(path.join(workspace, ".kintone-env-steward", "credentials.local.json"), "utf8"));
   const saved = credentials.credentials?.[environmentId] ?? {};
-  if (!saved.username || !saved.password) throw new Error("UI-derived collection requires locally configured username and password");
-  const authorization = Buffer.from(`${saved.username}:${saved.password}`, "utf8").toString("base64");
+  return { baseUrl: environment.baseUrl, username: saved.username, password: saved.password };
+}
+
+export async function collectAdminUiDerived({ workspace, environmentId, outputDir, connection, checkpoint = () => {} }) {
+  const { baseUrl, username, password } = connection ?? await localAdminConnection(workspace, environmentId);
+  if (!username || !password) throw new Error("UI-derived collection requires a username and password");
+  const authorization = Buffer.from(`${username}:${password}`, "utf8").toString("base64");
   const request = async (resource) => {
-    return readResponse(new URL(resource.path, environment.baseUrl), {
+    return readResponse(new URL(resource.path, baseUrl), {
       method: resource.method, headers: { "X-Cybozu-Authorization": authorization, "Content-Type": "application/json" },
       body: resource.method === "POST" ? "{}" : undefined, redirect: "manual"
     });

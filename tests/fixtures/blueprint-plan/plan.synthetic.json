@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "plan_id": "synthetic_contact_creation",
   "status": "draft",
   "provenance": "synthetic",
@@ -10,7 +10,9 @@
   "target": {
     "environment_origin": "https://synthetic.example.invalid",
     "creation_location": {
-      "kind": "environment"
+      "kind": "existing-ordinary-space",
+      "space_id": "11",
+      "thread_id": "22"
     },
     "existing_apps_policy": "preserve-all"
   },
@@ -100,5 +102,31 @@
         "criterion": "capture_contact"
       }
     ]
+  },
+  "system": {
+    "system_id": "contact_capture",
+    "space_policy": "dedicated-intent",
+    "apps": [
+      {
+        "blueprint_app": "contacts",
+        "created_by": "create_contacts"
+      }
+    ]
+  },
+  "capacity": {
+    "status": "provided",
+    "environment_origin": "https://synthetic.example.invalid",
+    "provenance": "synthetic",
+    "captured_at": "2026-11-11T00:30:00Z",
+    "scope": "environment",
+    "coverage": "complete",
+    "quota": {
+      "source_ref": "synthetic://capacity/app-limit",
+      "app_limit": 100
+    },
+    "usage": {
+      "source_ref": "synthetic://capacity/app-count",
+      "app_count": 20
+    }
   }
 }
