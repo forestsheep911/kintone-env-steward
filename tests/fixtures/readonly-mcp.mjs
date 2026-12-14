@@ -33,6 +33,9 @@ for await (const line of createInterface({ input: process.stdin })) {
   let result = {};
   if (name === "kintone-get-apps") result = { apps: scenario === "empty" ? [] : scenario === "inventory429" ? Array.from({ length: 100 }, (_, i) => ({ appId: String(i + 1), name: `App ${i + 1}` })) : [{ appId: "1", name: "Synthetic App" }] };
   if (name === "kintone-get-app-deploy-status") result = { apps: [{ app: "1", status: "SUCCESS" }] };
+  if (name === "kintone-get-form-fields") result = { properties: {} };
+  if (name === "kintone-get-form-layout") result = { layout: [] };
+  if (name === "kintone-get-process-management") result = { enable: false };
   if (scenario === "transport-exit") setTimeout(() => process.exit(17), 10);
   reply(message.id, { content: [{ type: "text", text: JSON.stringify(result) }] });
 }

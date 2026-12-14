@@ -39,11 +39,40 @@ injected and saved values. Only when none is present may the collector use the
 existing local credential store. An inherited `KINTONE_BASE_URL` must match the
 selected HTTPS origin. Do not widen the selected environment's access mode.
 
-All collector tool calls share one serial queue with at least one second between
+All MCP read tool calls share one serial queue with at least one second between
 starts. Rate limiting, timeout, or transport failure stops further requests and
 preserves partial evidence with explicit unknowns. An interrupted collector exits
 nonzero; inspect its saved snapshot before resuming. A successful inventory covers
 only Apps visible to the authenticated principal, not necessarily every tenant App.
+
+The deterministic collector requires Node.js 24.16+ and stores evidence in the
+active workspace `.kintone-env-steward/scans.sqlite`, alongside the existing JSON
+exports. Use `scripts/scan-history.mjs --workspace <workspace>` to list runs or
+add `--run <run-id>` for resource status. To complete an interrupted scan, pass
+`--resume-from <run-id>` to the analysis command with the same environment, App
+scope and optional collection flags. This creates a new run reusing successful
+MCP/REST evidence with its original timestamps; it is not a fresh scan. Admin UI
+collection reruns. Omit this option when fresh evidence is needed. Credentials
+remain outside the scan database. Never commit the database or its WAL/SHM files.
+
+The current deterministic pipeline covers the published-App configuration layer.
+When an engagement explicitly requires all management-visible Apps, capacity, or
+system-governance evidence, read
+[admin-ui-derived-collection.md](references/admin-ui-derived-collection.md).
+Use its three-layer model and safety rules. The management-page adapters are
+explicitly opt-in with `--include-admin-ui`; mark their output as experimental
+`ui-derived` evidence. They write only to the current run directory and report
+unavailable resources as partial coverage.
+
+Use `--include-app-settings` to add the official REST audit of views, graphs,
+customization, permissions, notifications, actions, App plug-ins, and App admin
+notes. Store summaries only; Webhook settings remain a coverage gap until a
+reviewed UI-derived adapter exists.
+
+For an initial business-system view across Apps, read
+[App 业务系统候选聚类](references/app-system-clustering.md). Treat clusters as
+reviewable inferences: explicit schema links are strong evidence, while Space
+co-location is only a weak discussion cue.
 
 Treat users, organizations, and groups as first-class governance subjects. Read
 [identity-governance.md](references/identity-governance.md) before collecting

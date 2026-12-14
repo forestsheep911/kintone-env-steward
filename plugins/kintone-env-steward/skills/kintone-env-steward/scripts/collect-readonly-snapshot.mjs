@@ -6,6 +6,12 @@ import path from "node:path";
 import process from "node:process";
 import { parseYaml } from "./yaml-lite.mjs";
 import { resolveMcpEnvironment, createSerialToolQueue } from "./readonly-runtime.mjs";
+import { collectAdminUiDerived, ADMIN_RESOURCE_KEYS } from "./collect-admin-ui-derived.mjs";
+import { collectAppSettingsAudit, ENDPOINTS } from "./collect-app-settings-audit.mjs";
+import { persistedInventory, INVENTORY_KEY } from "./collect-inventory.mjs";
+import { CollectionError, safeFailure, sourceStatus } from "./collection-runtime.mjs";
+import { ScanStore, databasePath } from "./scan-store.mjs";
+import { randomUUID } from "node:crypto";
 
 const MCP_PACKAGE = "@kintone/mcp-server@1.9.0";
 const ALLOWED_TOOLS = new Set([
@@ -33,10 +39,12 @@ function option(name) {
 const workspace = path.resolve(option("--workspace") ?? process.cwd());
 const environmentId = option("--environment");
 const requestedOutput = option("--output");
+const includeAdminUi = args.includes("--include-admin-ui");
+const includeAppSettings = args.includes("--include-app-settings");
 const concurrency = Number(option("--concurrency") ?? "1");
 if (!environmentId || !Number.isInteger(concurrency) || concurrency < 1 || concurrency > 10) {
   console.error(
-    "Usage: collect-readonly-snapshot.mjs --environment <id> [--workspace <dir>] [--output <dir>] [--concurrency 1-10]",
+    "Usage: collect-readonly-snapshot.mjs --environment <id> [--workspace <dir>] [--output <dir>] [--concurrency 1-10] [--include-admin-ui] [--include-app-settings]",
   );
   process.exit(2);
 }
@@ -82,7 +90,10 @@ function safeMcpError(payload, fallbackCode = "tool-failed") {
     "tool-failed": "MCP read tool failed; evidence is unknown",
     "transport-failed": "Official MCP transport failed; collection stopped",
   };
-  return Object.assign(new Error(messages[code]), { code });
+  const coverage = code === "tool-failed" && /GAIA_IL23/.test(text) ? "unsupported" :
+    code === "tool-failed" && (Number(status) === 401 || Number(status) === 403 ||
+      /(?:403|401|CB_NO02|GAIA_NO01)/.test(text)) ? "forbidden" : "request-failed";
+  return Object.assign(new CollectionError(coverage, messages[code]), { code });
 }
 
 function isTerminal(error) {
@@ -147,13 +158,13 @@ function startMcp(childEnvironment) {
   function request(method, params = {}, timeoutMs = 60_000) {
     if (transportError) return Promise.reject(transportError);
     const id = nextId++;
-    send({ jsonrpc: "2.0", id, method, params });
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         pending.delete(id);
         reject(safeMcpError(null, "timeout"));
       }, timeoutMs);
       pending.set(id, { resolve, reject, timer });
+      send({ jsonrpc: "2.0", id, method, params });
     });
   }
   const schedule = createSerialToolQueue();
@@ -164,7 +175,21 @@ function startMcp(childEnvironment) {
     return schedule(async () => {
       const result = await request("tools/call", { name, arguments: toolArguments }, 90_000);
       if (result?.isError) throw safeMcpError(result);
-      return extractStructured(result);
+      const data = extractStructured(result);
+      if (!data || typeof data !== "object" || data.text) {
+        throw new CollectionError("parse-failed", "Unrecognized MCP response");
+      }
+      const expected = {
+        "kintone-get-apps": "apps",
+        "kintone-get-app-deploy-status": "apps",
+        "kintone-get-form-layout": "layout",
+      }[name];
+      if ((expected && !Array.isArray(data[expected])) ||
+          (name === "kintone-get-form-fields" && (!data.properties || typeof data.properties !== "object")) ||
+          (name === "kintone-get-process-management" && typeof data.enable !== "boolean")) {
+        throw new CollectionError("parse-failed", "Unrecognized MCP configuration shape");
+      }
+      return data;
     });
   }
   async function initialize() {
@@ -188,39 +213,19 @@ function startMcp(childEnvironment) {
   return { initialize, callTool, close };
 }
 
-async function collectApps(callTool, appScope, state) {
-  if (!appScope.includes("*")) {
-    for (const ids of chunk(appScope, 100)) {
-      const page = await callTool("kintone-get-apps", { ids, limit: 100 });
-      state.apps.push(...(page.apps ?? []));
-    }
-    const returned = new Set(state.apps.map(({ appId }) => String(appId)));
-    for (const appId of appScope.filter((id) => !returned.has(id))) {
-      state.unknowns.push({ appId, source: "app-inventory", error: "Configured App ID was not returned by kintone-get-apps" });
-    }
-  } else {
-    for (let offset = 0; ; offset += 100) {
-      const page = await callTool("kintone-get-apps", { offset, limit: 100 });
-      const received = page.apps ?? [];
-      state.apps.push(...received);
-      console.log(`Inventory: ${state.apps.length} App(s)`);
-      if (received.length < 100) break;
-    }
-  }
-  state.inventoryComplete = true;
-}
-
-async function collectDeployment(callTool, appIds, state) {
+async function collectDeployment(callTool, appIds, deployment, unknowns) {
   for (const apps of chunk(appIds, 300)) {
     try {
       const response = await callTool("kintone-get-app-deploy-status", { apps });
-      state.deployment.apps.push(...(response.apps ?? []));
+      deployment.apps.push(...response.apps);
     } catch (error) {
       if (isTerminal(error)) throw error;
-      state.unknowns.push({ source: "deployment", error: error.message });
+      unknowns.push({
+        source: "deployment",
+        error: safeFailure(error),
+      });
     }
   }
-  state.deploymentComplete = true;
 }
 
 async function main() {
@@ -245,7 +250,7 @@ async function main() {
       credentialStore.credentials?.[environmentId] ?? {});
   }
 
-  const runId = new Date().toISOString().replace(/[:.]/g, "-");
+  const runId = option("--run-id") ?? `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID()}`;
   const artifactRoot = ensureInsideWorkspace(
     path.resolve(workspace, config.engagement.artifactRoot),
     "engagement.artifactRoot",
@@ -257,8 +262,19 @@ async function main() {
     "snapshot output",
   );
 
-  const mcp = startMcp(resolved.env);
+  const store = new ScanStore(databasePath(workspace));
+  let run;
   try {
+    run = store.start(runId, { environmentId: environment.id, baseUrl: environment.baseUrl,
+      appScope: environment.appScope, includeAdminUi, includeAppSettings }, option("--resume-from"));
+  } catch (error) { store.close(); throw error; }
+  const authEnvironment = resolved.env;
+  const mcp = startMcp(authEnvironment);
+  let resourceRun = run;
+  const callTool = (name, toolArguments) => store.capture(resourceRun,
+    `mcp:${name}:${JSON.stringify(toolArguments)}`, () => mcp.callTool(name, toolArguments));
+  try {
+    store.plan(runId, [INVENTORY_KEY, "rest:phase", ...ADMIN_RESOURCE_KEYS.map((key) => `admin-ui:${key}`)]);
     console.log(`Environment: ${environment.id} (${environment.label})`);
     console.log(`Boundary: ${environment.accessMode}; records: not collected`);
     const available = await mcp.initialize();
@@ -274,53 +290,101 @@ async function main() {
       );
     }
 
-    const state = {
-      apps: [], configurations: {}, deployment: { apps: [] }, unknowns: [],
-      inventoryComplete: false, deploymentComplete: false, completed: 0,
-    };
+    const observedApps = [];
+    let recovered;
     let interrupted;
     try {
-      await collectApps(mcp.callTool, environment.appScope, state);
-      for (const batch of chunk(state.apps, concurrency)) {
-        let terminal;
-        await Promise.all(batch.map(async ({ appId }) => {
-          const config = {};
-          state.configurations[String(appId)] = config;
-          for (const [key, [name, makeArguments]] of Object.entries(CONFIG_TOOLS)) {
-            if (terminal) break;
-            try { config[key] = await mcp.callTool(name, makeArguments(String(appId))); }
-            catch (error) {
-              config[key] = null;
-              state.unknowns.push({ appId: String(appId), source: key, error: error.message });
-              if (isTerminal(error)) { terminal = error; break; }
-            }
-          }
-          if (Object.keys(config).length === Object.keys(CONFIG_TOOLS).length) state.completed += 1;
-        }));
-        if (terminal) throw terminal;
-        console.log(`Schema: ${state.completed}/${state.apps.length} App(s)`);
-      }
-      await collectDeployment(mcp.callTool, state.apps.map(({ appId }) => String(appId)), state);
+      recovered = await persistedInventory(store, run, mcp.callTool, environment.appScope, observedApps);
     } catch (error) {
       if (!isTerminal(error)) throw error;
       interrupted = error;
-      state.unknowns.push({ source: "collection", code: error.code, error: error.message });
     }
-    if (!state.inventoryComplete) state.unknowns.push({ source: "app-inventory", error: "Inventory interrupted; additional visible Apps and pagination coverage are unknown" });
-    for (const { appId } of state.apps) {
-      const config = state.configurations[String(appId)] ??= {};
-      for (const key of Object.keys(CONFIG_TOOLS)) {
-        if (!Object.hasOwn(config, key)) {
+    if (recovered) resourceRun = recovered.effectiveRun;
+    const apps = recovered?.inventory.apps ?? observedApps;
+    const unknowns = recovered?.inventory.unknowns ?? [];
+    if (interrupted) unknowns.push({ source: "app-inventory", code: interrupted.code, error: interrupted.message });
+    const configurations = {};
+    store.plan(runId, apps.flatMap(({ appId }) => [
+      ...Object.values(CONFIG_TOOLS).map(([name, makeArguments]) => `mcp:${name}:${JSON.stringify(makeArguments(String(appId)))}`),
+      ...Object.keys(ENDPOINTS).map((key) => `rest:${appId}:${key}`),
+    ]));
+    for (const ids of chunk(apps.map(({ appId }) => String(appId)), 300)) store.plan(runId, [`mcp:kintone-get-app-deploy-status:${JSON.stringify({ apps: ids })}`]);
+    let completed = 0;
+
+    for (const batch of chunk(apps, concurrency)) {
+      if (interrupted) break;
+      await Promise.all(
+        batch.map(async ({ appId }) => {
+          const config = configurations[String(appId)] = {};
+          for (const [key, [name, makeArguments]] of Object.entries(CONFIG_TOOLS)) {
+            if (interrupted) return;
+            try {
+              config[key] = await callTool(name, makeArguments(String(appId)));
+            } catch (error) {
+              if (isTerminal(error)) interrupted ??= error;
+              unknowns.push({ appId: String(appId), source: key, code: error.code, error: safeFailure(error) });
+              config[key] = null;
+            }
+          }
+          if (!interrupted) console.log(`Schema: ${++completed}/${apps.length} App(s)`);
+        }),
+      );
+    }
+
+    const deployment = { apps: [] };
+    let deploymentComplete = false;
+    if (!interrupted) {
+      try {
+        await collectDeployment(callTool, apps.map(({ appId }) => String(appId)), deployment, unknowns);
+        deploymentComplete = true;
+      } catch (error) {
+        if (!isTerminal(error)) throw error;
+        interrupted = error;
+        unknowns.push({ source: "deployment", code: error.code, error: error.message });
+      }
+    }
+    if (interrupted) {
+      for (const { appId } of apps) {
+        const config = configurations[String(appId)] ??= {};
+        for (const key of Object.keys(CONFIG_TOOLS)) {
+          if (Object.hasOwn(config, key)) continue;
           config[key] = null;
-          state.unknowns.push({ appId: String(appId), source: key, error: "Not collected after interruption; evidence is unknown" });
+          unknowns.push({ appId: String(appId), source: key, error: "Not collected after interruption; evidence is unknown" });
         }
       }
     }
-    if (!state.deploymentComplete) state.unknowns.push({ source: "deployment", error: "Deployment coverage interrupted; omitted evidence is unknown" });
-    const { apps, configurations, deployment, unknowns, completed } = state;
+    const mcpStatus = unknowns.length ? "partial" : "complete";
+    const username = authEnvironment.KINTONE_USERNAME;
+    const password = authEnvironment.KINTONE_PASSWORD;
+    const baseUrl = authEnvironment.KINTONE_BASE_URL;
+    let appSettingsAudit = null;
+    if (includeAppSettings && !interrupted) {
+      if (!username || !password) throw new Error("App-setting REST audit requires a username and password");
+      const authorization = Buffer.from(`${username}:${password}`, "utf8").toString("base64");
+      appSettingsAudit = await collectAppSettingsAudit({ baseUrl, authorization, appIds: apps.map(({ appId }) => String(appId)), concurrency: Math.min(concurrency, 4), capture: (key, collect) => store.capture(resourceRun, key, collect) });
+      store.save(runId, "rest:phase", appSettingsAudit.unknowns.length ? "partial" : "complete", null);
+      unknowns.push(...appSettingsAudit.unknowns);
+      for (const [appId, audit] of Object.entries(appSettingsAudit.byApp)) configurations[appId].audit = audit;
+    }
+    let adminUiCoverage = null;
+    if (includeAdminUi && !interrupted) {
+      try {
+        adminUiCoverage = await collectAdminUiDerived({ workspace, environmentId, outputDir, connection: { baseUrl, username, password },
+          checkpoint: (key, status, data) => store.save(runId, `admin-ui:${key}`, status, data) });
+        // Admin adapters retain summary evidence only; rerun this experimental phase on resume.
+        store.save(runId, "admin-ui:summary", adminUiCoverage.status, adminUiCoverage);
+        if (adminUiCoverage.status !== "complete") {
+          unknowns.push({ source: "admin-ui-derived", error: "One or more UI-derived administration resources were unavailable" });
+        }
+      } catch (error) {
+        store.save(runId, "admin-ui:summary", "failed", null);
+        unknowns.push({ source: "admin-ui-derived", error: safeFailure(error) });
+      }
+    }
     const status = unknowns.length ? "partial" : "complete";
     const snapshot = {
-      schema_version: "0.2",
+      schema_version: "0.5",
+      coverage: { version: 1, resources: store.resources(runId) },
       run_id: runId,
       collected_at: new Date().toISOString(),
       target: {
@@ -333,15 +397,17 @@ async function main() {
       sources: [
         {
           method: MCP_PACKAGE,
-          status,
+          status: mcpStatus,
           tools: [...requiredTools],
           limitations: [
             "No record payloads collected.",
-            "Inventory covers only Apps visible to the authenticated principal; tenant-wide completeness is not established.",
             "Permissions, views, JavaScript/CSS, Webhooks, and plugin configuration are not covered.",
             "Users, organizations, and groups are reserved in the snapshot but not collected in version 0.0.17.",
           ],
         },
+        ...(appSettingsAudit ? [{ method: "kintone-public-rest-app-settings", status: appSettingsAudit.unknowns.length ? "partial" : "complete", tools: Object.keys(appSettingsAudit.byApp[Object.keys(appSettingsAudit.byApp)[0]] ?? {}), limitations: ["Webhook settings are not covered by the public App REST API catalog.", "Customization file bodies, notification recipients, permission principal identifiers, and administrator-note bodies are not persisted."] }] : []),
+        ...(!appSettingsAudit ? [{ method: "kintone-public-rest-app-settings", status: "not-collected", tools: [], limitations: [interrupted && includeAppSettings ? "App settings audit was skipped after MCP interruption." : "App settings audit was not enabled."] }] : []),
+        { method: "admin-ui-derived", status: sourceStatus(store.resources(runId), "admin-ui:"), tools: includeAdminUi ? ADMIN_RESOURCE_KEYS : [], limitations: ["Experimental UI-derived summaries; unsupported resources are explicit coverage gaps."] },
       ],
       assets: { apps },
       configurations,
@@ -355,8 +421,10 @@ async function main() {
           "User lifecycle, organization hierarchy, group purpose, membership, and administrator concentration are not collected in version 0.0.17.",
         ],
       },
+      admin_ui_coverage: adminUiCoverage,
       unknowns,
     };
+    store.finish(runId, status, snapshot);
     await mkdir(outputDir, { recursive: true });
     const snapshotPath = path.join(outputDir, "snapshot.json");
     const runPath = path.join(outputDir, "run.json");
@@ -372,9 +440,12 @@ async function main() {
           appCount: apps.length,
           completedAppCount: completed,
           unknownCount: unknowns.length,
-          inventoryComplete: state.inventoryComplete,
-          deploymentComplete: state.deploymentComplete,
+          inventoryComplete: Boolean(recovered),
+          deploymentComplete,
           interruption: interrupted?.code ?? null,
+          databasePath: databasePath(workspace),
+          resumedFrom: run.resumeFrom ?? null,
+          resources: store.resources(runId),
           snapshotPath,
         },
         null,
@@ -385,8 +456,13 @@ async function main() {
     console.log(`Snapshot: ${snapshotPath}`);
     console.log(`Result: ${status}; App(s): ${apps.length}; unknown(s): ${unknowns.length}`);
     if (interrupted) process.exitCode = 1;
+  } catch (error) {
+    // Preserve a finalized snapshot when only file export failed.
+    if (!store.list().find((item) => item.id === runId)?.finished_at) store.finish(runId, "failed");
+    throw error;
   } finally {
     mcp.close();
+    store.close();
   }
 }
 

@@ -106,6 +106,10 @@ kintone 很容易从少量 App 快速成长为业务关键系统，但环境长�
 
 ## 开发状态
 
+当前工作区版本已接入本地 SQLite 扫描存储（需要 Node.js 24.16+），逐资源落盘，支持
+历史查询、失败重试和 JSON 快照导出；原有 HTML 报告流程保留。详见
+[本地扫描存储](docs/local-scan-storage.md)。
+
 已完成 Git 仓库、Codex 插件基础结构、单一入口治理 skill、治理对象与安全边界，
 并接入 kintone 官方 MCP `1.9.0` 的只读配置工具集。v0.0.17 的本地配置工作台支持
 直接输入账号信息；真实值保存到 git-ignored 的本机文件，环境契约使用更易读的 YAML：
@@ -127,6 +131,11 @@ node plugins/kintone-env-steward/skills/kintone-env-steward/scripts/analyze-envi
   --workspace . `
   --environment customer-source
 ```
+
+当前开发分支的只读采集器需要 Node.js 24.16 或更高版本。扫描证据保存在工作区 SQLite，
+并继续导出 JSON 与本地报告。[本地扫描存储](docs/local-scan-storage.md)说明历史复核和中断续跑。
+用 `--include-admin-ui` 补充管理页可见的 App 目录、容量和管理设置摘要，
+快照将这部分标记为 `ui-derived`。用 `--include-app-settings` 补充官方 REST 应用设置。
 
 身份治理已进入快照契约，但 `0.0.17` 仍明确标记为未采集。下一步先为样板系统
 补齐所需覆盖、版本化契约、差异比较与离线验证，再打通隔离环境新建及第二版升级。

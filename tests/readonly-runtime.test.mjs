@@ -149,7 +149,11 @@ for (const [scenario, expectedCalls] of [["inventory429", 2], ["configuration429
   assert.equal(result.snapshot.assets.apps.length, scenario === "inventory429" ? 100 : 1);
   assert.equal(result.run.inventoryComplete, scenario !== "inventory429");
   assert.equal(result.run.deploymentComplete, false);
-  if (scenario === "configuration429") assert.deepEqual(result.snapshot.configurations["1"].fields, {});
+  if (scenario === "configuration429") {
+    assert.deepEqual(result.snapshot.configurations["1"].fields, { properties: {} });
+    assert.equal(result.run.resources.find(({ key }) => key.startsWith("mcp:kintone-get-form-fields:")).status, "complete");
+    assert.equal(result.run.resources.find(({ key }) => key.startsWith("mcp:kintone-get-process-management:")).status, "not-collected");
+  }
 });
 
 test("ordinary tool failure remains unknown and later configuration and deployment proceed", async (t) => {
