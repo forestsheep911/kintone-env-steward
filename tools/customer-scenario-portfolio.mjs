@@ -442,12 +442,24 @@ function scenarioFromStudy(study) {
     const value = study[key];
     if (Array.isArray(value)) outcomes.push(...value.filter((item) => typeof item === 'string' && item.trim()));
   }
+  if (Array.isArray(study.cluster_scenarios)) {
+    for (const cluster of study.cluster_scenarios) {
+      if (Array.isArray(cluster.acceptance_outcomes)) {
+        outcomes.push(...cluster.acceptance_outcomes.filter((item) => typeof item === 'string' && item.trim()));
+      }
+    }
+  }
   if (!outcomes.length && typeof study.minimum_acceptance === 'string') outcomes.push(study.minimum_acceptance);
   if (!outcomes.length) outcomes.push('待独立设计后，用合成数据跑通一条可观察的主流程。');
   const intent = [];
   for (const key of ['preserved_rules', 'business_rules', 'observed_rules']) {
     const value = study[key];
     if (Array.isArray(value)) intent.push(...value.filter((item) => typeof item === 'string' && item.trim()));
+  }
+  if (Array.isArray(study.cluster_scenarios)) {
+    for (const cluster of study.cluster_scenarios) {
+      if (cluster.business_goal) intent.push(String(cluster.business_goal).slice(0, 4000));
+    }
   }
   const relateText = [title, problem, ...outcomes, ...intent, study.repository].filter(Boolean).join('\n');
   const inferred = inferRelatedTypicalSystems(relateText);

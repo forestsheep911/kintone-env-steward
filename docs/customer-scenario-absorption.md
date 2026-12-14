@@ -86,7 +86,8 @@
    3. 用本地快照补全 study 文案与典型关联（不读客户线上环境）：  
       `npm run enrich:customer-scenarios-snapshots`（要求 `customer-code-snapshots/2026-11-11/sh-se-customer-repos` 已解压）
    4. （可选深化）从快照 JS 摘录流程/事件语义（脱敏）：`npm run triage:customer-scenarios-snapshots`
-   5. `npm run absorb:customer-scenarios` → `validate` → `audit`  
+   5. （可选深化）按 `scenario_clusters` 生成分簇业务目标与验收：`npm run deepen:customer-scenarios-clusters`（默认 top 8 大仓，可 `--repository`）
+   6. `npm run absorb:customer-scenarios` → `validate` → `audit`  
       43 条 backlog 可持续迭代：`enrich` → `triage` → 人工修订 `studies/<repo>.json` → 再 `absorb`。
 
 ### Backlog 深化排队
