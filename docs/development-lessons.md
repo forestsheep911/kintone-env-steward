@@ -444,6 +444,14 @@ PO 对账把三类金额事实分开保存。缺少订单、入账或应收中�
 
 处理落在[分期开票入口](../customizations/installment-billing-entry/entry.js)和[请求校验](../tools/installment-billing-entry/contract.mjs)。[入口用例](../tests/installment-billing-entry-ui.test.mjs)验证尾差、可换版条件、期次选择和金额漂移拦截。[执行器用例](../tests/installment-billing-entry-runtime.test.mjs)验证累计恰好等于合同金额、旧版本保留及响应丢失后的复核。普通账号验收步骤见[服务合同分期开票](installment-billing-entry-acceptance.md)。
 
+## EXP-044 55 仓场景吸收要分阶段证据，不能一次当深度研究完成
+
+状态为本机管线与目录已验证；逐仓业务深化为持续队列。
+
+固定 55 仓 portfolio 的研究产物默认不进 Git：`refresh`（GitHub 元数据）、`enrich`（快照模块名）、`triage`（JS 事件/状态摘录，脱敏）、`cluster-deepen`（分簇验收）。`absorb` 只把 study 中的意图与验收同步进 `data/customer-scenario-portfolio.catalog.json`。应用数少于 4 的仓库不按簇机械拆分，改用 `single_app_scenario` 单列验收。组织全量 `sync` 不能替代 2026-11-11 快照目录名清单。
+
+可复现进度：`npm run analyze:customer-scenarios`（写入 `outputs/.../scenario-portfolio-absorption/latest-analysis.json`）。待深化队列：`research-queue`、`npm run deepen:customer-scenarios-pending`。回归见 [customer-scenario-portfolio.test.mjs](../tests/customer-scenario-portfolio.test.mjs) 与 [customer-scenario-cluster-deepen.test.mjs](../tests/customer-scenario-cluster-deepen.test.mjs)。流程说明见 [客户需求场景吸收](customer-scenario-absorption.md)。
+
 ## EXP-043 绝对数量替换要保留独立的零值和商品身份
 
 状态为浏览器模拟和执行器回归已通过，真实普通账号待验收。

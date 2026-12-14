@@ -130,6 +130,62 @@ export function loadPortfolioCatalog(catalogPath) {
   return parsed.value;
 }
 
+export function buildPortfolioAnalysis(catalog, workspace = resolve('.')) {
+  workspace = resolve(workspace);
+  const researchRel = catalog.research_root;
+  const studiesDir = researchRel ? join(workspace, researchRel, 'studies') : null;
+  const levels = { refresh: 0, enrich: 0, triage: 0, clusters: 0, deepen: 0, js_signals: 0, small_deepen: 0 };
+  const repositories = [];
+  if (studiesDir && existsSync(studiesDir)) {
+    for (const file of readdirSync(studiesDir).filter((name) => name.endsWith('.json')).sort()) {
+      const study = JSON.parse(readFileSync(join(studiesDir, file), 'utf8'));
+      const repo = study.repository ?? file.replace(/\.json$/, '');
+      const flags = [];
+      if (study.source_evidence?.refreshed_at) { levels.refresh += 1; flags.push('L1_refresh'); }
+      if (study.snapshot_enriched_at) { levels.enrich += 1; flags.push('L2_enrich'); }
+      if (study.source_triage?.modules?.length) { levels.triage += 1; flags.push('L3_triage'); }
+      if ((study.source_triage?.modules ?? []).some((m) => m.event_hooks?.length)) levels.js_signals += 1;
+      if (study.scenario_clusters?.length) { levels.clusters += 1; flags.push('L4_clusters'); }
+      if (study.cluster_deepened_at) {
+        levels.deepen += 1;
+        flags.push(study.single_app_scenario ? 'L5_small' : 'L5_deepen');
+        if (study.single_app_scenario) levels.small_deepen += 1;
+      }
+      const entry = catalog.entries.find((row) => row.repository_id === repo);
+      repositories.push({
+        repository_id: repo,
+        tier: entry?.tier ?? 'unknown',
+        modules: study.snapshot_modules?.length ?? 0,
+        study_flags: flags,
+        acceptance_in_study: study.acceptance_outcomes?.length ?? 0,
+        acceptance_in_catalog: entry?.customer_scenario.acceptance_outcomes?.length ?? 0,
+        cluster_deepened: Boolean(study.cluster_deepened_at),
+      });
+    }
+  }
+  const backlog = catalog.entries.filter((entry) => entry.tier === 'scenario_backlog');
+  const warnings = auditPortfolioCatalogQuality(catalog);
+  return {
+    generated_at: utcNow(),
+    catalog_path: catalog.portfolio_id,
+    catalog_entries: catalog.entries.length,
+    research_root: researchRel,
+    study_count: repositories.length,
+    level_counts: levels,
+    catalog_backlog_avg_acceptance: backlog.length
+      ? backlog.reduce((sum, entry) => sum + (entry.customer_scenario.acceptance_outcomes?.length ?? 0), 0) / backlog.length
+      : 0,
+    audit_warning_count: warnings.length,
+    pending_cluster_deepen: repositories.filter(
+      (row) => row.study_flags.includes('L4_clusters') && !row.cluster_deepened,
+    ).length,
+    pending_small: repositories.filter(
+      (row) => row.modules > 0 && row.modules < 4 && !row.cluster_deepened,
+    ).length,
+    repositories,
+  };
+}
+
 export function buildResearchQueue(catalog, workspace = resolve('.')) {
   workspace = resolve(workspace);
   const rows = [];
@@ -552,6 +608,7 @@ function usage() {
   node tools/customer-scenario-portfolio.mjs preflight [--workspace <repo>] [--catalog <path>]
   node tools/customer-scenario-portfolio.mjs set-research-root --path <abs> [--workspace <repo>]
   node tools/customer-scenario-portfolio.mjs audit [--catalog <path>]
+  node tools/customer-scenario-portfolio.mjs analyze [--workspace <repo>] [--catalog <path>] [--write]
   node tools/customer-scenario-portfolio.mjs intake-draft --system-id <id> | --repository-id <id>
       [--catalog <path>] [--title-tag <text>] [--out <draft.json>]`);
 }
@@ -691,6 +748,22 @@ async function main() {
     for (const warning of warnings) console.error(warning);
     console.error(`${warnings.length} warning(s).`);
     process.exitCode = 1;
+    return;
+  }
+
+  if (mode === 'analyze') {
+    const catalog = loadPortfolioCatalog(catalogPath);
+    const report = buildPortfolioAnalysis(catalog, workspace);
+    const shouldWrite = args.includes('--write');
+    if (shouldWrite) {
+      const outDir = join(workspace, 'outputs/kintone-env-steward/scenario-portfolio-absorption');
+      mkdirSync(outDir, { recursive: true });
+      const outPath = join(outDir, 'latest-analysis.json');
+      writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      console.log(JSON.stringify({ ...report, written: outPath }, null, 2));
+      return;
+    }
+    console.log(JSON.stringify(report, null, 2));
     return;
   }
 

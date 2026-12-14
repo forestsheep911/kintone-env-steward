@@ -16,13 +16,14 @@ const CLUSTER_PURPOSE = {
 };
 
 function parseArgs(argv) {
-  const options = { research: DEFAULT_RESEARCH, repositories: null, top: null, next: null };
+  const options = { research: DEFAULT_RESEARCH, repositories: null, top: null, next: null, allPending: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--research') options.research = resolve(argv[++i]);
     else if (arg === '--repository') options.repositories = [...(options.repositories ?? []), argv[++i]];
     else if (arg === '--top') options.top = Number(argv[++i]);
     else if (arg === '--next') options.next = Number(argv[++i]);
+    else if (arg === '--all-pending') options.allPending = true;
     else if (arg === '--apply') options.apply = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
   }
@@ -76,6 +77,27 @@ export function buildClusterScenarios(study) {
   });
 }
 
+export function deepenSmallStudy(study) {
+  const apps = study.snapshot_modules ?? [];
+  const merged = { ...study };
+  const anchor = apps[0] ?? study.repository;
+  merged.single_app_scenario = {
+    label: '单包/少应用定制',
+    primary_apps: apps,
+    business_goal: `【少应用组合】围绕「${anchor}」${apps.length > 1 ? `等 ${apps.length} 个模块` : ''}：在重设计 kintone 上以合成数据验收一条主路径，不照搬原目录划分。`,
+    acceptance_outcomes: [
+      `在合成租户中验收「${anchor}」从创建到业务关闭（或审批完成）的一条可观察路径。`,
+    ],
+  };
+  merged.cluster_scenarios = [merged.single_app_scenario];
+  merged.cluster_deepened_at = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+  merged.acceptance_outcomes = uniqueStrings([
+    ...(merged.acceptance_outcomes ?? []).filter((line) => !line.startsWith('【')),
+    ...merged.single_app_scenario.acceptance_outcomes,
+  ]).slice(0, 8);
+  return merged;
+}
+
 export function deepenStudyClusters(study) {
   if (!study.scenario_clusters?.length) return study;
   const merged = { ...study };
@@ -116,7 +138,17 @@ function pickRepositories(researchRoot, options) {
       };
     })
     .sort((a, b) => b.modules - a.modules);
-  if (options.next) {
+  if (options.allPending) {
+    repos = rank()
+      .filter((row) => {
+        const study = JSON.parse(readFileSync(join(researchRoot, `studies/${row.name}.json`), 'utf8'));
+        if (study.cluster_deepened_at) return false;
+        if (study.scenario_clusters?.length) return true;
+        const modules = study.snapshot_modules?.length ?? 0;
+        return modules > 0 && modules < 4;
+      })
+      .map((row) => row.name);
+  } else if (options.next) {
     repos = rank().filter((row) => row.pending).slice(0, options.next).map((row) => row.name);
   } else if (options.top) {
     repos = rank().slice(0, options.top).map((row) => row.name);
@@ -130,11 +162,18 @@ export function deepenResearchClusters({ researchRoot, repositories, apply = fal
     const studyPath = join(researchRoot, `studies/${repository}.json`);
     if (!existsSync(studyPath)) continue;
     const study = JSON.parse(readFileSync(studyPath, 'utf8'));
+    const moduleCount = study.snapshot_modules?.length ?? 0;
+    let merged;
     if (!study.scenario_clusters?.length) {
-      results.push({ repository, skipped: true, reason: 'no scenario_clusters' });
-      continue;
+      if (moduleCount > 0 && moduleCount < 4) {
+        merged = deepenSmallStudy(study);
+      } else {
+        results.push({ repository, skipped: true, reason: 'no scenario_clusters' });
+        continue;
+      }
+    } else {
+      merged = deepenStudyClusters(study);
     }
-    const merged = deepenStudyClusters(study);
     if (apply) writeFileSync(studyPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
     results.push({
       repository,

@@ -90,6 +90,14 @@
    6. `npm run absorb:customer-scenarios` → `validate` → `audit`  
       43 条 backlog 可持续迭代：`enrich` → `triage` → 人工修订 `studies/<repo>.json` → 再 `absorb`。
 
+### 持续分析进度
+
+```bash
+npm run analyze:customer-scenarios
+```
+
+写入 `outputs/kintone-env-steward/scenario-portfolio-absorption/latest-analysis.json`（忽略目录），汇总每仓 L1–L5 标志、目录验收条数与待深化计数。经验条目见 [EXP-044](development-lessons.md)。
+
 ### Backlog 深化排队
 
 按模块规模与已研究深度排序，优先攻坚面大、triaged 仍浅的仓库：

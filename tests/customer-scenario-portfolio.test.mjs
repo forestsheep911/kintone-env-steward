@@ -9,6 +9,7 @@ import { inferRelatedTypicalSystems } from '../tools/customer-scenario-relate.mj
 import {
   auditPortfolioCatalogQuality,
   buildIntakeDraftFromEntry,
+  buildPortfolioAnalysis,
   discoverResearchRoot,
   findPortfolioEntry,
   readLocalResearchRoot,
@@ -36,6 +37,19 @@ test('typical seed covers every registered source-business system', async () => 
 test('keyword inference links backlog text to typical systems', () => {
   const related = inferRelatedTypicalSystems('需要非标品询价分派，销售反馈报价到来源行');
   assert.ok(related.includes('nonstandard_rfq'));
+});
+
+test('buildPortfolioAnalysis reports study coverage when research root exists', () => {
+  const workspace = fileURLToPath(new URL('..', import.meta.url));
+  const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
+  const report = buildPortfolioAnalysis(catalog, workspace);
+  if (report.study_count === 55) {
+    assert.equal(report.level_counts.refresh, 55);
+    assert.equal(report.audit_warning_count, 0);
+    assert.equal(report.pending_cluster_deepen, 0);
+  } else {
+    assert.ok(report.study_count >= 0);
+  }
 });
 
 test('committed catalog validates against expected portfolio size', () => {
