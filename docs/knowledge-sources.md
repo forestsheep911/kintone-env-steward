@@ -28,10 +28,12 @@
 
 ## 快照与重写工作分开
 
-用户要求客户代码使用专门子目录保存，作为固定备份快照，不再对这些材料执行 Git pull 或 push。工作区入口为 `outputs/kintone-env-steward/customer-code-snapshots/`，已被仓库忽略。2026-11-11 已下载并校验约 927 MB 的原始归档，存储在 NAS 卷 2 的 `kintone-env-steward/customer-code-snapshots/2026-11-11/`。工作区通过链接访问归档。私有来源、挂载位置、文件摘要和提取范围保存在快照目录的本地记录中。
+用户要求客户代码使用专门子目录保存，作为固定备份快照，不再对这些材料执行 Git pull 或 push。工作区入口为 `outputs/kintone-env-steward/customer-code-snapshots/`，已被仓库忽略。**不同开发机不必共用同一 NAS**；可将归档放在本机目录、junction、或私人库（Notion Shared Zone）下载后解压。早期一批约 927 MB 归档曾落在团队 NAS 上，仅为一种存放方式。私有来源、文件摘要和提取范围保存在快照目录的本地记录中。
 
 每个项目保留独立的原始快照与来源记录。后续重新设计的表、流程和代码放入独立工作目录，与原始备份分开维护。用户的“不再 pull 或 push”指这些客户代码快照，不改变本项目本身的 Git 工作流。
 
 首轮研究产物位于 `outputs/kintone-env-steward/business-research/2026-11-11-first-sample/`，与快照分开。已完成样板选择、初步流程、独立数据模型建议和两项合成源码复现。复现结论不代表客户线上已发生相同后果，也不代表新样板已实现。
 
 源码反推样板的来源、模型、配置、动作及停止边界见[开发工作流](source-business-development.md)。实际困难和修正继续记录在项目经验中，不把工作流说明当作某一批次的完成证明。
+
+55 仓库 portfolio 的场景吸收（典型 12 + 待吸收 43）、进 Git 的目录格式与 CLI 见[客户需求场景吸收](customer-scenario-absorption.md)。研究卷未就绪时运行 `npm run preflight:customer-scenarios`；本机放置研究树或 `set-research-root` 后执行 `npm run absorb:customer-scenarios`。

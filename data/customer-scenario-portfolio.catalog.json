@@ -1,0 +1,2128 @@
+{
+  "schema_version": "0.1",
+  "portfolio_id": "customer-source-55",
+  "expected_repositories": 55,
+  "typical_system_count": 12,
+  "research_root": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12",
+  "updated_at": "2026-12-14T07:18:36Z",
+  "entries": [
+    {
+      "repository_id": "8gjy7",
+      "tier": "typical",
+      "system_id": "contract_installment_billing",
+      "customer_scenario": {
+        "title": "服务合同分期开票计划与申请",
+        "problem_statement": "明确期间和期数生成内部计划、申请及登记，不连接税务或证明真实发票。",
+        "actors": [
+          "合同案件事实",
+          "分期计划版本",
+          "内部开票申请"
+        ],
+        "acceptance_outcomes": [
+          "按已登记事实重算累计。",
+          "整数分守恒，末期承接余数。",
+          "期次精确复制且不能重复登记。"
+        ],
+        "preserved_customer_intent": [
+          "期间月份须整除次数，按服务类别与是否当月生成日期，末期承接余数。",
+          "已确认案件且无既有申请才能生成申请。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/contract-installment-billing.mjs",
+        "intake_preset_keys": [
+          "nativePreviewRelease",
+          "nativeWorkflowCutover"
+        ]
+      }
+    },
+    {
+      "repository_id": "amts",
+      "tier": "typical",
+      "system_id": "controlled_document_release",
+      "customer_scenario": {
+        "title": "工程文档家族与受控版本发布",
+        "problem_statement": "单操作者文档元数据发布和作废，保留内容身份及版本链；不实现附件流转或审批。",
+        "actors": [
+          "文档家族",
+          "文档版本"
+        ],
+        "acceptance_outcomes": [
+          "同家族最多一个活动版本。",
+          "先作废，再发布下一版本。",
+          "内容摘要在发布和作废期间不变。"
+        ],
+        "preserved_customer_intent": [
+          "同文件号和类型最多一个活动版本，后续发布前必须作废。",
+          "首次标签为横杠，后续依次A至Z。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/controlled-document-release.mjs",
+        "intake_preset_keys": [
+          "lockAfterReview",
+          "archivedCatalogSnapshot"
+        ]
+      }
+    },
+    {
+      "repository_id": "arkray",
+      "tier": "typical",
+      "system_id": "formula_balance",
+      "customer_scenario": {
+        "title": "五阶段配方版本与用量平衡",
+        "problem_statement": "按五阶段组分计算显式平衡组分，校验后冻结该配方版本；开发演示不代表生产适用性。",
+        "actors": [
+          "配方版本"
+        ],
+        "acceptance_outcomes": [
+          "平衡组分由实际动作计算，合计精确等于100%。",
+          "负数、单项独占及超量不得产生冻结结果。",
+          "相同动作重复不修改结果，新的配方须使用不同版本。"
+        ],
+        "preserved_customer_intent": [
+          "非平衡组分不得为负或单项等于总比例。",
+          "非平衡合计不得超过总比例，平衡组分取差额。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/formula-balance.mjs",
+        "intake_preset_keys": [
+          "nativeGroupedForm",
+          "protectConcurrentEdits"
+        ]
+      }
+    },
+    {
+      "repository_id": "brooks",
+      "tier": "typical",
+      "system_id": "licensed_quantity_decision",
+      "customer_scenario": {
+        "title": "授权商品制造数与地区证纸数量决策",
+        "problem_statement": "确认及版本替代数量投影，不证明版权合法性或真实生产下单。",
+        "actors": [
+          "授权项目",
+          "项目商品",
+          "数量决策版本"
+        ],
+        "acceptance_outcomes": [
+          "精确项目身份，不截断推测进度。",
+          "四个数量独立，采用绝对替代。",
+          "同链JAN及稳定行集合固定，旧历史不改写。"
+        ],
+        "preserved_customer_intent": [
+          "JAN不重复并存在于对应项目商品范围。",
+          "制造数和日本、中国、韩国证纸数分别投影；不引入证纸总和等式或版权过期校验。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/licensed-quantity-decision.mjs",
+        "intake_preset_keys": [
+          "organizationAccess",
+          "sharedCatalog"
+        ]
+      }
+    },
+    {
+      "repository_id": "cmindtek",
+      "tier": "typical",
+      "system_id": "machine_component_configuration",
+      "customer_scenario": {
+        "title": "机型组件相容配置与报价准备",
+        "problem_statement": "检查最小量乘机台数、标准件禁止组合、允许机型及税选择，冻结配置事实；不计算价格或完整CPQ。",
+        "actors": [
+          "机型",
+          "组件",
+          "禁止组合",
+          "配置版本"
+        ],
+        "acceptance_outcomes": [
+          "目标机型必须存在且可用。",
+          "已存在组件的空允许列表不限机型，未知组件拒绝。",
+          "有向关系只针对被禁止的标准组件。",
+          "通过后须重新核对主档和操作数才冻结。",
+          "新版本为空白草稿，不复制旧结果。"
+        ],
+        "preserved_customer_intent": [
+          "最小量乘机台数，选择量必须为正。",
+          "有向禁止关系不能同时选择被禁止的标准件；允许列表非空时必须匹配机型，空列表不限。",
+          "含税必须填写税率，不含税必须为空，数值零视为填写。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/machine-component-configuration.mjs",
+        "intake_preset_keys": [
+          "nativeGroupedForm",
+          "nativeAppReferenceReview",
+          "roleSpecificLists"
+        ]
+      }
+    },
+    {
+      "repository_id": "DCG",
+      "tier": "typical",
+      "system_id": "nonstandard_rfq",
+      "customer_scenario": {
+        "title": "非标品询价分派与报价反馈",
+        "problem_statement": "从询价行生成独立报价任务，反馈到精确来源行，不代表供应商通讯或采购审批。",
+        "actors": [
+          "非标询价",
+          "采购报价任务"
+        ],
+        "acceptance_outcomes": [
+          "逐行唯一报价，其他行保持原值，全部收到才complete。",
+          "pending至received只能反馈一次，来源与报价共同更新。"
+        ],
+        "preserved_customer_intent": [
+          "产品名、型号、产品线、品牌、单位、单次数量必填，逐行生成报价任务并标记责任担当。",
+          "报价反馈检查供应商、联系人、电话、采购价、型号、确认品牌、交期、备注、销售价，然后回填对应询价行。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/nonstandard-rfq.mjs",
+        "intake_preset_keys": [
+          "approvedRecordHandoff",
+          "uniqueBusinessNumber",
+          "roleSpecificLists"
+        ]
+      }
+    },
+    {
+      "repository_id": "earth",
+      "tier": "typical",
+      "system_id": "payable_cheque",
+      "customer_scenario": {
+        "title": "应付合同支票开具、兑付与作废",
+        "problem_statement": "开发演示支票开具占用、兑付转已付及作废释放，不代表银行清算。",
+        "actors": [
+          "应付合同",
+          "支票"
+        ],
+        "acceptance_outcomes": [
+          "累计与完整支票集合精确一致。",
+          "终态不得再次开具或作废，金额及合同不可变。"
+        ],
+        "preserved_customer_intent": [
+          "开具前重读可用额，开具增加占用，兑付将占用转已付，作废只释放占用。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/payable-cheque.mjs",
+        "intake_preset_keys": [
+          "lockAfterReview",
+          "nativeWorkflowCutover"
+        ]
+      }
+    },
+    {
+      "repository_id": "Enfinity",
+      "tier": "typical",
+      "system_id": "po_commission_release",
+      "customer_scenario": {
+        "title": "客户PO三方金额对账与佣金释放资格",
+        "problem_statement": "按订单、销售入账、应收及结清输入判断资格，不计算佣金或付款。",
+        "actors": [
+          "PO对账组",
+          "金额事实"
+        ],
+        "acceptance_outcomes": [
+          "全部应收与组依据和资格一致，初态没有判定结果。",
+          "更正是完整替换值，旧金额不会二次汇总。"
+        ],
+        "preserved_customer_intent": [
+          "同一PO三类金额精确相等且无未结清应收才允许释放；更正替换当前事实而不重复计入旧金额。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/po-commission-release.mjs",
+        "intake_preset_keys": [
+          "permissionAwareReport",
+          "roleScopedNativeExport"
+        ]
+      }
+    },
+    {
+      "repository_id": "fujiflimwl",
+      "tier": "typical",
+      "system_id": "project_month_allocation",
+      "customer_scenario": {
+        "title": "项目月度人员分配申报与汇总",
+        "problem_statement": "按稳定来源归集和替换人员分配率，不计算工资成本或模拟审批。",
+        "actors": [
+          "项目月申报",
+          "分配贡献",
+          "员工月汇总"
+        ],
+        "acceptance_outcomes": [
+          "来源稳定行形成可替换贡献。",
+          "移除行停用归零，历史身份保留。",
+          "员工月合计可超过100%，未分配率可负。"
+        ],
+        "preserved_customer_intent": [
+          "按年月及项目保留员工来源并拒绝多义汇总。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/project-month-allocation.mjs",
+        "intake_preset_keys": [
+          "permissionAwareReport",
+          "roleSpecificLists"
+        ]
+      }
+    },
+    {
+      "repository_id": "geewell",
+      "tier": "typical",
+      "system_id": "repair_warranty_parts",
+      "customer_scenario": {
+        "title": "维修案件保修判定与配件需求一致性",
+        "problem_statement": "冻结受理日保修判断，独立生成并确认两轮配件准备；不代表发运、扣库或维修完成。",
+        "actors": [
+          "维修案件",
+          "配件需求轮次"
+        ],
+        "acceptance_outcomes": [
+          "到期当日保内，受理日冻结。",
+          "稳定行身份及定点数量逐行一致。"
+        ],
+        "preserved_customer_intent": [
+          "购机日加整数年到期，到期当日保内。",
+          "配件代码须有数量，一次和二次需求分别与准备一致。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/repair-warranty-parts.mjs",
+        "intake_preset_keys": [
+          "equipmentRepairHistory",
+          "sharedCatalog",
+          "mobileQueueNativeReview"
+        ]
+      }
+    },
+    {
+      "repository_id": "haiyin",
+      "tier": "typical",
+      "system_id": "serialized_demo_loan",
+      "customer_scenario": {
+        "title": "序列化样机借出与归还",
+        "problem_statement": "以唯一SN设备的保管关系演示借还，不代表物流或维修完成。",
+        "actors": [
+          "样机设备",
+          "借用单"
+        ],
+        "acceptance_outcomes": [
+          "数量与状态一致，SN精确唯一。",
+          "一台不可重复借出，整单归还后才释放设备。"
+        ],
+        "preserved_customer_intent": [
+          "按SN借设备，要求出库位置，关联借单并区分普通外借与长期投放；归还恢复可借并写日期。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/serialized-demo-loan.mjs",
+        "intake_preset_keys": [
+          "uniqueBusinessNumber",
+          "sharedCatalog",
+          "archivedCatalogSnapshot"
+        ]
+      }
+    },
+    {
+      "repository_id": "Harris",
+      "tier": "typical",
+      "system_id": "stability_followup",
+      "customer_scenario": {
+        "title": "最终品与中试品长期稳定性观测",
+        "problem_statement": "双轨六期月历计划及八项读数和有理由的更正；不生成质量合格阈值或结论。",
+        "actors": [
+          "观察批次",
+          "观察期与读数"
+        ],
+        "acceptance_outcomes": [
+          "两轨道分别从原基准生成六期，月末截日。",
+          "固定八指标，零不等同缺测。",
+          "历史最多十次更正，不覆盖旧值。"
+        ],
+        "preserved_customer_intent": [
+          "最终品和中试品独立生成1、3、6、12、36、60月观察期。",
+          "五个数值指标和三个定性指标，零保留，缺测不生成零。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "links": {
+        "domain_module": "tools/source-business/domains/stability-followup.mjs",
+        "intake_preset_keys": [
+          "nativeCalendarRescheduling",
+          "nativeOwnerReminder",
+          "mobileEvidenceFollowUp"
+        ]
+      }
+    },
+    {
+      "repository_id": "hikari",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "事前費用申請 / 交際費申請 等 17 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：事前費用申請、交際費申請、仕入先マスター、仕入先マスター新規_変更申請書、個人経費精算申請、備品消耗品購入申請1000元未満使用、出張旅費精算申請、前払い申請 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：流程/状态线索：记录状态字段：状态 前端事件边界线索：app.record.print.show\n\n分簇建议：申请/审批流(14)、主数据/台账(2)、考勤/假勤(1)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「事前費用申請」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.print.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.print.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「事前費用申請」等 14 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「仕入先マスター」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「月度考勤汇总」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「事前費用申請」「交際費申請」「仕入先マスター」「仕入先マスター新規_変更申請書」「個人経費精算申請」「備品消耗品購入申請1000元未満使用」「出張旅費精算申請」「前払い申請」「得意先マスター」「得意先マスター新規_変更申請書」「押印申請」「月度考勤汇总」「汎用稟議書」「董事稟議書」「財務専用精算申請」「購入稟議書1000元以上使用」「輸入振込申請」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "payable_cheque",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/hikari.json",
+        "study_sha256": "03e615f5b880f9fde5fbd717257a219aba3d71537883d598f683e3e62fec45b6"
+      }
+    },
+    {
+      "repository_id": "house",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "erp相关 / 人事相关 等 5 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：erp相关、人事相关、共通代码、财务相关、销售相关。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.create.change.详细内容、app.record.edit.change.详细内容、app.record.create.change.产品记录编号\n\n分簇建议：其他定制(5)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「erp相关」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【其他定制】围绕「erp相关」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「erp相关」「人事相关」「共通代码」「财务相关」「销售相关」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/house.json",
+        "study_sha256": "8af5ed756a4477508c5e444a411297f97b059c24f25c9752f213037902c7c360"
+      }
+    },
+    {
+      "repository_id": "IPF",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "【クロコラ用】案件管理 / 案件管理 等 4 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：【クロコラ用】案件管理、案件管理、案件进程・請求・入金管理系统、為替レートマスタ。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.create.submit.success、app.record.create.submit、app.record.edit.submit.success\n\n分簇建议：主数据/台账(2)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「【クロコラ用】案件管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【主数据/台账】围绕「【クロコラ用】案件管理」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「案件进程・請求・入金管理系统」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「【クロコラ用】案件管理」「案件管理」「案件进程・請求・入金管理系统」「為替レートマスタ」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/IPF.json",
+        "study_sha256": "3da61cc66871565532b660c4b147ae6cb2ec1059635a2a9329648e016f738af9"
+      }
+    },
+    {
+      "repository_id": "isuzu",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "交易方管理 / 交际费 等 34 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：交易方管理、交际费、付款申请master、休假申请、出入库（酒）、出差事前申请、出门证申请、加班申请 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、mobile.app.record.create.show、app.record.detail.show、app.record.edit.show、app.record.print.show\n\n分簇建议：申请/审批流(12)、主数据/台账(6)、考勤/假勤(3)、合同/订单/商务(1)、其他定制(12)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「交易方管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「付款申请master」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「交易方管理」等 6 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「当月剩余年假天数_业务逻辑」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「合同管理有效期更新」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「交际费」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「交易方管理」「交际费」「付款申请master」「休假申请」「出入库（酒）」「出差事前申请」「出门证申请」「加班申请」「合同管理」「合同管理有效期更新」「合规审查」「固定资产」「固定资产变动」「外出申请」「年度休假管理」「应收单管理」「当月出勤公里数申请」「当月剩余年假天数_业务逻辑」「承认路径」「支付申请new」「支付申请old」「日历」「月次休暇加班日数管理」「每日考勤」「社印申请」「社员情报（新）」「禀议书申请」「考勤机」「调休假期管理」「财务csv输出」「车申请」「迟到早退忘打卡」「钉钉对接」「预付款」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "machine_component_configuration",
+          "project_month_allocation",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/isuzu.json",
+        "study_sha256": "a3fa0ac08143461470d8a1bee09faed50b20146ca3ed826e31a9d85e79433d6e"
+      }
+    },
+    {
+      "repository_id": "jetro",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "シフト申請 / 休假申请 等 8 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：シフト申請、休假申请、出差、加班申请、月次出勤簿、每日打卡、补打卡、首页。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、mobile.app.record.create.submit、mobile.app.record.edit.submit、app.record.detail.process.proceed\n\n分簇建议：申请/审批流(3)、考勤/假勤(1)、其他定制(4)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「シフト申請」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「シフト申請」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「出差」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「月次出勤簿」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「シフト申請」「休假申请」「出差」「加班申请」「月次出勤簿」「每日打卡」「补打卡」「首页」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/jetro.json",
+        "study_sha256": "2511ffabe99f457ec734b0cfc5e0f6cece3ff63a41213237c294457c29a02119"
+      }
+    },
+    {
+      "repository_id": "jetrobj",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "休假 / 出差打刻申请 等 8 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：休假、出差打刻申请、勤务时间申请、打刻申请、月次出勤簿、每日打刻、社員休暇&承認フロー管理、超勤申请。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、mobile.app.record.create.show、app.record.edit.show、mobile.app.record.edit.show、app.record.create.change.下拉菜单\n\n分簇建议：申请/审批流(4)、主数据/台账(1)、考勤/假勤(1)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「休假」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「出差打刻申请」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「社員休暇&承認フロー管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「休假」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「月次出勤簿」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「休假」「出差打刻申请」「勤务时间申请」「打刻申请」「月次出勤簿」「每日打刻」「社員休暇&承認フロー管理」「超勤申请」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/jetrobj.json",
+        "study_sha256": "f8ba6d797a26733865e3fb628eeb966b7b62e97b6c30c334c02bde277065327a"
+      }
+    },
+    {
+      "repository_id": "jetrogz",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "休假 / 出差打刻申请 等 8 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：休假、出差打刻申请、勤务时间申请、打刻申请、月次出勤簿、每日打刻、社員休暇&承認フロー管理、超勤申请。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、mobile.app.record.create.show、app.record.edit.show、mobile.app.record.edit.show、app.record.create.change.下拉菜单\n\n分簇建议：申请/审批流(4)、主数据/台账(1)、考勤/假勤(1)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「休假」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「出差打刻申请」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「社員休暇&承認フロー管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「休假」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「月次出勤簿」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「休假」「出差打刻申请」「勤务时间申请」「打刻申请」「月次出勤簿」「每日打刻」「社員休暇&承認フロー管理」「超勤申请」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/jetrogz.json",
+        "study_sha256": "8ced5ce0d982d4f8acee5e0cd129711b33e0dbf73bfd78a7cca9f46c03d6f585"
+      }
+    },
+    {
+      "repository_id": "kai",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "garoon&kintone / 代理店情報変更申請 等 7 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：garoon&kintone、代理店情報変更申請、休假申请、出差申请、加班申请、支出申请、替换包装。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：schedule.event.detail.show、app.record.detail.show、mobile.app.record.detail.show、app.record.create.show、app.record.edit.show\n\n分簇建议：申请/审批流(5)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「garoon&kintone」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「schedule.event.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「schedule.event.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「代理店情報変更申請」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「garoon&kintone」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「garoon&kintone」「代理店情報変更申請」「休假申请」「出差申请」「加班申请」「支出申请」「替换包装」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kai.json",
+        "study_sha256": "34c46a6e482094b5b9f5f2c166f6a68bb4bd2d07c984d326403a036c9c1515b5"
+      }
+    },
+    {
+      "repository_id": "kajima",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "人事相关 / 人件费相关 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：人事相关、人件费相关、固定资产、收款预定情况表、经费申请类、项目管理。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.detail.show、app.record.print.show、app.record.edit.submit\n\n分簇建议：申请/审批流(1)、主数据/台账(1)、其他定制(4)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「人事相关」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「经费申请类」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「项目管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「人事相关」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「人事相关」「人件费相关」「固定资产」「收款预定情况表」「经费申请类」「项目管理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "project_month_allocation",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kajima.json",
+        "study_sha256": "89c791b94c8564c5b8f1ff288328d594edd4406bd9f822a992aceaad6e9c9066"
+      }
+    },
+    {
+      "repository_id": "kao",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "FI第二步审核 / PDF合并批处理程序 等 12 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：FI第二步审核、PDF合并批处理程序、SAP连携批处理程序、应收账款清账、数电管理平台对接、电子审批、电子审批二期、销售合同费预付款_直接付款申请书 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.edit.submit、app.record.edit.show、app.record.index.edit.show、app.record.edit.change.Reason、app.record.index.edit.change.Reason\n\n分簇建议：申请/审批流(5)、其他定制(7)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「FI第二步审核」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.edit.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.edit.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.edit.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「销售合同费预付款_直接付款申请书」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「FI第二步审核」等 7 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「FI第二步审核」「PDF合并批处理程序」「SAP连携批处理程序」「应收账款清账」「数电管理平台对接」「电子审批」「电子审批二期」「销售合同费预付款_直接付款申请书」「销售合同费预提申请书」「销售活动费预付款_直接付款申请书」「销售活动费预提申请书」「销售费用率申请单」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "controlled_document_release",
+          "machine_component_configuration",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kao.json",
+        "study_sha256": "b9c5889bc4ff0e01344b5fa2eb5455fdde4fcd2384aa8c8aa25bb5229174ac0a"
+      }
+    },
+    {
+      "repository_id": "kirin",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "损益类 / 采购 等 3 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：损益类、采购、销售相关。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：mobile.app.record.detail.show、app.record.detail.show、app.record.create.show、app.record.edit.show、app.record.create.submit",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「损益类」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「mobile.app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「mobile.app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「损益类」「采购」「销售相关」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kirin.json",
+        "study_sha256": "df0a29132f58f0d9397cbb7d047a8eccd8c969d3c43b2b3de79e715dc00920b3"
+      }
+    },
+    {
+      "repository_id": "kohler",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "Document control( PDM)文档管理 / ECRPCI提交类应用 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：Document control( PDM)文档管理、ECRPCI提交类应用、lab_application、未设定、研发实验室管理应用、项目管理应用。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、app.record.create.show、app.record.edit.show、app.record.detail.process.proceed\n\n分簇建议：主数据/台账(1)、其他定制(5)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「Document control( PDM)文档管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【主数据/台账】围绕「Document control( PDM)文档管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「ECRPCI提交类应用」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「Document control( PDM)文档管理」「ECRPCI提交类应用」「lab_application」「未设定」「研发实验室管理应用」「项目管理应用」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "controlled_document_release",
+          "project_month_allocation",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kohler.json",
+        "study_sha256": "2add5115ea9c5a028c77647d808d750819fc0f0fcfdaf2969a4612a2a20e5915"
+      }
+    },
+    {
+      "repository_id": "kuritash",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "加班申请 / 微信小程序 等 9 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：加班申请、微信小程序、日报、月次休假加班日数管理、月次考勤就业表、月次考勤表统计、本年休假日数累计及剩余、每日考勤 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.detail.show、app.record.detail.process.proceed、app.record.create.submit、app.record.edit.submit、app.record.create.show\n\n分簇建议：申请/审批流(2)、主数据/台账(1)、考勤/假勤(4)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「加班申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「加班申请」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「月次休假加班日数管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「月次考勤就业表」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「微信小程序」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「加班申请」「微信小程序」「日报」「月次休假加班日数管理」「月次考勤就业表」「月次考勤表统计」「本年休假日数累计及剩余」「每日考勤」「请假申请」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "licensed_quantity_decision",
+          "machine_component_configuration",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/kuritash.json",
+        "study_sha256": "74d56d41360b57f3d0549fe9436117fcf517765126a58cacbdd5c9081d9cc0ad"
+      }
+    },
+    {
+      "repository_id": "lion",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "Beian filing / Formula Card 等 12 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：Beian filing、Formula Card、Formula Overview、Formula table for item check、Formula table for proposal、LICS project numbering database、Product Standard、Raw material database 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.create.change.+SUBTABLE_CODE、app.record.edit.change.+SUBTABLE_CODE\n\n分簇建议：合同/订单/商务(1)、其他定制(11)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「Beian filing」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【合同/订单/商务】围绕「Formula table for proposal」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「Beian filing」等 11 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「Beian filing」「Formula Card」「Formula Overview」「Formula table for item check」「Formula table for proposal」「LICS project numbering database」「Product Standard」「Raw material database」「Raw material standard」「SF analysis」「Stability Memo」「TF analysis」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "formula_balance",
+          "po_commission_release",
+          "project_month_allocation",
+          "stability_followup",
+          "contract_installment_billing"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/lion.json",
+        "study_sha256": "88eb646040c9bf829ca427acf640530a827c0859e7a54cd65e746088517f2b6b"
+      }
+    },
+    {
+      "repository_id": "nidec",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "KPI / Purchase Order 等 18 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：KPI、Purchase Order、インセンティブ、受注登録、売掛金滞留債権入金管理、开票申请、报价单、日变化管理 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.create.submit、app.record.edit.submit、app.record.create.show、app.record.edit.show\n\n分簇建议：申请/审批流(1)、主数据/台账(3)、合同/订单/商务(1)、其他定制(12)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「KPI」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「开票申请」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「売掛金滞留債権入金管理」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「报价单」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「KPI」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「KPI」「Purchase Order」「インセンティブ」「受注登録」「売掛金滞留債権入金管理」「开票申请」「报价单」「日变化管理」「日報」「日報（NPSC）」「月目標（NPSC）」「案件進捗__」「見積書(英語版)」「見積書（日本語版）」「見積構想依頼書」「評価依頼」「顧客マスタ」「顧客与信管理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "machine_component_configuration",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nidec.json",
+        "study_sha256": "ade285e68ed1d9cb234ab86fa2279c257742d27320822c3060345daea85555b2"
+      }
+    },
+    {
+      "repository_id": "nikken",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "job管理 / 休假申请 等 17 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：job管理、休假申请、出差申请、出差费用报销申请、加班申请、员工信息变更表、员工信息表、在家办公申请 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：流程/状态线索：记录状态字段：状态 前端事件边界线索：app.record.detail.process.proceed、app.record.edit.show、app.record.create.change.项目编号_开发用、app.record.edit.change.项目编号_开发用、app.record.create.submit\n\n分簇建议：申请/审批流(6)、主数据/台账(3)、考勤/假勤(2)、其他定制(6)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「job管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「休假申请」等 6 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「job管理」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「年次休假汇总」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「员工信息变更表」等 6 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「job管理」「休假申请」「出差申请」「出差费用报销申请」「加班申请」「员工信息变更表」「员工信息表」「在家办公申请」「外出申请」「外注管理」「年度受托目标管理」「年次休假汇总」「日报」「月次休假汇总」「补打卡」「调休管理表」「项目一览表」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "project_month_allocation",
+          "contract_installment_billing",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nikken.json",
+        "study_sha256": "e0cb092fa5bf43f121ea35a603dcb951a81c09ae8f16ea938c58183c06a30b52"
+      }
+    },
+    {
+      "repository_id": "nipponexpress-ear",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "NX中国出差申请 / ドメイン管理 等 24 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：NX中国出差申请、ドメイン管理、予算移動記録、交际费申请、共通逻辑、出張申請_NX东亚、出張申請書、受付台帳_案件管理 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.print.show、mobile.app.record.index.show\n\n分簇建议：申请/审批流(8)、主数据/台账(2)、其他定制(12)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「NX中国出差申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「NX中国出差申请」等 8 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「ドメイン管理」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「予算移動記録」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「NX中国出差申请」「ドメイン管理」「予算移動記録」「交际费申请」「共通逻辑」「出張申請_NX东亚」「出張申請書」「受付台帳_案件管理」「情報連絡」「情報連絡-合議」「情報連絡-合議_NX中国」「情報連絡_NX中国」「梱包明細書」「正規文書」「正規文書-合議」「正規文書-合議_NX中国」「正規文書_NX中国」「海外引越・容積重量見積書」「稟議書」「稟議書-合議」「稟議書-合議_NX中国」「稟議書_NX中国」「第三方库」「门户分类」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "po_commission_release",
+          "contract_installment_billing",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nipponexpress-ear.json",
+        "study_sha256": "c58db6f2dd5a85d95c8f3184866e02d26d6fff93e857cd2eb555ef7e8ca7312c"
+      }
+    },
+    {
+      "repository_id": "nipponexpress-hk",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "情報連絡 / 情報連絡-合議 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：情報連絡、情報連絡-合議、正規文書、正規文書-合議、稟議書、稟議書-合議。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、mobile.app.record.index.show、app.record.create.show、app.record.edit.show、`app.record.create.change.${稟議書.金額}`\n\n分簇建议：申请/审批流(2)、其他定制(4)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「情報連絡」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「稟議書」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「情報連絡」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「情報連絡」「情報連絡-合議」「正規文書」「正規文書-合議」「稟議書」「稟議書-合議」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "po_commission_release",
+          "nonstandard_rfq",
+          "contract_installment_billing"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nipponexpress-hk.json",
+        "study_sha256": "890e13d448690d331698b1031f31ac546801939bfe895d31b72b2080acd3a0b6"
+      }
+    },
+    {
+      "repository_id": "nipponexpress-taiwan",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "稟議書 / 稟議書-合議 等 3 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：稟議書、稟議書-合議、第三方库。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、mobile.app.record.index.show、app.record.edit.show、mobile.app.record.edit.show",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「稟議書」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「稟議書」「稟議書-合議」「第三方库」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "po_commission_release",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nipponexpress-taiwan.json",
+        "study_sha256": "03ec6bf39f94af0e53e6177b67ff0517a618528feff03dcab618eba773c576d9"
+      }
+    },
+    {
+      "repository_id": "nissha",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "①订单(总览) / 定时程序",
+        "problem_statement": "从快照观察到的客户应用模块：①订单(总览)、定时程序。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、app.record.index.edit.submit、mobile.app.record.create.submit、mobile.app.record.edit.submit",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「①订单(总览)」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「①订单(总览)」「定时程序」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nissha.json",
+        "study_sha256": "feb6b5dab44864406d57f9def9e6c453e29fcd0a23195a1aacdb6c5c196314a2"
+      }
+    },
+    {
+      "repository_id": "nissin",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "CN-出差许可申请表 / CN-员工费用报销申请従業員経費精算申請(SH) 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：CN-出差许可申请表、CN-员工费用报销申请従業員経費精算申請(SH)、CN-差旅费报销单、HK-Business Trip Application、HK-Trip Expense Claim Form、決裁書报批申请表。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.change.公司部门文本框、mobile.app.record.create.change.公司部门文本框、app.record.edit.change.公司部门文本框、mobile.app.record.edit.change.公司部门文本框、app.record.create.show\n\n分簇建议：申请/审批流(4)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「CN-出差许可申请表」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.change.公司部门文本框」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.change.公司部门文本框」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「CN-出差许可申请表」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「HK-Business Trip Application」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「CN-出差许可申请表」「CN-员工费用报销申请従業員経費精算申請(SH)」「CN-差旅费报销单」「HK-Business Trip Application」「HK-Trip Expense Claim Form」「決裁書报批申请表」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "payable_cheque",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nissin.json",
+        "study_sha256": "579b3d20a794cebdf17120b259b6ce9dd558fc07c684ebf293f20b4e132b978a"
+      }
+    },
+    {
+      "repository_id": "nxkorea",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "정규문서 KR",
+        "problem_statement": "从快照观察到的客户应用模块：정규문서 KR。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「정규문서 KR」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「정규문서 KR」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/nxkorea.json",
+        "study_sha256": "2f81c670f8ce211b3acb0da8e646358552f67f2e1bf6d7f318af312ab693c2fa"
+      }
+    },
+    {
+      "repository_id": "omcn",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "CRM / 公司 等 4 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：CRM、公司、日本特价申请、来宾空间数据对接。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.detail.process.proceed、mobile.app.record.detail.process.proceed、app.record.create.show、app.record.edit.show、app.record.index.edit.show\n\n分簇建议：申请/审批流(1)、其他定制(3)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「CRM」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「日本特价申请」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「CRM」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「CRM」「公司」「日本特价申请」「来宾空间数据对接」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/omcn.json",
+        "study_sha256": "af14481e85578ca3dc6f0d5431100f5f664990979ef23112cd35c241fd9550a9"
+      }
+    },
+    {
+      "repository_id": "roland",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "Roland产品维修信息单（最终版） / WMS系统销售序列号 等 5 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：Roland产品维修信息单（最终版）、WMS系统销售序列号、人事管理-员工业绩评价表、人事管理-能力评价表、零件基础资料。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、mobile.app.record.index.show、app.record.edit.submit、mobile.app.record.edit.submit、app.record.detail.show\n\n分簇建议：其他定制(5)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「Roland产品维修信息单（最终版）」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【其他定制】围绕「Roland产品维修信息单（最终版）」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「Roland产品维修信息单（最终版）」「WMS系统销售序列号」「人事管理-员工业绩评价表」「人事管理-能力评价表」「零件基础资料」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "repair_warranty_parts",
+          "serialized_demo_loan",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/roland.json",
+        "study_sha256": "d1c625c2ffb648675b38bba6c35f49744642659f2fa15119804f3739bf93d634"
+      }
+    },
+    {
+      "repository_id": "ryosho",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "①每日考勤记录 / ②异常消除申请 等 22 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：①每日考勤记录、②异常消除申请、③加班申请、④休暇申請、⑤外出申請、⑥出差申请＆出差报销、⑥出張申請＆出張精算(OCR)、⑦在宅勤務申請 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.detail.show、mobile.app.record.detail.show、mobile.app.record.index.show、gradeConfig.eventName.detailShow\n\n分簇建议：申请/审批流(10)、主数据/台账(4)、考勤/假勤(1)、其他定制(7)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「①每日考勤记录」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「②异常消除申请」等 10 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「⑧年度休假管理」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「①每日考勤记录」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「⑨调休明细记录」等 7 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「①每日考勤记录」「②异常消除申请」「③加班申请」「④休暇申請」「⑤外出申請」「⑥出差申请＆出差报销」「⑥出張申請＆出張精算(OCR)」「⑦在宅勤務申請」「⑧年度休假管理」「⑨调休明细记录」「カレンダー管理」「予算調整管理（所属部門）」「予算調整管理（非所属部門）」「付款申请」「会务・招待费报销（事后）」「其他报销（交通·费用）」「员工信息&评价者Master」「奖金目标表」「岗位聘用书」「打卡定位GPSLocation_Master」「社員情報」「行动目标表」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "machine_component_configuration",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/ryosho.json",
+        "study_sha256": "d3745a883ebca57644396bd4fd3a0d70f58839b7ac97e2e1fc4f8f5c292d063c"
+      }
+    },
+    {
+      "repository_id": "screen-ftsh",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "JOBANA / 休假申请 等 8 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：JOBANA、休假申请、加班申请、员工信息、年度休假管理表、月次打卡记录表、月次统计表、调休明细。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.index.edit.show、app.record.create.submit、app.record.edit.submit\n\n分簇建议：申请/审批流(2)、考勤/假勤(1)、其他定制(5)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「JOBANA」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「休假申请」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「年度休假管理表」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「JOBANA」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「JOBANA」「休假申请」「加班申请」「员工信息」「年度休假管理表」「月次打卡记录表」「月次统计表」「调休明细」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/screen-ftsh.json",
+        "study_sha256": "07934607e93e18f7cfb6bffe35c32c88cf1cf08a5ec87c61a4cd149717b875bf"
+      }
+    },
+    {
+      "repository_id": "sengdasha",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "3F模型室見学申請書 / AP普通支付申请 等 24 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：3F模型室見学申請書、AP普通支付申请、PO数据合并程序、⑤ サプライヤー情報登録申請表、⑤-1 社員登録申請書（人事科専用）、⑦ テナント入居連絡表、サプライヤー情報変更報告書、事前手配 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、`app.record.create.change.${模型室見学申請書.訪問}`、`app.record.edit.change.${模型室見学申請書.訪問}`、app.record.create.submit\n\n分簇建议：申请/审批流(6)、主数据/台账(1)、合同/订单/商务(4)、其他定制(12)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「3F模型室見学申請書」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「3F模型室見学申請書」等 6 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「目标管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「PO数据合并程序」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「⑦ テナント入居連絡表」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「3F模型室見学申請書」「AP普通支付申请」「PO数据合并程序」「⑤ サプライヤー情報登録申請表」「⑤-1 社員登録申請書（人事科専用）」「⑦ テナント入居連絡表」「サプライヤー情報変更報告書」「事前手配」「会社証明書発行申請書」「供应商基本信息」「共通」「决裁报告」「変更決裁書」「数据合并-garoon_kintone数据对接java」「目标管理」「竣工评分」「系统对接程序」「自己申告書」「质保期满评分」「采购联络单」「（单发）区分所有者PO」「（单发）普通PO」「（继续）PO-合同情报」「（继续）PO支付申请」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "po_commission_release"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/sengdasha.json",
+        "study_sha256": "472a1686719e13e862f489af59977853cd9adfd4c2b9a8fa4348fe15526de6be"
+      }
+    },
+    {
+      "repository_id": "shibaura",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "休假申请 / 出差申请 等 14 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：休假申请、出差申请、加班申请、员工信息表、在家办公申请、工资奖金单、异常考勤消除、打卡 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.detail.show、mobile.app.record.detail.show、app.record.create.show、mobile.app.record.create.show、app.record.create.submit\n\n分簇建议：申请/审批流(5)、主数据/台账(1)、考勤/假勤(3)、其他定制(5)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「休假申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「休假申请」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「日历Master」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「异常考勤消除」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「员工信息表」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「休假申请」「出差申请」「加班申请」「员工信息表」「在家办公申请」「工资奖金单」「异常考勤消除」「打卡」「日历Master」「月次休假汇总」「直行直归_外出申请」「调休管理表」「退勤后加班专用打卡」「首页」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "project_month_allocation",
+          "contract_installment_billing",
+          "machine_component_configuration"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/shibaura.json",
+        "study_sha256": "01ec8d00a18f16f3b61154a5742fd7c45a58713236b04c09105a7ef83160a83c"
+      }
+    },
+    {
+      "repository_id": "shinmaywa",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "商品マスター / 报价单 等 5 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：商品マスター、报价单、端子打機受決仕様書兼注文書、请示书、貸出機申請書。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：mobile.app.record.index.show、app.record.index.show、eventCreateSubmit、eventEditSubmit、app.record.detail.show\n\n分簇建议：申请/审批流(1)、主数据/台账(1)、合同/订单/商务(1)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「商品マスター」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「eventCreateSubmit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「mobile.app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「mobile.app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「貸出機申請書」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「商品マスター」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「报价单」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「端子打機受決仕様書兼注文書」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「商品マスター」「报价单」「端子打機受決仕様書兼注文書」「请示书」「貸出機申請書」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "machine_component_configuration",
+          "nonstandard_rfq",
+          "contract_installment_billing"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/shinmaywa.json",
+        "study_sha256": "9d0107bd9e2060215645623b924549063a551b032ddc987fb67a09b63260945e"
+      }
+    },
+    {
+      "repository_id": "shiroki",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "付款申请单&借支 / 出差招待申请书 等 10 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：付款申请单&借支、出差招待申请书、固定资产异动单、工变申请书、报废申请书、招聘申请表、订单管理&预付申请、采购对账单&付款 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.change.支付金额、app.record.edit.change.支付金额、app.record.detail.process.proceed、app.record.create.show、app.record.edit.show\n\n分簇建议：申请/审批流(7)、其他定制(3)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「付款申请单&借支」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.change.支付金额」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.change.支付金额」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「付款申请单&借支」等 7 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「固定资产异动单」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「付款申请单&借支」「出差招待申请书」「固定资产异动单」「工变申请书」「报废申请书」「招聘申请表」「订单管理&预付申请」「采购对账单&付款」「采购申请书」「采购询价对象选取」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "po_commission_release"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/shiroki.json",
+        "study_sha256": "4e9aa72f461954548979799ee11f7c301f06f61f3820e7c2172c2d66ff298be5"
+      }
+    },
+    {
+      "repository_id": "shiseido",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "OEM会社情报 / 外装式样详细 等 7 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：OEM会社情报、外装式样详细、大学院校情报、教授情报、长期followdata、项目管理中味、项目管理外装。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、app.record.index.show、mobile.app.record.index.show、app.record.edit.show\n\n分簇建议：其他定制(7)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「OEM会社情报」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【其他定制】围绕「OEM会社情报」等 7 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「OEM会社情报」「外装式样详细」「大学院校情报」「教授情报」「长期followdata」「项目管理中味」「项目管理外装」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "project_month_allocation",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/shiseido.json",
+        "study_sha256": "4d35a98f7c5fb85b93429345a61f62224fc81b5dbc54c52177656f0311c1f228"
+      }
+    },
+    {
+      "repository_id": "ssanso",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "付款申请书(合并) / 合同评审表 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：付款申请书(合并)、合同评审表、市内市外报销单、市内移动申请表、市外出差申请表、请购单。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.edit.show、mobile.app.record.edit.show、app.record.index.edit.change.表格、app.record.create.change.表格\n\n分簇建议：申请/审批流(4)、合同/订单/商务(1)、其他定制(1)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「付款申请书(合并)」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「付款申请书(合并)」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「合同评审表」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「请购单」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「付款申请书(合并)」「合同评审表」「市内市外报销单」「市内移动申请表」「市外出差申请表」「请购单」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/ssanso.json",
+        "study_sha256": "29b5500e0580bfb44c53abebc63dfbf04de9c27f7614f760447d34a5a4c91bc1"
+      }
+    },
+    {
+      "repository_id": "ssanso-wx",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "付款申请书 / 合同评审记录表 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：付款申请书、合同评审记录表、市内市外报销单、市内移动申请表、市外出差申请表、请购单。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.edit.show、mobile.app.record.edit.show、app.record.create.submit、app.record.edit.submit\n\n分簇建议：申请/审批流(4)、合同/订单/商务(1)、其他定制(1)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「付款申请书」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「付款申请书」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「合同评审记录表」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「请购单」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「付款申请书」「合同评审记录表」「市内市外报销单」「市内移动申请表」「市外出差申请表」「请购单」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/ssanso-wx.json",
+        "study_sha256": "dc7e59d774ead1ad9db595ca185956f31a359ad0b2f8e05ac42938e69be5cecd"
+      }
+    },
+    {
+      "repository_id": "takasago",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "休假申请 / 年度表 等 3 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：休假申请、年度表、批处理。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.detail.process.proceed、mobile.app.record.detail.process.proceed、app.record.create.submit、app.record.edit.submit、app.record.create.change.Employment_Date",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「休假申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.process.proceed」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「休假申请」「年度表」「批处理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/takasago.json",
+        "study_sha256": "ef20f8b5df43e3022ffacc8688daed278057f4d54ca5d89bec13dbbeda5e9d4d"
+      }
+    },
+    {
+      "repository_id": "tapioca",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "10利益计算书 / 11指定案内日 等 31 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：10利益计算书、11指定案内日、12数决、13证纸申请、14合同书登记、15通用请款单、16采购合同管理、17.5出货日程表 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：流程/状态线索：记录状态字段：状态\n\n分簇建议：申请/审批流(1)、主数据/台账(9)、合同/订单/商务(2)、其他定制(12)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「10利益计算书」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "【申请/审批流】围绕「13证纸申请」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「16采购合同管理」等 9 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「14合同书登记」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「10利益计算书」等 12 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「10利益计算书」「11指定案内日」「12数决」「13证纸申请」「14合同书登记」「15通用请款单」「16采购合同管理」「17.5出货日程表」「17采购请款单」「18运输日程表」「1客户信息」「20入库管理」「21.5销售订单一键读入」「21销售订单管理」「22销售请款单」「23发货指示」「24发货管理」「25库存调整管理」「26在库管理」「28销售请款单日塔」「2仓库信息」「3供应商信息」「4版权代理商信息」「5IP信息」「6代表商品信息」「7企划信息登录」「8进度管理表」「9商品信息管理」「入库依赖日塔」「聚水潭售后管理」「聚水潭订单管理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "licensed_quantity_decision",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/tapioca.json",
+        "study_sha256": "7865706b1aeee40ef3aa5eb12cc527bf10f35651e469fdbb1c0b384c39227abb"
+      }
+    },
+    {
+      "repository_id": "telempu",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "休假申请 / 加班申请 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：休假申请、加班申请、国内出差精算、招待费申请、海外出差精算、直行直归。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、mobile.app.record.create.show、app.record.edit.show、app.record.index.edit.show、mobile.app.record.edit.show\n\n分簇建议：申请/审批流(5)、其他定制(1)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「休假申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「休假申请」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「直行直归」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「休假申请」「加班申请」「国内出差精算」「招待费申请」「海外出差精算」「直行直归」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "payable_cheque",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/telempu.json",
+        "study_sha256": "ae070ef31b53b70d2c627e3e5fdb4fda518e937325ba9d235eb4b7351e98775b"
+      }
+    },
+    {
+      "repository_id": "tisi",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "summary / 合同盖章申请 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：summary、合同盖章申请、开票申请、支付申请、日报、案件管理。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、app.record.detail.show、app.record.create.show、app.record.edit.show\n\n分簇建议：申请/审批流(3)、主数据/台账(1)、其他定制(2)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「summary」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「合同盖章申请」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「案件管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「summary」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「summary」「合同盖章申请」「开票申请」「支付申请」「日报」「案件管理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/tisi.json",
+        "study_sha256": "14741587df3d992efb08593072c60171411febca02ce84f18a0e8a077b399546"
+      }
+    },
+    {
+      "repository_id": "tomoe-sz",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "①客户订单 / ② 采购订单 等 6 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：①客户订单、② 采购订单、③送货单、④ 入库单（仅库存品用）、⑤ 出库单（仅库存品用）、【总表】订单出货情况。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit.success、mobile.app.record.create.submit.success、app.record.edit.submit、mobile.app.record.edit.submit、app.record.index.delete.submit\n\n分簇建议：合同/订单/商务(3)、其他定制(3)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「①客户订单」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit.success」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit.success」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【合同/订单/商务】围绕「①客户订单」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「③送货单」等 3 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「①客户订单」「② 采购订单」「③送货单」「④ 入库单（仅库存品用）」「⑤ 出库单（仅库存品用）」「【总表】订单出货情况」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "contract_installment_billing",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/tomoe-sz.json",
+        "study_sha256": "2d5a62074fd2b7bfc43c8cc10e69c47706f8863b71a6a621c33d6b40cf017bd9"
+      }
+    },
+    {
+      "repository_id": "tosoh-tsp",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "予実管理 / 库存动态",
+        "problem_statement": "从快照观察到的客户应用模块：予実管理、库存动态。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「予実管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「予実管理」「库存动态」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "nonstandard_rfq",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/tosoh-tsp.json",
+        "study_sha256": "54e14e4722d8620abebea1a68842b380930bc99f9521b07db38a9f932444f8a1"
+      }
+    },
+    {
+      "repository_id": "toyotsu-nexty",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "2025新版AFC / 2025新版报价单 等 19 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：2025新版AFC、2025新版报价单、AFC Customer、AFC Supplier、Bailment、CRM、Pandaroid、SO受注承認 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.show、app.record.edit.show、app.record.detail.show、app.record.edit.change.Term、app.record.create.change.Term\n\n分簇建议：申请/审批流(5)、合同/订单/商务(4)、其他定制(10)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「2025新版AFC」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「事前交际费申请」等 5 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【合同/订单/商务】围绕「2025新版报价单」等 4 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「2025新版AFC」等 10 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「2025新版AFC」「2025新版报价单」「AFC Customer」「AFC Supplier」「Bailment」「CRM」「Pandaroid」「SO受注承認」「事前交际费申请」「出差经费申请」「报价单」「报价单出口用」「支付申请」「案件表」「特殊afc」「社印申请」「经费申请」「邮件Automate」「非固定格式报价单」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "machine_component_configuration",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/toyotsu-nexty.json",
+        "study_sha256": "b3264a76b595f55fa59e22b09061dd4c8289f616d6347ede7056c8830638eab1"
+      }
+    },
+    {
+      "repository_id": "ts-precision",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "库存管理（NAKANISHI） / 库存管理（常宏） 等 7 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：库存管理（NAKANISHI）、库存管理（常宏）、库存管理（样机）、案件管理、泰思特精密香港公司、订货单制作、财务部门专用。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.detail.delete.submit、app.record.index.delete.submit、app.record.create.show、app.record.edit.show、app.record.index.edit.show\n\n分簇建议：主数据/台账(1)、其他定制(6)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「库存管理（NAKANISHI）」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.detail.delete.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.detail.delete.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【主数据/台账】围绕「案件管理」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「库存管理（NAKANISHI）」等 6 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「库存管理（NAKANISHI）」「库存管理（常宏）」「库存管理（样机）」「案件管理」「泰思特精密香港公司」「订货单制作」「财务部门专用」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "serialized_demo_loan",
+          "stability_followup"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/ts-precision.json",
+        "study_sha256": "2923944db02585d5d614d56b9ac38e7a078dfcbcf369b27d60eecbbfbafca110"
+      }
+    },
+    {
+      "repository_id": "yamazensh",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "USB及移动存储介质使用申请 / アンケート調査 等 21 类应用",
+        "problem_statement": "从快照观察到的客户应用模块：USB及移动存储介质使用申请、アンケート調査、人事評価シート、健康打卡、出差申请书、加班申请书、加班结算单、受注报告书 等。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.create.submit、app.record.edit.submit、app.record.index.edit.submit、app.record.create.show、mobile.app.record.create.show\n\n分簇建议：申请/审批流(10)、主数据/台账(2)、考勤/假勤(1)、其他定制(8)",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「USB及移动存储介质使用申请」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.create.submit」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "【申请/审批流】围绕「USB及移动存储介质使用申请」等 10 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【主数据/台账】围绕「员工管理」等 2 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【考勤/假勤】围绕「加班结算单」等 1 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。",
+          "【其他定制】围绕「アンケート調査」等 8 个应用，在重设计 kintone 上用合成数据验收至少一条主路径与岗位边界；字段/表结构独立建模。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「USB及移动存储介质使用申请」「アンケート調査」「人事評価シート」「健康打卡」「出差申请书」「加班申请书」「加班结算单」「受注报告书」「员工管理」「國內旅費精算書未使用」「海外出張稟議書未使用」「海外出張精算書未使用」「用车申请书」「目标管理评价表」「直行直归申请书」「社员合同管理」「禀议书」「访问申请」「请假申请书」「迟到早退」「通知和公告」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "contract_installment_billing",
+          "payable_cheque",
+          "nonstandard_rfq"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/yamazensh.json",
+        "study_sha256": "84d18b51ea0c5bdf7340eeac065b80c9279bd6cdd7fcaeea9779d0121ea069f7"
+      }
+    },
+    {
+      "repository_id": "ykkap",
+      "tier": "scenario_backlog",
+      "customer_scenario": {
+        "title": "APIT开拓项目管理 / 报价管理",
+        "problem_statement": "从快照观察到的客户应用模块：APIT开拓项目管理、报价管理。 须在重设计时归纳为主流程与验收边界，不照搬原表结构。\n\n观测信号（快照 triage）：前端事件边界线索：app.record.index.show、app.record.detail.show、app.record.create.show、mobile.app.record.create.show、app.record.edit.show",
+        "actors": [
+          "业务申请人",
+          "审批/管理角色",
+          "系统管理员"
+        ],
+        "acceptance_outcomes": [
+          "覆盖「APIT开拓项目管理」等模块中至少一条可观察主流程（合成数据）。",
+          "岗位与状态流转边界可验证，不要求复刻历史插件或全局样式。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。",
+          "在重设计环境中，至少验证一条与「app.record.index.show」同类语义的主流程（合成数据，不要求相同事件名）。"
+        ],
+        "preserved_customer_intent": [
+          "保留客户意图：模块「APIT开拓项目管理」「报价管理」所代表的业务能力需在 kintone 上有等价验收。"
+        ],
+        "explicit_non_goals": [
+          "不把客户历史实现、原表划分或字段命名当作交付约束。",
+          "不要求复刻原系统的技术栈、插件结构或低质量兼容层。",
+          "不把源码中的缺陷或临时代码当作业务规则保留。"
+        ],
+        "related_typical_system_ids": [
+          "machine_component_configuration",
+          "nonstandard_rfq",
+          "project_month_allocation"
+        ]
+      },
+      "implementation_policy": "redesign_from_evidence",
+      "source_evidence": {
+        "study_path": "outputs/kintone-env-steward/incoming/business-research/2026-11-15-source-derived-12/studies/ykkap.json",
+        "study_sha256": "cb59805d620056438aae386e8a5149dfd1e97241207ccce20376cb4c7b0671a1"
+      }
+    }
+  ]
+}

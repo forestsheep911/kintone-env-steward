@@ -56,6 +56,11 @@ coverage is not a prerequisite for an isolated build.
 - Define versioned JSON schemas before adding deterministic collectors or
   policy evaluators.
 - Add scripts only when they can be tested without a production environment.
+- Keep the fixed 55 customer-source demand scenarios in
+  `data/customer-scenario-portfolio.catalog.json` (schema under plugin
+  `references/`). Refresh from ignored portfolio research with
+  `npm run absorb:customer-scenarios`; do not commit study JSON or customer
+  snapshots. See `docs/customer-scenario-absorption.md`.
 
 ## Development Experience
 

@@ -30,8 +30,11 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+.kintone-env-steward/research-root.local.json
 .kintone-env-steward/inventory-deployments/
 
 .kintone-env-steward/inventory-operations/
 .kintone-env-steward/subsystem-deployments/
 .kintone-env-steward/subsystem-seeds/
+/Usersbxu*/
+.azure*/

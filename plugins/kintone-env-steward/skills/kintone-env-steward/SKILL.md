@@ -254,6 +254,25 @@ report data, and local HTML report site when schema evidence was collected.
 Do not write customer evidence, credentials, or run output into the installed
 plugin.
 
+### Customer source scenario portfolio (55 repositories)
+
+When work involves the fixed 55 customer source repositories, read
+[customer-scenario-portfolio.schema.json](references/customer-scenario-portfolio.schema.json)
+and the versioned catalog at `data/customer-scenario-portfolio.catalog.json`
+in the repository checkout. Distinguish twelve `typical` systems (aligned with
+`tools/source-business/domains/`) from `scenario_backlog` entries that capture
+customer intent without copying legacy implementation.
+
+Run `node tools/customer-scenario-portfolio.mjs preflight` from the workspace
+root before absorbing from the ignored research directory. Each machine may keep
+its own study tree (`set-research-root`, env var, or under `outputs/.../incoming/`);
+NAS junction is optional. Regenerate or deepen ignored studies with
+`refresh:customer-scenarios-research`, `enrich:customer-scenarios-snapshots`, and
+`triage:customer-scenarios-snapshots` (see `docs/customer-scenario-absorption.md`).
+Prioritize backlog with `research-queue`. Then `npm run absorb:customer-scenarios`,
+`validate:customer-scenarios`, `audit:customer-scenarios`, or `intake-draft` for
+2water trials.
+
 ## Keep the boundary clear
 
 - Do not turn a schema audit into broad record export.

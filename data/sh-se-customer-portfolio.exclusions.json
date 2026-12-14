@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1",
+  "description": "SH-SE 组织内不计入 2026-11-11 客户自定义 55 仓 portfolio 的仓库名（工具、样例、内部脚手架）。生成 manifest 后可按证据增补。",
+  "exclude_repositories": [
+    "8gjy7",
+    "cleanup",
+    "cybozush",
+    "excel2pdf",
+    "for-kintone-days",
+    "garoon-annual-schedule",
+    "how-to-send-mail-within-exchange-research",
+    "kf5-samples",
+    "kinlink-plugin",
+    "kinmail",
+    "kintone-day-scan-qr",
+    "mp-kintone-workflow",
+    "mp-kintone-workflow-subscribe",
+    "tabs",
+    "wecom-idp",
+    "wecom-workflow-2-kintone"
+  ]
+}

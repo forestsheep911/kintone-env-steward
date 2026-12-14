@@ -8,6 +8,12 @@
 
 系统选择应在来源证据之后。把保留的源码规则、独立重设计的规则和排除的外部依赖分开。不得把通用台账原型的部署成功当作源码反推需求已经完成。材料与经验入口见[知识来源](knowledge-sources.md)和[项目经验](development-lessons.md)。
 
+55 仓库 portfolio 的**客户需求场景**（典型 12 + 待吸收 43）进 Git 目录
+[data/customer-scenario-portfolio.catalog.json](../data/customer-scenario-portfolio.catalog.json)，由
+[客户需求场景吸收](customer-scenario-absorption.md) 说明同步与校验。研究根就绪后执行
+`npm run absorb:customer-scenarios`；典型系统继续用下文蓝图与领域模块，待吸收场景可经
+`intake-draft` 转为 2water 试跑单。
+
 ## 模型、配置和动作分别验收
 
 [版本化蓝图](../plugins/kintone-env-steward/skills/kintone-env-steward/references/source-business-blueprint.schema.json)包含业务模型及来源对应。纯领域模块位于 [domains](../tools/source-business/domains/)。模块声明封闭的应用、字段、初始输入、规则和动作，只产生创建或更新计划，不调用网络。

@@ -1,0 +1,54 @@
+{
+  "schema_version": "0.1",
+  "description": "典型 12 与 2water 交付预设、场景匹配关键词（用于 backlog 关联，不表示必须照搬实现）。",
+  "systems": {
+    "contract_installment_billing": {
+      "intake_preset_keys": ["nativePreviewRelease", "nativeWorkflowCutover"],
+      "match_keywords": ["分期", "开票", "发票", "数电", "合同", "计划", "申请", "申請", "billing", "installment", "invoice"]
+    },
+    "controlled_document_release": {
+      "intake_preset_keys": ["lockAfterReview", "archivedCatalogSnapshot"],
+      "match_keywords": ["文档", "版本", "发布", "作废", "受控", "document", "release"]
+    },
+    "formula_balance": {
+      "intake_preset_keys": ["nativeGroupedForm", "protectConcurrentEdits"],
+      "match_keywords": ["配方", "平衡", "组分", "比例", "formula", "balance"]
+    },
+    "licensed_quantity_decision": {
+      "intake_preset_keys": ["organizationAccess", "sharedCatalog"],
+      "match_keywords": ["授权", "制造", "证纸", "JAN", "数量", "license", "quantity"]
+    },
+    "machine_component_configuration": {
+      "intake_preset_keys": ["nativeGroupedForm", "nativeAppReferenceReview", "roleSpecificLists"],
+      "match_keywords": ["机型", "组件", "配置", "报价", "相容", "マスター", "得意先", "master", "configuration", "component"]
+    },
+    "nonstandard_rfq": {
+      "intake_preset_keys": ["approvedRecordHandoff", "uniqueBusinessNumber", "roleSpecificLists"],
+      "match_keywords": ["询价", "报价", "非标", "分派", "稟議", "申請", "审批", "購入", "押印", "rfq", "quote", "workflow"]
+    },
+    "payable_cheque": {
+      "intake_preset_keys": ["lockAfterReview", "nativeWorkflowCutover"],
+      "match_keywords": ["支票", "兑付", "应付", "作废", "振込", "汇款", "前払", "精算", "経費", "旅費", "cheque", "payable"]
+    },
+    "po_commission_release": {
+      "intake_preset_keys": ["permissionAwareReport", "roleScopedNativeExport"],
+      "match_keywords": ["佣金", "PO", "对账", "结清", "commission", "release"]
+    },
+    "project_month_allocation": {
+      "intake_preset_keys": ["permissionAwareReport", "roleSpecificLists"],
+      "match_keywords": ["项目", "月度", "考勤", "分配", "申报", "汇总", "allocation", "project"]
+    },
+    "repair_warranty_parts": {
+      "intake_preset_keys": ["equipmentRepairHistory", "sharedCatalog", "mobileQueueNativeReview"],
+      "match_keywords": ["维修", "保修", "配件", "备件", "repair", "warranty", "parts"]
+    },
+    "serialized_demo_loan": {
+      "intake_preset_keys": ["uniqueBusinessNumber", "sharedCatalog", "archivedCatalogSnapshot"],
+      "match_keywords": ["借出", "归还", "序列", "SN", "样机", "loan", "serial"]
+    },
+    "stability_followup": {
+      "intake_preset_keys": ["nativeCalendarRescheduling", "nativeOwnerReminder", "mobileEvidenceFollowUp"],
+      "match_keywords": ["稳定性", "观测", "读数", "更正", "月历", "stability", "follow"]
+    }
+  }
+}
