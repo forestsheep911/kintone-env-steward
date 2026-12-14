@@ -448,7 +448,7 @@ PO 对账把三类金额事实分开保存。缺少订单、入账或应收中�
 
 状态为本机管线与目录已验证；逐仓业务深化为持续队列。
 
-固定 55 仓 portfolio 的研究产物默认不进 Git：`refresh`（GitHub 元数据）、`enrich`（快照模块名）、`triage`（JS 事件/状态摘录，脱敏）、`cluster-deepen`（分簇验收）。`absorb` 只把 study 中的意图与验收同步进 `data/customer-scenario-portfolio.catalog.json`。应用数少于 4 的仓库不按簇机械拆分，改用 `single_app_scenario` 单列验收。组织全量 `sync` 不能替代 2026-11-11 快照目录名清单。
+固定 55 仓 portfolio 的研究产物默认不进 Git：`refresh`（GitHub 元数据）、`enrich`（快照模块名）、`triage`（JS 事件/状态摘录，脱敏）、`cluster-deepen`（分簇验收）、`harvest:customer-scenarios-comments`（JS 行注释业务线索）。`absorb` 把 study 同步进 `data/customer-scenario-portfolio.catalog.json`；12 典型在保留领域模块验收的同时，可追加同源仓库研究补充。应用数少于 4 的仓库不按簇机械拆分，改用 `single_app_scenario` 单列验收。组织全量 `sync` 不能替代 2026-11-11 快照目录名清单。
 
 可复现进度：`npm run analyze:customer-scenarios`（写入 `outputs/.../scenario-portfolio-absorption/latest-analysis.json`）。待深化队列：`research-queue`、`npm run deepen:customer-scenarios-pending`。回归见 [customer-scenario-portfolio.test.mjs](../tests/customer-scenario-portfolio.test.mjs) 与 [customer-scenario-cluster-deepen.test.mjs](../tests/customer-scenario-cluster-deepen.test.mjs)。流程说明见 [客户需求场景吸收](customer-scenario-absorption.md)。
 

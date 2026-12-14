@@ -151,6 +151,7 @@ export function buildPortfolioAnalysis(catalog, workspace = resolve('.')) {
         flags.push(study.single_app_scenario ? 'L5_small' : 'L5_deepen');
         if (study.single_app_scenario) levels.small_deepen += 1;
       }
+      if (study.comment_harvest_at || study.observed_business_rules?.length) flags.push('L6_comments');
       const entry = catalog.entries.find((row) => row.repository_id === repo);
       repositories.push({
         repository_id: repo,
@@ -478,6 +479,29 @@ export async function seedTypicalEntries(selectionRows, workspace = resolve('.')
   return entries;
 }
 
+function supplementTypicalFromStudy(entry, study) {
+  const scenario = entry.customer_scenario;
+  const rules = study.observed_business_rules ?? [];
+  if (rules.length) {
+    scenario.preserved_customer_intent = [
+      ...(scenario.preserved_customer_intent ?? []),
+      ...rules.slice(0, 6),
+    ];
+  }
+  const clusterAccept = (study.cluster_scenarios ?? []).flatMap((row) => row.acceptance_outcomes ?? []);
+  const tagged = (study.acceptance_outcomes ?? []).filter((line) => String(line).startsWith('【'));
+  const extra = [...new Set([...clusterAccept, ...tagged])].slice(0, 6);
+  if (extra.length) {
+    scenario.acceptance_outcomes = [
+      ...(scenario.acceptance_outcomes ?? []),
+      ...extra.map((line) => `源码研究补充（非领域模块约束）：${line}`),
+    ].slice(0, 18);
+  }
+  if (study.observed_signals?.length) {
+    scenario.problem_statement = `${scenario.problem_statement}\n\n${study.observed_signals.join(' ')}`.slice(0, 4000);
+  }
+}
+
 function scenarioFromStudy(study) {
   const title = study.title ?? study.name ?? study.repository ?? '待补全客户需求标题';
   let problem = study.customer_problem
@@ -508,7 +532,7 @@ function scenarioFromStudy(study) {
   if (!outcomes.length && typeof study.minimum_acceptance === 'string') outcomes.push(study.minimum_acceptance);
   if (!outcomes.length) outcomes.push('待独立设计后，用合成数据跑通一条可观察的主流程。');
   const intent = [];
-  for (const key of ['preserved_rules', 'business_rules', 'observed_rules']) {
+  for (const key of ['preserved_rules', 'business_rules', 'observed_rules', 'observed_business_rules']) {
     const value = study[key];
     if (Array.isArray(value)) intent.push(...value.filter((item) => typeof item === 'string' && item.trim()));
   }
@@ -540,6 +564,14 @@ export async function syncPortfolioFromResearch({ workspace, researchRoot, catal
   const checkpoint = readJson(file('source-triage-checkpoint.json'));
   const typicalByRepo = new Map(selection.selected_systems.map((row) => [row.repository, row]));
   const typicalEntries = await seedTypicalEntries(selection.selected_systems, workspace);
+  const studyByRepo = new Map(
+    checkpoint.reports.map((report) => [report.repository, readJson(file(report.path))]),
+  );
+  for (const entry of typicalEntries) {
+    const study = studyByRepo.get(entry.repository_id);
+    if (!study) continue;
+    supplementTypicalFromStudy(entry, study);
+  }
   const typicalRepos = new Set(typicalByRepo.keys());
   const backlog = [];
   for (const report of checkpoint.reports) {

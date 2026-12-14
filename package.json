@@ -20,6 +20,7 @@
     "deepen:customer-scenarios-next": "node tools/customer-scenario-cluster-deepen.mjs --apply --next 8",
     "deepen:customer-scenarios-pending": "node tools/customer-scenario-cluster-deepen.mjs --apply --all-pending",
     "analyze:customer-scenarios": "node tools/customer-scenario-portfolio.mjs analyze --write",
+    "harvest:customer-scenarios-comments": "node tools/customer-scenario-snapshot-comments.mjs --apply",
     "preview:inventory": "node tools/preview-inventory.mjs",
     "deploy:inventory:development": "node tools/deploy-inventory-development.mjs"
   },
