@@ -16,12 +16,13 @@ const CLUSTER_PURPOSE = {
 };
 
 function parseArgs(argv) {
-  const options = { research: DEFAULT_RESEARCH, repositories: null, top: null };
+  const options = { research: DEFAULT_RESEARCH, repositories: null, top: null, next: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--research') options.research = resolve(argv[++i]);
     else if (arg === '--repository') options.repositories = [...(options.repositories ?? []), argv[++i]];
     else if (arg === '--top') options.top = Number(argv[++i]);
+    else if (arg === '--next') options.next = Number(argv[++i]);
     else if (arg === '--apply') options.apply = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
   }
@@ -105,14 +106,20 @@ function pickRepositories(researchRoot, options) {
   if (options.repositories?.length) {
     repos = repos.filter((name) => options.repositories.includes(name));
   }
-  if (options.top) {
-    const ranked = repos
-      .map((name) => {
-        const study = JSON.parse(readFileSync(join(researchRoot, `studies/${name}.json`), 'utf8'));
-        return { name, modules: study.snapshot_modules?.length ?? 0 };
-      })
-      .sort((a, b) => b.modules - a.modules);
-    repos = ranked.slice(0, options.top).map((row) => row.name);
+  const rank = () => repos
+    .map((name) => {
+      const study = JSON.parse(readFileSync(join(researchRoot, `studies/${name}.json`), 'utf8'));
+      return {
+        name,
+        modules: study.snapshot_modules?.length ?? 0,
+        pending: !study.cluster_deepened_at && (study.scenario_clusters?.length ?? 0) > 0,
+      };
+    })
+    .sort((a, b) => b.modules - a.modules);
+  if (options.next) {
+    repos = rank().filter((row) => row.pending).slice(0, options.next).map((row) => row.name);
+  } else if (options.top) {
+    repos = rank().slice(0, options.top).map((row) => row.name);
   }
   return repos;
 }

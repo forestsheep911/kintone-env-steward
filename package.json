@@ -17,6 +17,7 @@
     "enrich:customer-scenarios-snapshots": "node tools/customer-scenario-snapshot-enrich.mjs --apply",
     "triage:customer-scenarios-snapshots": "node tools/customer-scenario-snapshot-triage.mjs --apply",
     "deepen:customer-scenarios-clusters": "node tools/customer-scenario-cluster-deepen.mjs --apply --top 8",
+    "deepen:customer-scenarios-next": "node tools/customer-scenario-cluster-deepen.mjs --apply --next 8",
     "preview:inventory": "node tools/preview-inventory.mjs",
     "deploy:inventory:development": "node tools/deploy-inventory-development.mjs"
   },
