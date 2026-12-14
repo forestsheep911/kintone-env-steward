@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "kind": {
+      "const": "rfq-entry-binding"
+    },
+    "origin": {
+      "const": "https://ndxlpzp2vhiq.cybozu.com"
+    },
+    "space_id": {
+      "const": "17"
+    },
+    "thread_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "base_scope_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "inbox_app_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "creator_field": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "policy_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "deployment_run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "preview_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "origin",
+    "space_id",
+    "thread_id",
+    "base_scope_sha",
+    "inbox_app_id",
+    "creator_field",
+    "policy_sha",
+    "deployment_run",
+    "preview_sha"
+  ]
+}

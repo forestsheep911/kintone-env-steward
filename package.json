@@ -6,7 +6,10 @@
     "test": "node --test tests/*.test.mjs",
     "validate:capabilities": "node tools/validate-capabilities.mjs",
     "validate:blueprint": "node tools/validate-blueprint.mjs",
-    "validate:plan": "node tools/validate-plan.mjs"
+    "validate:plan": "node tools/validate-plan.mjs",
+    "validate:operations": "node tools/validate-operations.mjs",
+    "preview:inventory": "node tools/preview-inventory.mjs",
+    "deploy:inventory:development": "node tools/deploy-inventory-development.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0",

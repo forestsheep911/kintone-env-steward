@@ -1,0 +1,644 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/inventory-payload/0.1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "source_id",
+        "source_no",
+        "action",
+        "business_date",
+        "confirmed_at",
+        "actor",
+        "reason",
+        "original_posting_key",
+        "source"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "source_type": {
+          "const": "receipt"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "source_no": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 64
+        },
+        "action": {
+          "const": "post"
+        },
+        "business_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reason": {
+          "type": "null"
+        },
+        "original_posting_key": {
+          "type": "null"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "business_date",
+            "maker",
+            "note",
+            "po_id",
+            "po_no_snap",
+            "lines"
+          ],
+          "properties": {
+            "business_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maker": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "po_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            "po_no_snap": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 64
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "product_id",
+                  "product_code_snap",
+                  "product_name_snap",
+                  "unit_snap",
+                  "lot_code",
+                  "lot_key",
+                  "qty",
+                  "po_line_id",
+                  "supplier_lot_label"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_code_snap": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 64
+                  },
+                  "product_name_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "unit_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "lot_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_-]{1,40}$"
+                  },
+                  "lot_key": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "maxLength": 13,
+                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{0,2}[1-9])?$"
+                  },
+                  "po_line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "supplier_lot_label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "source_id",
+        "source_no",
+        "action",
+        "business_date",
+        "confirmed_at",
+        "actor",
+        "reason",
+        "original_posting_key",
+        "source"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "source_type": {
+          "const": "receipt"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "source_no": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 64
+        },
+        "action": {
+          "const": "reverse"
+        },
+        "business_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "original_posting_key": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "business_date",
+            "maker",
+            "note",
+            "po_id",
+            "po_no_snap",
+            "lines"
+          ],
+          "properties": {
+            "business_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maker": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "po_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            "po_no_snap": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 64
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "product_id",
+                  "product_code_snap",
+                  "product_name_snap",
+                  "unit_snap",
+                  "lot_code",
+                  "lot_key",
+                  "qty",
+                  "po_line_id",
+                  "supplier_lot_label"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_code_snap": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 64
+                  },
+                  "product_name_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "unit_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "lot_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_-]{1,40}$"
+                  },
+                  "lot_key": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "maxLength": 13,
+                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{0,2}[1-9])?$"
+                  },
+                  "po_line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "supplier_lot_label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "source_id",
+        "source_no",
+        "action",
+        "business_date",
+        "confirmed_at",
+        "actor",
+        "reason",
+        "original_posting_key",
+        "source"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "source_type": {
+          "const": "issue"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "source_no": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 64
+        },
+        "action": {
+          "const": "post"
+        },
+        "business_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reason": {
+          "type": "null"
+        },
+        "original_posting_key": {
+          "type": "null"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "business_date",
+            "maker",
+            "note",
+            "recipient",
+            "purpose",
+            "lines"
+          ],
+          "properties": {
+            "business_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maker": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recipient": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "purpose": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "product_id",
+                  "product_code_snap",
+                  "product_name_snap",
+                  "unit_snap",
+                  "lot_code",
+                  "lot_key",
+                  "qty"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_code_snap": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 64
+                  },
+                  "product_name_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "unit_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "lot_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_-]{1,40}$"
+                  },
+                  "lot_key": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "maxLength": 13,
+                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{0,2}[1-9])?$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "source_id",
+        "source_no",
+        "action",
+        "business_date",
+        "confirmed_at",
+        "actor",
+        "reason",
+        "original_posting_key",
+        "source"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "source_type": {
+          "const": "issue"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "source_no": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 64
+        },
+        "action": {
+          "const": "reverse"
+        },
+        "business_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "original_posting_key": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "business_date",
+            "maker",
+            "note",
+            "recipient",
+            "purpose",
+            "lines"
+          ],
+          "properties": {
+            "business_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maker": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recipient": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "purpose": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line_id",
+                  "product_id",
+                  "product_code_snap",
+                  "product_name_snap",
+                  "unit_snap",
+                  "lot_code",
+                  "lot_key",
+                  "qty"
+                ],
+                "properties": {
+                  "line_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "product_code_snap": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 64
+                  },
+                  "product_name_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "unit_snap": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "lot_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_-]{1,40}$"
+                  },
+                  "lot_key": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "maxLength": 13,
+                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{0,2}[1-9])?$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

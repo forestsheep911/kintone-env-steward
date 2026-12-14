@@ -75,7 +75,8 @@ const invalidPlans = [
   ['digest mismatch', (p) => p.blueprint.sha256 = 'f'.repeat(64), /digest mismatch/],
   ['digest syntax', (p) => p.blueprint.sha256 = 'F'.repeat(64), /pattern/],
   ['existing App preservation change', (p) => p.target.existing_apps_policy = 'replace', /const/],
-  ['Space location', (p) => p.target.creation_location = { kind: 'space', space_id: '1' }, /const/],
+  ['unsupported Space location form', (p) => p.target.creation_location = { kind: 'space', space_id: '1' }, /const/],
+  ['environment-root location', (p) => p.target.creation_location = { kind: 'environment' }, /const/],
   ['guest location', (p) => p.target.creation_location = { kind: 'guest-space', space_id: '1' }, /const/],
   ['target physical App ID', (p) => p.target.app_id = '123', /additionalProperties/],
   ['baseline coverage claim', (p) => p.baseline.coverage = 'complete', /const/],
@@ -159,6 +160,7 @@ function multipleApps() {
   });
   p.steps = p.steps.flatMap((step, i) => [step, otherSteps[i]]);
   p.verification.acceptance.push({ blueprint_app: 'activities', criterion: 'capture_contact' });
+  p.system.apps.push({ blueprint_app: 'activities', created_by: 'create_activities' });
   return { b, p, source: bound(p, b) };
 }
 
@@ -207,6 +209,7 @@ test('inherited object names resolve only when explicitly declared', () => {
   b.apps.constructor.layout[0].fields[1] = 'constructor';
   const p = copy(plan);
   p.steps[0].blueprint_app = 'constructor';
+  p.system.apps[0].blueprint_app = 'constructor';
   p.verification.acceptance[0].blueprint_app = 'constructor';
   assert.deepEqual(check(p, b, bound(p, b)), []);
 });
@@ -214,10 +217,10 @@ test('inherited object names resolve only when explicitly declared', () => {
 test('drafts allow absent baseline, unknown dependencies and declared real provenance', () => {
   const p = copy(plan);
   p.baseline = { status: 'absent' };
-  p.provenance = 'real';
+  p.provenance = p.capacity.provenance = 'real';
   assert.deepEqual(check(p), []);
   const referenced = copy(plan);
-  referenced.provenance = referenced.baseline.provenance = 'real';
+  referenced.provenance = referenced.baseline.provenance = referenced.capacity.provenance = 'real';
   assert.deepEqual(check(referenced), []);
 });
 
@@ -264,8 +267,8 @@ test('real CLIs accept fixtures from another directory without changing inputs',
   assert.equal(bp.status, 0, bp.stderr);
   assert.match(bp.stdout, /Valid blueprint; execution readiness not assessed/);
   const result = cli('plan', p, '--blueprint', b);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), 'Valid draft change plan; execution readiness not assessed.');
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(result.stdout.trim(), 'Draft valid; declared App capacity unknown (capacity-review-missing); execution readiness not assessed.\nCapacity counts: App additions=1; Space additions=0; projected Apps=unknown; App headroom=unknown.');
   assert.deepEqual([readFileSync(b), readFileSync(p)], before);
 }));
 
@@ -350,7 +353,7 @@ test('real plan CLI verifies byte binding and leaves inert baseline references u
   const draft = copy(plan);
   draft.baseline.source_ref = '/definitely/missing/baseline.json';
   writeFileSync(p, JSON.stringify(draft));
-  assert.equal(cli('plan', p, '--blueprint', b).status, 0);
+  assert.equal(cli('plan', p, '--blueprint', b).status, 3);
   writeFileSync(b, Buffer.concat([bytes, Buffer.from('\n')]));
   const result = cli('plan', p, '--blueprint', b);
   assert.equal(result.status, 1);

@@ -1,0 +1,1896 @@
+{
+  "schema_version": "0.2",
+  "blueprint_id": "inventory_sample",
+  "description": "Complete synthetic six-App inventory configuration; no execution capability.",
+  "apps": {
+    "products": {
+      "name": "products",
+      "purpose": "Synthetic products in the approved inventory design.",
+      "fields": {
+        "product_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "product_id",
+          "label": "product_id"
+        },
+        "product_code": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "max_length": 64,
+          "code": "product_code",
+          "label": "product_code"
+        },
+        "product_name": {
+          "type": "text",
+          "ownership": "master",
+          "required": true,
+          "code": "product_name",
+          "label": "product_name"
+        },
+        "base_unit": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "code": "base_unit",
+          "label": "base_unit"
+        },
+        "product_state": {
+          "type": "enum",
+          "ownership": "master",
+          "required": true,
+          "code": "product_state",
+          "label": "product_state",
+          "options": [
+            {
+              "value": "active",
+              "label": "active"
+            },
+            {
+              "value": "inactive",
+              "label": "inactive"
+            }
+          ]
+        },
+        "note": {
+          "type": "multiline_text",
+          "ownership": "master",
+          "required": false,
+          "code": "note",
+          "label": "note"
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "product_id",
+            "product_code",
+            "product_name"
+          ]
+        },
+        {
+          "fields": [
+            "base_unit",
+            "product_state",
+            "note"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "product_id"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "code": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "product_code"
+            }
+          ],
+          "enforcement": "platform_unique"
+        }
+      },
+      "references": {},
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    },
+    "purchase_orders": {
+      "name": "purchase_orders",
+      "purpose": "Synthetic purchase_orders in the approved inventory design.",
+      "fields": {
+        "po_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "po_id",
+          "label": "po_id"
+        },
+        "po_no": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "max_length": 64,
+          "code": "po_no",
+          "label": "po_no"
+        },
+        "order_date": {
+          "type": "date",
+          "ownership": "draft",
+          "required": false,
+          "code": "order_date",
+          "label": "order_date"
+        },
+        "supplier_label": {
+          "type": "text",
+          "ownership": "draft",
+          "required": false,
+          "code": "supplier_label",
+          "label": "supplier_label"
+        },
+        "maker": {
+          "type": "user",
+          "ownership": "system",
+          "required": true,
+          "multiple": false,
+          "code": "maker",
+          "label": "maker"
+        },
+        "po_state": {
+          "type": "enum",
+          "ownership": "system",
+          "required": true,
+          "code": "po_state",
+          "label": "po_state",
+          "options": [
+            {
+              "value": "draft",
+              "label": "draft"
+            },
+            {
+              "value": "pending",
+              "label": "pending"
+            },
+            {
+              "value": "open",
+              "label": "open"
+            },
+            {
+              "value": "received",
+              "label": "received"
+            },
+            {
+              "value": "closed",
+              "label": "closed"
+            },
+            {
+              "value": "cancelled",
+              "label": "cancelled"
+            }
+          ]
+        },
+        "approved_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "approved_by",
+          "label": "approved_by"
+        },
+        "approved_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "approved_at",
+          "label": "approved_at"
+        },
+        "closed_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "closed_by",
+          "label": "closed_by"
+        },
+        "closed_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "closed_at",
+          "label": "closed_at"
+        },
+        "close_reason": {
+          "type": "multiline_text",
+          "ownership": "system",
+          "required": false,
+          "code": "close_reason",
+          "label": "close_reason"
+        },
+        "po_lines": {
+          "type": "table",
+          "code": "po_lines",
+          "label": "po_lines",
+          "min_rows": 1,
+          "max_rows": 20,
+          "row_identity": "line_id",
+          "fields": {
+            "line_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "uuid",
+              "code": "po_lines_line_id",
+              "label": "line_id"
+            },
+            "product_id": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "format": "uuid",
+              "code": "po_lines_product_id",
+              "label": "product_id"
+            },
+            "product_code_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "po_lines_product_code_snap",
+              "label": "product_code_snap"
+            },
+            "product_name_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "po_lines_product_name_snap",
+              "label": "product_name_snap"
+            },
+            "unit_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "po_lines_unit_snap",
+              "label": "unit_snap"
+            },
+            "ordered_qty": {
+              "type": "number",
+              "ownership": "draft",
+              "required": false,
+              "scale": 3,
+              "minimum": "0",
+              "maximum": "999999999.999",
+              "code": "po_lines_ordered_qty",
+              "label": "ordered_qty"
+            },
+            "expected_date": {
+              "type": "date",
+              "ownership": "draft",
+              "required": false,
+              "code": "po_lines_expected_date",
+              "label": "expected_date"
+            },
+            "net_received_qty": {
+              "type": "number",
+              "ownership": "derived",
+              "required": true,
+              "scale": 3,
+              "minimum": "0",
+              "maximum": "999999999.999",
+              "code": "po_lines_net_received_qty",
+              "label": "net_received_qty"
+            },
+            "remaining_qty": {
+              "type": "number",
+              "ownership": "derived",
+              "required": true,
+              "scale": 3,
+              "minimum": "0",
+              "maximum": "999999999.999",
+              "code": "po_lines_remaining_qty",
+              "label": "remaining_qty"
+            }
+          },
+          "layout": [
+            {
+              "fields": [
+                "line_id",
+                "product_id",
+                "product_code_snap"
+              ]
+            },
+            {
+              "fields": [
+                "product_name_snap",
+                "unit_snap",
+                "ordered_qty"
+              ]
+            },
+            {
+              "fields": [
+                "expected_date",
+                "net_received_qty",
+                "remaining_qty"
+              ]
+            }
+          ]
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "po_id",
+            "po_no",
+            "order_date"
+          ]
+        },
+        {
+          "fields": [
+            "supplier_label",
+            "maker",
+            "po_state"
+          ]
+        },
+        {
+          "fields": [
+            "approved_by",
+            "approved_at",
+            "closed_by"
+          ]
+        },
+        {
+          "fields": [
+            "closed_at",
+            "close_reason",
+            "po_lines"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "po_id"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "number": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "po_no"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "line": {
+          "scope": "row",
+          "table": "po_lines",
+          "fields": [
+            {
+              "field": "po_id"
+            },
+            {
+              "table": "po_lines",
+              "field": "line_id"
+            }
+          ],
+          "enforcement": "operation"
+        }
+      },
+      "references": {
+        "product": {
+          "scope": {
+            "table": "po_lines"
+          },
+          "from": [
+            {
+              "table": "po_lines",
+              "field": "product_id"
+            }
+          ],
+          "to": {
+            "app": "products",
+            "key": "identity"
+          }
+        }
+      },
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    },
+    "receipts": {
+      "name": "receipts",
+      "purpose": "Synthetic receipts in the approved inventory design.",
+      "fields": {
+        "document_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "document_id",
+          "label": "document_id"
+        },
+        "document_no": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "max_length": 64,
+          "code": "document_no",
+          "label": "document_no"
+        },
+        "business_date": {
+          "type": "date",
+          "ownership": "draft",
+          "required": false,
+          "code": "business_date",
+          "label": "business_date"
+        },
+        "business_state": {
+          "type": "enum",
+          "ownership": "system",
+          "required": true,
+          "code": "business_state",
+          "label": "business_state",
+          "options": [
+            {
+              "value": "draft",
+              "label": "draft"
+            },
+            {
+              "value": "pending",
+              "label": "pending"
+            },
+            {
+              "value": "posted",
+              "label": "posted"
+            },
+            {
+              "value": "reversed",
+              "label": "reversed"
+            },
+            {
+              "value": "cancelled",
+              "label": "cancelled"
+            }
+          ]
+        },
+        "maker": {
+          "type": "user",
+          "ownership": "system",
+          "required": true,
+          "multiple": false,
+          "code": "maker",
+          "label": "maker"
+        },
+        "confirmed_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "confirmed_by",
+          "label": "confirmed_by"
+        },
+        "confirmed_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "confirmed_at",
+          "label": "confirmed_at"
+        },
+        "posting_key": {
+          "type": "text",
+          "ownership": "system",
+          "required": false,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "posting_key",
+          "label": "posting_key"
+        },
+        "reversal_key": {
+          "type": "text",
+          "ownership": "system",
+          "required": false,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "reversal_key",
+          "label": "reversal_key"
+        },
+        "reversed_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "reversed_by",
+          "label": "reversed_by"
+        },
+        "reversed_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "reversed_at",
+          "label": "reversed_at"
+        },
+        "reversal_reason": {
+          "type": "multiline_text",
+          "ownership": "system",
+          "required": false,
+          "code": "reversal_reason",
+          "label": "reversal_reason"
+        },
+        "note": {
+          "type": "multiline_text",
+          "ownership": "draft",
+          "required": false,
+          "code": "note",
+          "label": "note"
+        },
+        "po_id": {
+          "type": "text",
+          "ownership": "draft",
+          "required": false,
+          "format": "uuid",
+          "code": "po_id",
+          "label": "po_id"
+        },
+        "po_no_snap": {
+          "type": "text",
+          "ownership": "system",
+          "required": false,
+          "code": "po_no_snap",
+          "label": "po_no_snap"
+        },
+        "lines": {
+          "type": "table",
+          "code": "lines",
+          "label": "lines",
+          "min_rows": 1,
+          "max_rows": 20,
+          "row_identity": "line_id",
+          "fields": {
+            "line_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "uuid",
+              "code": "lines_line_id",
+              "label": "line_id"
+            },
+            "product_id": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "format": "uuid",
+              "code": "lines_product_id",
+              "label": "product_id"
+            },
+            "product_code_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_product_code_snap",
+              "label": "product_code_snap"
+            },
+            "product_name_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_product_name_snap",
+              "label": "product_name_snap"
+            },
+            "unit_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_unit_snap",
+              "label": "unit_snap"
+            },
+            "lot_code": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "format": "lot_code",
+              "code": "lines_lot_code",
+              "label": "lot_code"
+            },
+            "lot_key": {
+              "type": "text",
+              "ownership": "derived",
+              "required": false,
+              "format": "sha256",
+              "code": "lines_lot_key",
+              "label": "lot_key"
+            },
+            "qty": {
+              "type": "number",
+              "ownership": "draft",
+              "required": false,
+              "scale": 3,
+              "minimum": "0",
+              "maximum": "999999999.999",
+              "code": "lines_qty",
+              "label": "qty"
+            },
+            "po_line_id": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "format": "uuid",
+              "code": "lines_po_line_id",
+              "label": "po_line_id"
+            },
+            "supplier_lot_label": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "code": "lines_supplier_lot_label",
+              "label": "supplier_lot_label"
+            }
+          },
+          "layout": [
+            {
+              "fields": [
+                "line_id",
+                "product_id",
+                "product_code_snap"
+              ]
+            },
+            {
+              "fields": [
+                "product_name_snap",
+                "unit_snap",
+                "lot_code"
+              ]
+            },
+            {
+              "fields": [
+                "lot_key",
+                "qty",
+                "po_line_id"
+              ]
+            },
+            {
+              "fields": [
+                "supplier_lot_label"
+              ]
+            }
+          ]
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "document_id",
+            "document_no",
+            "business_date"
+          ]
+        },
+        {
+          "fields": [
+            "business_state",
+            "maker",
+            "confirmed_by"
+          ]
+        },
+        {
+          "fields": [
+            "confirmed_at",
+            "posting_key",
+            "reversal_key"
+          ]
+        },
+        {
+          "fields": [
+            "reversed_by",
+            "reversed_at",
+            "reversal_reason"
+          ]
+        },
+        {
+          "fields": [
+            "note",
+            "po_id",
+            "po_no_snap"
+          ]
+        },
+        {
+          "fields": [
+            "lines"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "document_id"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "number": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "document_no"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "posting": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "posting_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "reversal": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "reversal_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "line": {
+          "scope": "row",
+          "table": "lines",
+          "fields": [
+            {
+              "field": "document_id"
+            },
+            {
+              "table": "lines",
+              "field": "line_id"
+            }
+          ],
+          "enforcement": "operation"
+        }
+      },
+      "references": {
+        "po": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "po_id"
+            }
+          ],
+          "to": {
+            "app": "purchase_orders",
+            "key": "identity"
+          }
+        },
+        "po_line": {
+          "scope": {
+            "table": "lines"
+          },
+          "from": [
+            {
+              "field": "po_id"
+            },
+            {
+              "table": "lines",
+              "field": "po_line_id"
+            }
+          ],
+          "to": {
+            "app": "purchase_orders",
+            "key": "line"
+          }
+        },
+        "product": {
+          "scope": {
+            "table": "lines"
+          },
+          "from": [
+            {
+              "table": "lines",
+              "field": "product_id"
+            }
+          ],
+          "to": {
+            "app": "products",
+            "key": "identity"
+          }
+        },
+        "lot": {
+          "scope": {
+            "table": "lines"
+          },
+          "from": [
+            {
+              "table": "lines",
+              "field": "lot_key"
+            }
+          ],
+          "to": {
+            "app": "lot_balances",
+            "key": "identity"
+          }
+        },
+        "posting": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "posting_key"
+            }
+          ],
+          "to": {
+            "app": "inventory_postings",
+            "key": "identity"
+          }
+        },
+        "reversal": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "reversal_key"
+            }
+          ],
+          "to": {
+            "app": "inventory_postings",
+            "key": "identity"
+          }
+        }
+      },
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    },
+    "issues": {
+      "name": "issues",
+      "purpose": "Synthetic issues in the approved inventory design.",
+      "fields": {
+        "document_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "document_id",
+          "label": "document_id"
+        },
+        "document_no": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "max_length": 64,
+          "code": "document_no",
+          "label": "document_no"
+        },
+        "business_date": {
+          "type": "date",
+          "ownership": "draft",
+          "required": false,
+          "code": "business_date",
+          "label": "business_date"
+        },
+        "business_state": {
+          "type": "enum",
+          "ownership": "system",
+          "required": true,
+          "code": "business_state",
+          "label": "business_state",
+          "options": [
+            {
+              "value": "draft",
+              "label": "draft"
+            },
+            {
+              "value": "pending",
+              "label": "pending"
+            },
+            {
+              "value": "posted",
+              "label": "posted"
+            },
+            {
+              "value": "reversed",
+              "label": "reversed"
+            },
+            {
+              "value": "cancelled",
+              "label": "cancelled"
+            }
+          ]
+        },
+        "maker": {
+          "type": "user",
+          "ownership": "system",
+          "required": true,
+          "multiple": false,
+          "code": "maker",
+          "label": "maker"
+        },
+        "confirmed_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "confirmed_by",
+          "label": "confirmed_by"
+        },
+        "confirmed_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "confirmed_at",
+          "label": "confirmed_at"
+        },
+        "posting_key": {
+          "type": "text",
+          "ownership": "system",
+          "required": false,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "posting_key",
+          "label": "posting_key"
+        },
+        "reversal_key": {
+          "type": "text",
+          "ownership": "system",
+          "required": false,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "reversal_key",
+          "label": "reversal_key"
+        },
+        "reversed_by": {
+          "type": "user",
+          "ownership": "system",
+          "required": false,
+          "multiple": false,
+          "code": "reversed_by",
+          "label": "reversed_by"
+        },
+        "reversed_at": {
+          "type": "datetime",
+          "ownership": "system",
+          "required": false,
+          "code": "reversed_at",
+          "label": "reversed_at"
+        },
+        "reversal_reason": {
+          "type": "multiline_text",
+          "ownership": "system",
+          "required": false,
+          "code": "reversal_reason",
+          "label": "reversal_reason"
+        },
+        "note": {
+          "type": "multiline_text",
+          "ownership": "draft",
+          "required": false,
+          "code": "note",
+          "label": "note"
+        },
+        "recipient": {
+          "type": "text",
+          "ownership": "draft",
+          "required": false,
+          "code": "recipient",
+          "label": "recipient"
+        },
+        "purpose": {
+          "type": "text",
+          "ownership": "draft",
+          "required": false,
+          "code": "purpose",
+          "label": "purpose"
+        },
+        "lines": {
+          "type": "table",
+          "code": "lines",
+          "label": "lines",
+          "min_rows": 1,
+          "max_rows": 20,
+          "row_identity": "line_id",
+          "fields": {
+            "line_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "uuid",
+              "code": "lines_line_id",
+              "label": "line_id"
+            },
+            "product_id": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "format": "uuid",
+              "code": "lines_product_id",
+              "label": "product_id"
+            },
+            "product_code_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_product_code_snap",
+              "label": "product_code_snap"
+            },
+            "product_name_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_product_name_snap",
+              "label": "product_name_snap"
+            },
+            "unit_snap": {
+              "type": "text",
+              "ownership": "system",
+              "required": false,
+              "code": "lines_unit_snap",
+              "label": "unit_snap"
+            },
+            "lot_code": {
+              "type": "text",
+              "ownership": "draft",
+              "required": false,
+              "format": "lot_code",
+              "code": "lines_lot_code",
+              "label": "lot_code"
+            },
+            "lot_key": {
+              "type": "text",
+              "ownership": "derived",
+              "required": false,
+              "format": "sha256",
+              "code": "lines_lot_key",
+              "label": "lot_key"
+            },
+            "qty": {
+              "type": "number",
+              "ownership": "draft",
+              "required": false,
+              "scale": 3,
+              "minimum": "0",
+              "maximum": "999999999.999",
+              "code": "lines_qty",
+              "label": "qty"
+            }
+          },
+          "layout": [
+            {
+              "fields": [
+                "line_id",
+                "product_id",
+                "product_code_snap"
+              ]
+            },
+            {
+              "fields": [
+                "product_name_snap",
+                "unit_snap",
+                "lot_code"
+              ]
+            },
+            {
+              "fields": [
+                "lot_key",
+                "qty"
+              ]
+            }
+          ]
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "document_id",
+            "document_no",
+            "business_date"
+          ]
+        },
+        {
+          "fields": [
+            "business_state",
+            "maker",
+            "confirmed_by"
+          ]
+        },
+        {
+          "fields": [
+            "confirmed_at",
+            "posting_key",
+            "reversal_key"
+          ]
+        },
+        {
+          "fields": [
+            "reversed_by",
+            "reversed_at",
+            "reversal_reason"
+          ]
+        },
+        {
+          "fields": [
+            "note",
+            "recipient",
+            "purpose"
+          ]
+        },
+        {
+          "fields": [
+            "lines"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "document_id"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "number": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "document_no"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "posting": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "posting_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "reversal": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "reversal_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "line": {
+          "scope": "row",
+          "table": "lines",
+          "fields": [
+            {
+              "field": "document_id"
+            },
+            {
+              "table": "lines",
+              "field": "line_id"
+            }
+          ],
+          "enforcement": "operation"
+        }
+      },
+      "references": {
+        "product": {
+          "scope": {
+            "table": "lines"
+          },
+          "from": [
+            {
+              "table": "lines",
+              "field": "product_id"
+            }
+          ],
+          "to": {
+            "app": "products",
+            "key": "identity"
+          }
+        },
+        "lot": {
+          "scope": {
+            "table": "lines"
+          },
+          "from": [
+            {
+              "table": "lines",
+              "field": "lot_key"
+            }
+          ],
+          "to": {
+            "app": "lot_balances",
+            "key": "identity"
+          }
+        },
+        "posting": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "posting_key"
+            }
+          ],
+          "to": {
+            "app": "inventory_postings",
+            "key": "identity"
+          }
+        },
+        "reversal": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "reversal_key"
+            }
+          ],
+          "to": {
+            "app": "inventory_postings",
+            "key": "identity"
+          }
+        }
+      },
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    },
+    "lot_balances": {
+      "name": "lot_balances",
+      "purpose": "Synthetic lot_balances in the approved inventory design.",
+      "fields": {
+        "lot_key": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "sha256",
+          "code": "lot_key",
+          "label": "lot_key"
+        },
+        "warehouse_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "code": "warehouse_id",
+          "label": "warehouse_id"
+        },
+        "product_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "product_id",
+          "label": "product_id"
+        },
+        "lot_code": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "lot_code",
+          "code": "lot_code",
+          "label": "lot_code"
+        },
+        "product_code_snap": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "code": "product_code_snap",
+          "label": "product_code_snap"
+        },
+        "unit_snap": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "code": "unit_snap",
+          "label": "unit_snap"
+        },
+        "received_total": {
+          "type": "number",
+          "ownership": "derived",
+          "required": true,
+          "scale": 3,
+          "minimum": "0",
+          "maximum": "999999999.999",
+          "code": "received_total",
+          "label": "received_total"
+        },
+        "issued_total": {
+          "type": "number",
+          "ownership": "derived",
+          "required": true,
+          "scale": 3,
+          "minimum": "0",
+          "maximum": "999999999.999",
+          "code": "issued_total",
+          "label": "issued_total"
+        },
+        "receipt_reversed_total": {
+          "type": "number",
+          "ownership": "derived",
+          "required": true,
+          "scale": 3,
+          "minimum": "0",
+          "maximum": "999999999.999",
+          "code": "receipt_reversed_total",
+          "label": "receipt_reversed_total"
+        },
+        "issue_reversed_total": {
+          "type": "number",
+          "ownership": "derived",
+          "required": true,
+          "scale": 3,
+          "minimum": "0",
+          "maximum": "999999999.999",
+          "code": "issue_reversed_total",
+          "label": "issue_reversed_total"
+        },
+        "on_hand_qty": {
+          "type": "number",
+          "ownership": "derived",
+          "required": true,
+          "scale": 3,
+          "minimum": "0",
+          "maximum": "999999999.999",
+          "code": "on_hand_qty",
+          "label": "on_hand_qty"
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "lot_key",
+            "warehouse_id",
+            "product_id"
+          ]
+        },
+        {
+          "fields": [
+            "lot_code",
+            "product_code_snap",
+            "unit_snap"
+          ]
+        },
+        {
+          "fields": [
+            "received_total",
+            "issued_total",
+            "receipt_reversed_total"
+          ]
+        },
+        {
+          "fields": [
+            "issue_reversed_total",
+            "on_hand_qty"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "lot_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "tuple": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "warehouse_id"
+            },
+            {
+              "field": "product_id"
+            },
+            {
+              "field": "lot_code"
+            }
+          ],
+          "enforcement": "operation"
+        }
+      },
+      "references": {
+        "product": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "product_id"
+            }
+          ],
+          "to": {
+            "app": "products",
+            "key": "identity"
+          }
+        }
+      },
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    },
+    "inventory_postings": {
+      "name": "inventory_postings",
+      "purpose": "Synthetic inventory_postings in the approved inventory design.",
+      "fields": {
+        "operation_key": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "operation_key",
+          "label": "operation_key"
+        },
+        "posting_kind": {
+          "type": "enum",
+          "ownership": "fixed",
+          "required": true,
+          "code": "posting_kind",
+          "label": "posting_kind",
+          "options": [
+            {
+              "value": "receipt",
+              "label": "receipt"
+            },
+            {
+              "value": "issue",
+              "label": "issue"
+            },
+            {
+              "value": "receipt_reversal",
+              "label": "receipt_reversal"
+            },
+            {
+              "value": "issue_reversal",
+              "label": "issue_reversal"
+            }
+          ]
+        },
+        "source_type": {
+          "type": "enum",
+          "ownership": "fixed",
+          "required": true,
+          "code": "source_type",
+          "label": "source_type",
+          "options": [
+            {
+              "value": "receipt",
+              "label": "receipt"
+            },
+            {
+              "value": "issue",
+              "label": "issue"
+            }
+          ]
+        },
+        "source_id": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "uuid",
+          "code": "source_id",
+          "label": "source_id"
+        },
+        "source_no_snap": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "code": "source_no_snap",
+          "label": "source_no_snap"
+        },
+        "source_revision": {
+          "type": "number",
+          "ownership": "fixed",
+          "required": true,
+          "scale": 0,
+          "minimum": "1",
+          "maximum": "9007199254740991",
+          "code": "source_revision",
+          "label": "source_revision"
+        },
+        "payload_hash": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": true,
+          "format": "sha256",
+          "code": "payload_hash",
+          "label": "payload_hash"
+        },
+        "business_date": {
+          "type": "date",
+          "ownership": "fixed",
+          "required": true,
+          "code": "business_date",
+          "label": "business_date"
+        },
+        "confirmed_at": {
+          "type": "datetime",
+          "ownership": "fixed",
+          "required": true,
+          "code": "confirmed_at",
+          "label": "confirmed_at"
+        },
+        "confirmed_by": {
+          "type": "user",
+          "ownership": "fixed",
+          "required": true,
+          "multiple": false,
+          "code": "confirmed_by",
+          "label": "confirmed_by"
+        },
+        "reverses_key": {
+          "type": "text",
+          "ownership": "fixed",
+          "required": false,
+          "format": "json_tuple",
+          "max_length": 64,
+          "code": "reverses_key",
+          "label": "reverses_key"
+        },
+        "reversal_reason": {
+          "type": "multiline_text",
+          "ownership": "fixed",
+          "required": false,
+          "code": "reversal_reason",
+          "label": "reversal_reason"
+        },
+        "movements": {
+          "type": "table",
+          "code": "movements",
+          "label": "movements",
+          "min_rows": 1,
+          "max_rows": 20,
+          "row_identity": "source_line_id",
+          "fields": {
+            "source_line_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "uuid",
+              "code": "movements_source_line_id",
+              "label": "source_line_id"
+            },
+            "product_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "uuid",
+              "code": "movements_product_id",
+              "label": "product_id"
+            },
+            "lot_key": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "format": "sha256",
+              "code": "movements_lot_key",
+              "label": "lot_key"
+            },
+            "product_code_snap": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "code": "movements_product_code_snap",
+              "label": "product_code_snap"
+            },
+            "product_name_snap": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "code": "movements_product_name_snap",
+              "label": "product_name_snap"
+            },
+            "unit_snap": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": true,
+              "code": "movements_unit_snap",
+              "label": "unit_snap"
+            },
+            "stock_delta": {
+              "type": "number",
+              "ownership": "fixed",
+              "required": true,
+              "scale": 3,
+              "minimum": "-999999999.999",
+              "maximum": "999999999.999",
+              "code": "movements_stock_delta",
+              "label": "stock_delta"
+            },
+            "po_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": false,
+              "format": "uuid",
+              "code": "movements_po_id",
+              "label": "po_id"
+            },
+            "po_line_id": {
+              "type": "text",
+              "ownership": "fixed",
+              "required": false,
+              "format": "uuid",
+              "code": "movements_po_line_id",
+              "label": "po_line_id"
+            },
+            "po_received_delta": {
+              "type": "number",
+              "ownership": "fixed",
+              "required": false,
+              "scale": 3,
+              "minimum": "-999999999.999",
+              "maximum": "999999999.999",
+              "code": "movements_po_received_delta",
+              "label": "po_received_delta"
+            }
+          },
+          "layout": [
+            {
+              "fields": [
+                "source_line_id",
+                "product_id",
+                "lot_key"
+              ]
+            },
+            {
+              "fields": [
+                "product_code_snap",
+                "product_name_snap",
+                "unit_snap"
+              ]
+            },
+            {
+              "fields": [
+                "stock_delta",
+                "po_id",
+                "po_line_id"
+              ]
+            },
+            {
+              "fields": [
+                "po_received_delta"
+              ]
+            }
+          ]
+        }
+      },
+      "layout": [
+        {
+          "fields": [
+            "operation_key",
+            "posting_kind",
+            "source_type"
+          ]
+        },
+        {
+          "fields": [
+            "source_id",
+            "source_no_snap",
+            "source_revision"
+          ]
+        },
+        {
+          "fields": [
+            "payload_hash",
+            "business_date",
+            "confirmed_at"
+          ]
+        },
+        {
+          "fields": [
+            "confirmed_by",
+            "reverses_key",
+            "reversal_reason"
+          ]
+        },
+        {
+          "fields": [
+            "movements"
+          ]
+        }
+      ],
+      "keys": {
+        "identity": {
+          "scope": "record",
+          "fields": [
+            {
+              "field": "operation_key"
+            }
+          ],
+          "enforcement": "platform_unique"
+        },
+        "movement": {
+          "scope": "row",
+          "table": "movements",
+          "fields": [
+            {
+              "field": "operation_key"
+            },
+            {
+              "table": "movements",
+              "field": "source_line_id"
+            }
+          ],
+          "enforcement": "operation"
+        }
+      },
+      "references": {
+        "product": {
+          "scope": {
+            "table": "movements"
+          },
+          "from": [
+            {
+              "table": "movements",
+              "field": "product_id"
+            }
+          ],
+          "to": {
+            "app": "products",
+            "key": "identity"
+          }
+        },
+        "lot": {
+          "scope": {
+            "table": "movements"
+          },
+          "from": [
+            {
+              "table": "movements",
+              "field": "lot_key"
+            }
+          ],
+          "to": {
+            "app": "lot_balances",
+            "key": "identity"
+          }
+        },
+        "po_line": {
+          "scope": {
+            "table": "movements"
+          },
+          "from": [
+            {
+              "table": "movements",
+              "field": "po_id"
+            },
+            {
+              "table": "movements",
+              "field": "po_line_id"
+            }
+          ],
+          "to": {
+            "app": "purchase_orders",
+            "key": "line"
+          }
+        },
+        "reverses": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "reverses_key"
+            }
+          ],
+          "to": {
+            "app": "inventory_postings",
+            "key": "identity"
+          }
+        },
+        "source": {
+          "scope": {
+            "record": true
+          },
+          "from": [
+            {
+              "field": "source_id"
+            }
+          ],
+          "discriminator": {
+            "field": "source_type"
+          },
+          "targets": {
+            "receipt": {
+              "app": "receipts",
+              "key": "identity"
+            },
+            "issue": {
+              "app": "issues",
+              "key": "identity"
+            }
+          }
+        },
+        "source_line": {
+          "scope": {
+            "table": "movements"
+          },
+          "from": [
+            {
+              "field": "source_id"
+            },
+            {
+              "table": "movements",
+              "field": "source_line_id"
+            }
+          ],
+          "discriminator": {
+            "field": "source_type"
+          },
+          "targets": {
+            "receipt": {
+              "app": "receipts",
+              "key": "line"
+            },
+            "issue": {
+              "app": "issues",
+              "key": "line"
+            }
+          }
+        }
+      },
+      "acceptance": {
+        "configuration": {
+          "criterion": "Read back all bound fields, tables, keys, ownership mapping and references after authorized implementation.",
+          "method": "manual-synthetic-scenario"
+        },
+        "business_behavior": {
+          "criterion": "Run the applicable approved quantity, concurrency, retry, reversal and actor scenarios after a bounded executor exists.",
+          "method": "manual-synthetic-scenario"
+        }
+      }
+    }
+  }
+}

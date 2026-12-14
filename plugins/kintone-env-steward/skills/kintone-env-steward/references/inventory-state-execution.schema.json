@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/inventory-state-execution-v0.1.schema.json",
+  "$defs": {
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "action",
+        "source_record_id",
+        "source_revision"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "action": {
+          "enum": [
+            "po.submit",
+            "po.cancel"
+          ]
+        },
+        "source_record_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "origin",
+        "space_id",
+        "app_id",
+        "created_at",
+        "implementation",
+        "blueprint_sha256",
+        "command",
+        "loaded",
+        "plan",
+        "readiness"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1"
+        },
+        "kind": {
+          "const": "inventory-local-state-preview"
+        },
+        "origin": {
+          "const": "https://ndxlpzp2vhiq.cybozu.com"
+        },
+        "space_id": {
+          "const": "3"
+        },
+        "app_id": {
+          "const": "4"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "implementation": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blueprint_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "command": {
+          "$ref": "#/$defs/command"
+        },
+        "loaded": {
+          "type": "object"
+        },
+        "plan": {
+          "type": "object"
+        },
+        "readiness": {
+          "const": "local-operator-po-submit-cancel-only"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/command"
+    },
+    {
+      "$ref": "#/$defs/preview"
+    }
+  ]
+}

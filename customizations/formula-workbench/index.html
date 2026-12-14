@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配方工作台</title>
+  <link rel="stylesheet" href="./workbench.css">
+  <script type="module" src="./workbench.js"></script>
+</head>
+<body>
+  <main class="fw">
+    <header class="fw-header">
+      <div>
+        <h1>配方工作台</h1>
+        <p>编辑五阶段组分，预览配方总比例与 A 阶段平衡量。</p>
+      </div>
+      <span class="fw-tag">本地预览</span>
+    </header>
+    <form id="fw-form" novalidate>
+      <section class="fw-card" aria-labelledby="fw-basic">
+        <div class="fw-section-head">
+          <h2 id="fw-basic">配方信息</h2>
+          <button type="button" id="fw-example" class="fw-secondary">载入虚构示例</button>
+        </div>
+        <div class="fw-fields">
+          <label>配方族 <input name="family" maxlength="32" required aria-describedby="fw-family-help">
+            <small id="fw-family-help">字母或数字开头，可含下划线和连字符。</small>
+          </label>
+          <label>版本号 <input name="version" value="1" inputmode="numeric" required></label>
+          <label>产品名称 <input name="product" maxlength="128" required></label>
+        </div>
+      </section>
+      <section class="fw-card" aria-labelledby="fw-composition">
+        <h2 id="fw-composition">五阶段组分</h2>
+        <p class="fw-note">比例最多输入三位小数。A 阶段须有一条平衡组分，其比例由系统计算。允许普通组分比例为零。</p>
+        <div id="fw-stages" class="fw-stages"></div>
+      </section>
+      <section class="fw-card fw-review" aria-labelledby="fw-review">
+        <div class="fw-section-head">
+          <div>
+            <h2 id="fw-review">校验预览</h2>
+            <p class="fw-note">此工作台生成执行输入，提交与冻结由受控执行器完成。</p>
+          </div>
+          <button type="submit" id="fw-preview" class="fw-primary">校验并计算</button>
+        </div>
+        <div id="fw-feedback" role="status" aria-live="polite"></div>
+        <div id="fw-summary" hidden>
+          <dl class="fw-metrics">
+            <div><dt>A 阶段平衡量</dt><dd id="fw-balance"></dd></div>
+            <div><dt>配方总比例</dt><dd id="fw-total"></dd></div>
+          </dl>
+          <div class="fw-downloads">
+            <button type="button" class="fw-secondary" id="fw-preparation">下载草稿准备输入</button>
+            <button type="button" class="fw-secondary" id="fw-command">下载平衡与冻结输入</button>
+          </div>
+        </div>
+      </section>
+    </form>
+    <dialog id="fw-replace" class="fw-card" aria-labelledby="fw-replace-title">
+      <h2 id="fw-replace-title">替换当前内容？</h2>
+      <p>载入虚构示例会清除这次录入。</p>
+      <button type="button" id="fw-keep" class="fw-secondary" autofocus>保留录入</button>
+      <button type="button" id="fw-load" class="fw-primary">载入示例</button>
+    </dialog>
+  </main>
+</body>
+</html>

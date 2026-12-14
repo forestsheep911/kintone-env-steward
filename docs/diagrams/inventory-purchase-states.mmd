@@ -1,0 +1,19 @@
+stateDiagram-v2
+    state "草稿" as Draft
+    state "待确认" as Pending
+    state "执行中" as Open
+    state "已收齐" as Received
+    state "已关闭" as Closed
+    state "已取消" as Cancelled
+    [*] --> Draft
+    Draft --> Pending: 制单人提交并冻结内容
+    Pending --> Draft: 确认人退回
+    Draft --> Cancelled: 采购制单人取消
+    Pending --> Cancelled: 采购制单人取消
+    Pending --> Open: 另一位采购确认人发布
+    Open --> Open: 部分入库或冲销后仍未收齐
+    Open --> Received: 入库后所有行收齐
+    Received --> Open: 入库冲销后不再收齐
+    Open --> Closed: 确认人填写原因并关闭
+    Received --> Closed: 确认人填写原因并关闭
+    Closed --> Closed: 已有入库冲销后仍保持关闭

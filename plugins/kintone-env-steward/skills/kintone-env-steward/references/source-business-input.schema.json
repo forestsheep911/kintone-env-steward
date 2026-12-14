@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.local/schemas/source-business-input-0.1.json",
+  "oneOf": [{"$ref": "#/$defs/command"}, {"$ref": "#/$defs/preparation"}],
+  "$defs": {
+    "key": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:#-]{0,63}$"},
+    "system": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "command": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "system_id", "contract_version", "action_id", "source_key", "occurrence_key", "business_date", "payload"],
+      "properties": {
+        "schema_version": {"const": "0.1"}, "kind": {"const": "source-business-command"},
+        "system_id": {"$ref": "#/$defs/system"}, "contract_version": {"const": "0.1"},
+        "action_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+        "source_key": {"$ref": "#/$defs/key"}, "occurrence_key": {"$ref": "#/$defs/key"},
+        "business_date": {"$ref": "#/$defs/date"}, "payload": {"type": "object"}
+      }
+    },
+    "preparation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "system_id", "contract_version", "fixture_id", "business_date", "payload"],
+      "properties": {
+        "schema_version": {"const": "0.1"}, "kind": {"const": "source-business-preparation"},
+        "system_id": {"$ref": "#/$defs/system"}, "contract_version": {"const": "0.1"},
+        "fixture_id": {"$ref": "#/$defs/key"}, "business_date": {"$ref": "#/$defs/date"},
+        "payload": {"type": "object"}
+      }
+    }
+  }
+}

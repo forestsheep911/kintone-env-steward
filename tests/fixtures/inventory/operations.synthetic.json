@@ -1,0 +1,644 @@
+{
+  "schema_version": "0.1",
+  "contract_id": "inventory_operations",
+  "profile": "inventory-six-app/0.1",
+  "blueprint": {
+    "blueprint_id": "inventory_sample",
+    "sha256": "ce511c63a5f7ec9073ac86059f051d435a778c731a7fe4c1fec18666f8b13cdc"
+  },
+  "apps": {
+    "products": "products",
+    "purchase_orders": "purchase_orders",
+    "receipts": "receipts",
+    "issues": "issues",
+    "lot_balances": "lot_balances",
+    "inventory_postings": "inventory_postings"
+  },
+  "slots": {
+    "products__product_id": {
+      "app": "products",
+      "field": "product_id"
+    },
+    "products__product_code": {
+      "app": "products",
+      "field": "product_code"
+    },
+    "products__product_name": {
+      "app": "products",
+      "field": "product_name"
+    },
+    "products__base_unit": {
+      "app": "products",
+      "field": "base_unit"
+    },
+    "products__product_state": {
+      "app": "products",
+      "field": "product_state"
+    },
+    "products__note": {
+      "app": "products",
+      "field": "note"
+    },
+    "purchase_orders__po_id": {
+      "app": "purchase_orders",
+      "field": "po_id"
+    },
+    "purchase_orders__po_no": {
+      "app": "purchase_orders",
+      "field": "po_no"
+    },
+    "purchase_orders__order_date": {
+      "app": "purchase_orders",
+      "field": "order_date"
+    },
+    "purchase_orders__supplier_label": {
+      "app": "purchase_orders",
+      "field": "supplier_label"
+    },
+    "purchase_orders__maker": {
+      "app": "purchase_orders",
+      "field": "maker"
+    },
+    "purchase_orders__po_state": {
+      "app": "purchase_orders",
+      "field": "po_state"
+    },
+    "purchase_orders__approved_by": {
+      "app": "purchase_orders",
+      "field": "approved_by"
+    },
+    "purchase_orders__approved_at": {
+      "app": "purchase_orders",
+      "field": "approved_at"
+    },
+    "purchase_orders__closed_by": {
+      "app": "purchase_orders",
+      "field": "closed_by"
+    },
+    "purchase_orders__closed_at": {
+      "app": "purchase_orders",
+      "field": "closed_at"
+    },
+    "purchase_orders__close_reason": {
+      "app": "purchase_orders",
+      "field": "close_reason"
+    },
+    "purchase_orders__po_lines__line_id": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "line_id"
+    },
+    "purchase_orders__po_lines__product_id": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "product_id"
+    },
+    "purchase_orders__po_lines__product_code_snap": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "product_code_snap"
+    },
+    "purchase_orders__po_lines__product_name_snap": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "product_name_snap"
+    },
+    "purchase_orders__po_lines__unit_snap": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "unit_snap"
+    },
+    "purchase_orders__po_lines__ordered_qty": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "ordered_qty"
+    },
+    "purchase_orders__po_lines__expected_date": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "expected_date"
+    },
+    "purchase_orders__po_lines__net_received_qty": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "net_received_qty"
+    },
+    "purchase_orders__po_lines__remaining_qty": {
+      "app": "purchase_orders",
+      "table": "po_lines",
+      "field": "remaining_qty"
+    },
+    "receipts__document_id": {
+      "app": "receipts",
+      "field": "document_id"
+    },
+    "receipts__document_no": {
+      "app": "receipts",
+      "field": "document_no"
+    },
+    "receipts__business_date": {
+      "app": "receipts",
+      "field": "business_date"
+    },
+    "receipts__business_state": {
+      "app": "receipts",
+      "field": "business_state"
+    },
+    "receipts__maker": {
+      "app": "receipts",
+      "field": "maker"
+    },
+    "receipts__confirmed_by": {
+      "app": "receipts",
+      "field": "confirmed_by"
+    },
+    "receipts__confirmed_at": {
+      "app": "receipts",
+      "field": "confirmed_at"
+    },
+    "receipts__posting_key": {
+      "app": "receipts",
+      "field": "posting_key"
+    },
+    "receipts__reversal_key": {
+      "app": "receipts",
+      "field": "reversal_key"
+    },
+    "receipts__reversed_by": {
+      "app": "receipts",
+      "field": "reversed_by"
+    },
+    "receipts__reversed_at": {
+      "app": "receipts",
+      "field": "reversed_at"
+    },
+    "receipts__reversal_reason": {
+      "app": "receipts",
+      "field": "reversal_reason"
+    },
+    "receipts__note": {
+      "app": "receipts",
+      "field": "note"
+    },
+    "receipts__po_id": {
+      "app": "receipts",
+      "field": "po_id"
+    },
+    "receipts__po_no_snap": {
+      "app": "receipts",
+      "field": "po_no_snap"
+    },
+    "receipts__lines__line_id": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "line_id"
+    },
+    "receipts__lines__product_id": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "product_id"
+    },
+    "receipts__lines__product_code_snap": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "product_code_snap"
+    },
+    "receipts__lines__product_name_snap": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "product_name_snap"
+    },
+    "receipts__lines__unit_snap": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "unit_snap"
+    },
+    "receipts__lines__lot_code": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "lot_code"
+    },
+    "receipts__lines__lot_key": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "lot_key"
+    },
+    "receipts__lines__qty": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "qty"
+    },
+    "receipts__lines__po_line_id": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "po_line_id"
+    },
+    "receipts__lines__supplier_lot_label": {
+      "app": "receipts",
+      "table": "lines",
+      "field": "supplier_lot_label"
+    },
+    "issues__document_id": {
+      "app": "issues",
+      "field": "document_id"
+    },
+    "issues__document_no": {
+      "app": "issues",
+      "field": "document_no"
+    },
+    "issues__business_date": {
+      "app": "issues",
+      "field": "business_date"
+    },
+    "issues__business_state": {
+      "app": "issues",
+      "field": "business_state"
+    },
+    "issues__maker": {
+      "app": "issues",
+      "field": "maker"
+    },
+    "issues__confirmed_by": {
+      "app": "issues",
+      "field": "confirmed_by"
+    },
+    "issues__confirmed_at": {
+      "app": "issues",
+      "field": "confirmed_at"
+    },
+    "issues__posting_key": {
+      "app": "issues",
+      "field": "posting_key"
+    },
+    "issues__reversal_key": {
+      "app": "issues",
+      "field": "reversal_key"
+    },
+    "issues__reversed_by": {
+      "app": "issues",
+      "field": "reversed_by"
+    },
+    "issues__reversed_at": {
+      "app": "issues",
+      "field": "reversed_at"
+    },
+    "issues__reversal_reason": {
+      "app": "issues",
+      "field": "reversal_reason"
+    },
+    "issues__note": {
+      "app": "issues",
+      "field": "note"
+    },
+    "issues__recipient": {
+      "app": "issues",
+      "field": "recipient"
+    },
+    "issues__purpose": {
+      "app": "issues",
+      "field": "purpose"
+    },
+    "issues__lines__line_id": {
+      "app": "issues",
+      "table": "lines",
+      "field": "line_id"
+    },
+    "issues__lines__product_id": {
+      "app": "issues",
+      "table": "lines",
+      "field": "product_id"
+    },
+    "issues__lines__product_code_snap": {
+      "app": "issues",
+      "table": "lines",
+      "field": "product_code_snap"
+    },
+    "issues__lines__product_name_snap": {
+      "app": "issues",
+      "table": "lines",
+      "field": "product_name_snap"
+    },
+    "issues__lines__unit_snap": {
+      "app": "issues",
+      "table": "lines",
+      "field": "unit_snap"
+    },
+    "issues__lines__lot_code": {
+      "app": "issues",
+      "table": "lines",
+      "field": "lot_code"
+    },
+    "issues__lines__lot_key": {
+      "app": "issues",
+      "table": "lines",
+      "field": "lot_key"
+    },
+    "issues__lines__qty": {
+      "app": "issues",
+      "table": "lines",
+      "field": "qty"
+    },
+    "lot_balances__lot_key": {
+      "app": "lot_balances",
+      "field": "lot_key"
+    },
+    "lot_balances__warehouse_id": {
+      "app": "lot_balances",
+      "field": "warehouse_id"
+    },
+    "lot_balances__product_id": {
+      "app": "lot_balances",
+      "field": "product_id"
+    },
+    "lot_balances__lot_code": {
+      "app": "lot_balances",
+      "field": "lot_code"
+    },
+    "lot_balances__product_code_snap": {
+      "app": "lot_balances",
+      "field": "product_code_snap"
+    },
+    "lot_balances__unit_snap": {
+      "app": "lot_balances",
+      "field": "unit_snap"
+    },
+    "lot_balances__received_total": {
+      "app": "lot_balances",
+      "field": "received_total"
+    },
+    "lot_balances__issued_total": {
+      "app": "lot_balances",
+      "field": "issued_total"
+    },
+    "lot_balances__receipt_reversed_total": {
+      "app": "lot_balances",
+      "field": "receipt_reversed_total"
+    },
+    "lot_balances__issue_reversed_total": {
+      "app": "lot_balances",
+      "field": "issue_reversed_total"
+    },
+    "lot_balances__on_hand_qty": {
+      "app": "lot_balances",
+      "field": "on_hand_qty"
+    },
+    "inventory_postings__operation_key": {
+      "app": "inventory_postings",
+      "field": "operation_key"
+    },
+    "inventory_postings__posting_kind": {
+      "app": "inventory_postings",
+      "field": "posting_kind"
+    },
+    "inventory_postings__source_type": {
+      "app": "inventory_postings",
+      "field": "source_type"
+    },
+    "inventory_postings__source_id": {
+      "app": "inventory_postings",
+      "field": "source_id"
+    },
+    "inventory_postings__source_no_snap": {
+      "app": "inventory_postings",
+      "field": "source_no_snap"
+    },
+    "inventory_postings__source_revision": {
+      "app": "inventory_postings",
+      "field": "source_revision"
+    },
+    "inventory_postings__payload_hash": {
+      "app": "inventory_postings",
+      "field": "payload_hash"
+    },
+    "inventory_postings__business_date": {
+      "app": "inventory_postings",
+      "field": "business_date"
+    },
+    "inventory_postings__confirmed_at": {
+      "app": "inventory_postings",
+      "field": "confirmed_at"
+    },
+    "inventory_postings__confirmed_by": {
+      "app": "inventory_postings",
+      "field": "confirmed_by"
+    },
+    "inventory_postings__reverses_key": {
+      "app": "inventory_postings",
+      "field": "reverses_key"
+    },
+    "inventory_postings__reversal_reason": {
+      "app": "inventory_postings",
+      "field": "reversal_reason"
+    },
+    "inventory_postings__movements__source_line_id": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "source_line_id"
+    },
+    "inventory_postings__movements__product_id": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "product_id"
+    },
+    "inventory_postings__movements__lot_key": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "lot_key"
+    },
+    "inventory_postings__movements__product_code_snap": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "product_code_snap"
+    },
+    "inventory_postings__movements__product_name_snap": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "product_name_snap"
+    },
+    "inventory_postings__movements__unit_snap": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "unit_snap"
+    },
+    "inventory_postings__movements__stock_delta": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "stock_delta"
+    },
+    "inventory_postings__movements__po_id": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "po_id"
+    },
+    "inventory_postings__movements__po_line_id": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "po_line_id"
+    },
+    "inventory_postings__movements__po_received_delta": {
+      "app": "inventory_postings",
+      "table": "movements",
+      "field": "po_received_delta"
+    }
+  },
+  "keys": {
+    "products__identity": {
+      "app": "products",
+      "key": "identity"
+    },
+    "products__code": {
+      "app": "products",
+      "key": "code"
+    },
+    "purchase_orders__identity": {
+      "app": "purchase_orders",
+      "key": "identity"
+    },
+    "purchase_orders__number": {
+      "app": "purchase_orders",
+      "key": "number"
+    },
+    "purchase_orders__line": {
+      "app": "purchase_orders",
+      "key": "line"
+    },
+    "lot_balances__identity": {
+      "app": "lot_balances",
+      "key": "identity"
+    },
+    "lot_balances__tuple": {
+      "app": "lot_balances",
+      "key": "tuple"
+    },
+    "inventory_postings__identity": {
+      "app": "inventory_postings",
+      "key": "identity"
+    },
+    "inventory_postings__movement": {
+      "app": "inventory_postings",
+      "key": "movement"
+    },
+    "receipts__identity": {
+      "app": "receipts",
+      "key": "identity"
+    },
+    "receipts__number": {
+      "app": "receipts",
+      "key": "number"
+    },
+    "receipts__posting": {
+      "app": "receipts",
+      "key": "posting"
+    },
+    "receipts__reversal": {
+      "app": "receipts",
+      "key": "reversal"
+    },
+    "receipts__line": {
+      "app": "receipts",
+      "key": "line"
+    },
+    "issues__identity": {
+      "app": "issues",
+      "key": "identity"
+    },
+    "issues__number": {
+      "app": "issues",
+      "key": "number"
+    },
+    "issues__posting": {
+      "app": "issues",
+      "key": "posting"
+    },
+    "issues__reversal": {
+      "app": "issues",
+      "key": "reversal"
+    },
+    "issues__line": {
+      "app": "issues",
+      "key": "line"
+    }
+  },
+  "references": {
+    "purchase_orders__product": {
+      "app": "purchase_orders",
+      "reference": "product"
+    },
+    "receipts__po": {
+      "app": "receipts",
+      "reference": "po"
+    },
+    "receipts__po_line": {
+      "app": "receipts",
+      "reference": "po_line"
+    },
+    "lot_balances__product": {
+      "app": "lot_balances",
+      "reference": "product"
+    },
+    "inventory_postings__product": {
+      "app": "inventory_postings",
+      "reference": "product"
+    },
+    "inventory_postings__lot": {
+      "app": "inventory_postings",
+      "reference": "lot"
+    },
+    "inventory_postings__po_line": {
+      "app": "inventory_postings",
+      "reference": "po_line"
+    },
+    "inventory_postings__reverses": {
+      "app": "inventory_postings",
+      "reference": "reverses"
+    },
+    "inventory_postings__source": {
+      "app": "inventory_postings",
+      "reference": "source"
+    },
+    "inventory_postings__source_line": {
+      "app": "inventory_postings",
+      "reference": "source_line"
+    },
+    "receipts__product": {
+      "app": "receipts",
+      "reference": "product"
+    },
+    "receipts__lot": {
+      "app": "receipts",
+      "reference": "lot"
+    },
+    "receipts__posting": {
+      "app": "receipts",
+      "reference": "posting"
+    },
+    "receipts__reversal": {
+      "app": "receipts",
+      "reference": "reversal"
+    },
+    "issues__product": {
+      "app": "issues",
+      "reference": "product"
+    },
+    "issues__lot": {
+      "app": "issues",
+      "reference": "lot"
+    },
+    "issues__posting": {
+      "app": "issues",
+      "reference": "posting"
+    },
+    "issues__reversal": {
+      "app": "issues",
+      "reference": "reversal"
+    }
+  },
+  "limits": {
+    "warehouse_id": "main",
+    "max_document_lines": 20,
+    "max_lots_per_operation": 10,
+    "quantity_scale": 3,
+    "max_abs_quantity": "999999999.999",
+    "business_timezone": "Asia/Shanghai"
+  }
+}

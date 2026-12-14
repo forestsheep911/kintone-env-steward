@@ -1,0 +1,13 @@
+stateDiagram-v2
+    state "草稿" as Draft
+    state "待确认" as Pending
+    state "已入账" as Posted
+    state "已冲销" as Reversed
+    state "已取消" as Cancelled
+    [*] --> Draft
+    Draft --> Pending: 仓库制单人提交并冻结内容
+    Pending --> Draft: 另一位仓库确认人退回
+    Draft --> Cancelled: 制单人取消
+    Pending --> Cancelled: 另一位仓库确认人取消
+    Pending --> Posted: 另一位仓库确认人整单入账成功
+    Posted --> Reversed: 库存主管整单冲销成功

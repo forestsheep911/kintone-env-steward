@@ -1,0 +1,357 @@
+{
+  "schema_version": "0.2",
+  "plan_id": "inventory_synthetic_creation",
+  "status": "draft",
+  "provenance": "synthetic",
+  "blueprint": {
+    "blueprint_id": "inventory_sample",
+    "sha256": "ce511c63a5f7ec9073ac86059f051d435a778c731a7fe4c1fec18666f8b13cdc"
+  },
+  "target": {
+    "environment_origin": "https://inventory.synthetic.invalid",
+    "creation_location": {
+      "kind": "existing-ordinary-space",
+      "space_id": "11",
+      "thread_id": "22"
+    },
+    "existing_apps_policy": "preserve-all"
+  },
+  "baseline": {
+    "status": "absent"
+  },
+  "dependencies": {
+    "knowledge": "unknown",
+    "requirements": [
+      "Confirm isolated creation location and current permissions."
+    ]
+  },
+  "preconditions": [
+    "The creation scope must preserve all existing Apps."
+  ],
+  "impact": {
+    "scope": "new-apps-only",
+    "risk": "New Apps may be partially configured after a failure."
+  },
+  "recovery": {
+    "strategy": "stop-and-preserve",
+    "boundaries": [
+      "Stop on failure and record every returned App ID.",
+      "Preserve partial resources for separately authorized cleanup."
+    ],
+    "automatic_rollback": false
+  },
+  "future_execution_gates": [
+    "verified-operation-support",
+    "fresh-target-and-baseline",
+    "resolved-dependencies",
+    "permissions-and-creation-scope",
+    "fresh-preview",
+    "explicit-authorization",
+    "verified-recovery"
+  ],
+  "steps": [
+    {
+      "id": "create_products",
+      "action": "create_app",
+      "blueprint_app": "products",
+      "depends_on": []
+    },
+    {
+      "id": "fields_products",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_products"
+      },
+      "depends_on": [
+        "create_products"
+      ]
+    },
+    {
+      "id": "layout_products",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_products"
+      },
+      "depends_on": [
+        "fields_products"
+      ]
+    },
+    {
+      "id": "deploy_products",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_products"
+      },
+      "depends_on": [
+        "layout_products"
+      ]
+    },
+    {
+      "id": "create_purchase_orders",
+      "action": "create_app",
+      "blueprint_app": "purchase_orders",
+      "depends_on": []
+    },
+    {
+      "id": "fields_purchase_orders",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_purchase_orders"
+      },
+      "depends_on": [
+        "create_purchase_orders"
+      ]
+    },
+    {
+      "id": "layout_purchase_orders",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_purchase_orders"
+      },
+      "depends_on": [
+        "fields_purchase_orders"
+      ]
+    },
+    {
+      "id": "deploy_purchase_orders",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_purchase_orders"
+      },
+      "depends_on": [
+        "layout_purchase_orders"
+      ]
+    },
+    {
+      "id": "create_receipts",
+      "action": "create_app",
+      "blueprint_app": "receipts",
+      "depends_on": []
+    },
+    {
+      "id": "fields_receipts",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_receipts"
+      },
+      "depends_on": [
+        "create_receipts"
+      ]
+    },
+    {
+      "id": "layout_receipts",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_receipts"
+      },
+      "depends_on": [
+        "fields_receipts"
+      ]
+    },
+    {
+      "id": "deploy_receipts",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_receipts"
+      },
+      "depends_on": [
+        "layout_receipts"
+      ]
+    },
+    {
+      "id": "create_issues",
+      "action": "create_app",
+      "blueprint_app": "issues",
+      "depends_on": []
+    },
+    {
+      "id": "fields_issues",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_issues"
+      },
+      "depends_on": [
+        "create_issues"
+      ]
+    },
+    {
+      "id": "layout_issues",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_issues"
+      },
+      "depends_on": [
+        "fields_issues"
+      ]
+    },
+    {
+      "id": "deploy_issues",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_issues"
+      },
+      "depends_on": [
+        "layout_issues"
+      ]
+    },
+    {
+      "id": "create_lot_balances",
+      "action": "create_app",
+      "blueprint_app": "lot_balances",
+      "depends_on": []
+    },
+    {
+      "id": "fields_lot_balances",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_lot_balances"
+      },
+      "depends_on": [
+        "create_lot_balances"
+      ]
+    },
+    {
+      "id": "layout_lot_balances",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_lot_balances"
+      },
+      "depends_on": [
+        "fields_lot_balances"
+      ]
+    },
+    {
+      "id": "deploy_lot_balances",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_lot_balances"
+      },
+      "depends_on": [
+        "layout_lot_balances"
+      ]
+    },
+    {
+      "id": "create_inventory_postings",
+      "action": "create_app",
+      "blueprint_app": "inventory_postings",
+      "depends_on": []
+    },
+    {
+      "id": "fields_inventory_postings",
+      "action": "add_fields",
+      "target": {
+        "created_by": "create_inventory_postings"
+      },
+      "depends_on": [
+        "create_inventory_postings"
+      ]
+    },
+    {
+      "id": "layout_inventory_postings",
+      "action": "apply_layout",
+      "target": {
+        "created_by": "create_inventory_postings"
+      },
+      "depends_on": [
+        "fields_inventory_postings"
+      ]
+    },
+    {
+      "id": "deploy_inventory_postings",
+      "action": "deploy_app",
+      "target": {
+        "created_by": "create_inventory_postings"
+      },
+      "depends_on": [
+        "layout_inventory_postings"
+      ]
+    }
+  ],
+  "verification": {
+    "configuration": "read-back-and-compare-to-bound-blueprint",
+    "deployment": "wait-for-completion-then-read-back",
+    "acceptance": [
+      {
+        "blueprint_app": "products",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "products",
+        "criterion": "business_behavior"
+      },
+      {
+        "blueprint_app": "purchase_orders",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "purchase_orders",
+        "criterion": "business_behavior"
+      },
+      {
+        "blueprint_app": "receipts",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "receipts",
+        "criterion": "business_behavior"
+      },
+      {
+        "blueprint_app": "issues",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "issues",
+        "criterion": "business_behavior"
+      },
+      {
+        "blueprint_app": "lot_balances",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "lot_balances",
+        "criterion": "business_behavior"
+      },
+      {
+        "blueprint_app": "inventory_postings",
+        "criterion": "configuration"
+      },
+      {
+        "blueprint_app": "inventory_postings",
+        "criterion": "business_behavior"
+      }
+    ]
+  },
+  "system": {
+    "system_id": "inventory_sample",
+    "space_policy": "dedicated-intent",
+    "apps": [
+      {
+        "blueprint_app": "products",
+        "created_by": "create_products"
+      },
+      {
+        "blueprint_app": "purchase_orders",
+        "created_by": "create_purchase_orders"
+      },
+      {
+        "blueprint_app": "receipts",
+        "created_by": "create_receipts"
+      },
+      {
+        "blueprint_app": "issues",
+        "created_by": "create_issues"
+      },
+      {
+        "blueprint_app": "lot_balances",
+        "created_by": "create_lot_balances"
+      },
+      {
+        "blueprint_app": "inventory_postings",
+        "created_by": "create_inventory_postings"
+      }
+    ]
+  },
+  "capacity": {
+    "status": "absent"
+  }
+}

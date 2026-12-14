@@ -1,0 +1,708 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kintone-env-steward.invalid/schemas/blueprint/0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "blueprint_id",
+    "description",
+    "apps"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "blueprint_id": {
+      "$ref": "#/$defs/logicalId"
+    },
+    "description": {
+      "$ref": "#/$defs/text"
+    },
+    "apps": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/logicalId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/app"
+      },
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "logicalId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "leaf": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "format": {
+              "enum": [
+                "uuid",
+                "sha256",
+                "lot_code",
+                "json_tuple"
+              ]
+            },
+            "max_length": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiline_text"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership",
+            "scale",
+            "minimum",
+            "maximum"
+          ],
+          "properties": {
+            "type": {
+              "const": "number"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "scale": {
+              "enum": [
+                0,
+                3
+              ]
+            },
+            "minimum": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"
+            },
+            "maximum": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership",
+            "options"
+          ],
+          "properties": {
+            "type": {
+              "const": "enum"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/logicalId"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "date"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership"
+          ],
+          "properties": {
+            "type": {
+              "const": "datetime"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "label",
+            "required",
+            "ownership",
+            "multiple"
+          ],
+          "properties": {
+            "type": {
+              "const": "user"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "ownership": {
+              "enum": [
+                "fixed",
+                "draft",
+                "master",
+                "system",
+                "derived"
+              ]
+            },
+            "multiple": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "layout": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/logicalId"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "localPath": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "table",
+            "field"
+          ],
+          "properties": {
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            },
+            "field": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record"
+          ],
+          "properties": {
+            "record": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "table"
+          ],
+          "properties": {
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "key"
+      ],
+      "properties": {
+        "app": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "key": {
+          "$ref": "#/$defs/logicalId"
+        }
+      }
+    },
+    "key": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "fields",
+            "enforcement"
+          ],
+          "properties": {
+            "scope": {
+              "const": "record"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "enforcement": {
+              "enum": [
+                "platform_unique",
+                "operation"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "table",
+            "fields",
+            "enforcement"
+          ],
+          "properties": {
+            "scope": {
+              "const": "row"
+            },
+            "table": {
+              "$ref": "#/$defs/logicalId"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "enforcement": {
+              "const": "operation"
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "to": {
+              "$ref": "#/$defs/target"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "from",
+            "discriminator",
+            "targets"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/localPath"
+              },
+              "uniqueItems": true
+            },
+            "discriminator": {
+              "$ref": "#/$defs/localPath"
+            },
+            "targets": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/logicalId"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/target"
+              },
+              "minProperties": 1
+            }
+          }
+        }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "code",
+        "label",
+        "min_rows",
+        "max_rows",
+        "row_identity",
+        "fields",
+        "layout"
+      ],
+      "properties": {
+        "type": {
+          "const": "table"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "min_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "row_identity": {
+          "$ref": "#/$defs/logicalId"
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/leaf"
+          },
+          "minProperties": 1
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      }
+    },
+    "field": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/leaf"
+        },
+        {
+          "$ref": "#/$defs/table"
+        }
+      ]
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "acceptance",
+        "fields",
+        "layout",
+        "keys",
+        "references"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "purpose": {
+          "$ref": "#/$defs/text"
+        },
+        "acceptance": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion",
+              "method"
+            ],
+            "properties": {
+              "criterion": {
+                "$ref": "#/$defs/text"
+              },
+              "method": {
+                "const": "manual-synthetic-scenario"
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          },
+          "minProperties": 1
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "references": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/logicalId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    }
+  }
+}

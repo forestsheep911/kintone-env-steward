@@ -1,0 +1,49 @@
+#steward-inventory {
+  --st-inv-ink: #142d43;
+  --st-inv-muted: #607486;
+  --st-inv-teal: #087d7c;
+  box-sizing: border-box;
+  margin: 16px 24px 24px 0;
+  padding: 28px 30px 20px;
+  max-width: 1220px;
+  min-width: 540px;
+  border: 1px solid #d9e5e5;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #fffdf7 0%, #f2f9f8 100%);
+  box-shadow: 0 8px 26px #142d4309;
+  color: var(--st-inv-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: normal;
+}
+#steward-inventory * { box-sizing: border-box; }
+#steward-inventory .st-inv-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+#steward-inventory .st-inv-eyebrow { color: var(--st-inv-teal); font-size: 11px; font-weight: 750; letter-spacing: 2px; }
+#steward-inventory .st-inv-title { margin: 5px 0 7px; color: var(--st-inv-ink); font-size: 28px; font-weight: 750; line-height: 1.3; }
+#steward-inventory .st-inv-description { margin: 0; max-width: 720px; color: var(--st-inv-muted); font-size: 14px; }
+#steward-inventory .st-inv-stamp { padding: 5px 11px; border: 1px solid #cadcdb; border-radius: 30px; color: #466967; background: #fff9; font-size: 11px; white-space: nowrap; }
+#steward-inventory .st-inv-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 23px; padding-bottom: 21px; border-bottom: 1px solid #dce7e4; }
+#steward-inventory .st-inv-nav-item { padding: 8px 16px; border: 1px solid #d4e2df; border-radius: 9px; color: #4a6474; background: #fff9; text-decoration: none; font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s; }
+#steward-inventory .st-inv-nav-item:hover { color: var(--st-inv-teal); border-color: #68aaa5; background: #edf8f4; }
+#steward-inventory .st-inv-nav-item.st-inv-current { border-color: var(--st-inv-ink); background: var(--st-inv-ink); color: white; }
+#steward-inventory .st-inv-context { display: flex; align-items: center; gap: 15px; margin-top: 17px; }
+#steward-inventory .st-inv-status { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 6px; background: #dff1e9; color: #126548; font-size: 12px; font-weight: 700; }
+#steward-inventory .st-inv-status::before { width: 6px; height: 6px; content: ''; border-radius: 50%; background: currentColor; }
+#steward-inventory .st-inv-help { color: var(--st-inv-muted); font-size: 12px; }
+#steward-inventory .st-inv-note { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid #d8b263; background: #fff9e9; color: #775c2e; font-size: 12px; }
+#steward-inventory .st-inv-product-panel { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-top: 20px; padding: 16px; border: 1px solid #d9e7e5; border-radius: 11px; background: #ffffffe0; }
+#steward-inventory .st-inv-control-label { display: flex; flex-direction: column; gap: 5px; color: var(--st-inv-muted); font-size: 12px; }
+#steward-inventory .st-inv-input, #steward-inventory .st-inv-select { height: 38px; min-width: 190px; max-width: 350px; padding: 7px 10px; border: 1px solid #bdcfce; border-radius: 6px; background: white; color: var(--st-inv-ink); font: inherit; font-size: 14px; }
+#steward-inventory .st-inv-button { min-height: 38px; padding: 8px 18px; border: 1px solid var(--st-inv-teal); border-radius: 6px; background: var(--st-inv-teal); color: white; cursor: pointer; font: inherit; font-weight: 650; }
+#steward-inventory .st-inv-button:hover { background: #076665; }
+#steward-inventory .st-inv-button:disabled { opacity: .55; cursor: wait; }
+#steward-inventory .st-inv-panel-message { width: 100%; margin: 0; color: var(--st-inv-muted); font-size: 12px; }
+#steward-inventory a:focus-visible, #steward-inventory button:focus-visible, #steward-inventory input:focus-visible, #steward-inventory select:focus-visible { outline: 3px solid #e4b54c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  #steward-inventory { min-width: 0; margin: 12px 8px; padding: 20px 16px; }
+  #steward-inventory .st-inv-heading { flex-direction: column; gap: 10px; }
+  #steward-inventory .st-inv-title { font-size: 24px; }
+  #steward-inventory .st-inv-nav-item { padding: 7px 10px; }
+  #steward-inventory .st-inv-context { align-items: flex-start; flex-direction: column; gap: 7px; }
+}
